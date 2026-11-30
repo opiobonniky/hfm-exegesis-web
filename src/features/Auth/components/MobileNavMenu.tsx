@@ -27,7 +27,7 @@ export function MobileNavMenu({
   if (!mobileMenuOpen) return null;
 
   return (
-    <div className="xl:hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-[2px] overflow-hidden">
+    <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-[2px] overflow-hidden">
       <motion.div
         initial={{ x: "-100%" }}
         animate={{ x: 0 }}

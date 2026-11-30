@@ -39,7 +39,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
-            className="text-center lg:text-left"
+            className="min-w-0 text-center lg:text-left"
           >
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest">
               {eyebrow}
@@ -53,17 +53,17 @@ export function HeroSection({
               {body}
             </p>
 
-            <div className="mt-8 flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center lg:justify-start">
-              <Link to={primaryHref} className="w-full sm:w-auto">
-                <Button className="w-full sm:w-auto bg-brand-accent text-white hover:bg-brand-accent-dark px-8 py-6 rounded-2xl font-black text-sm sm:text-base uppercase tracking-widest shadow-2xl shadow-brand-accent/30">
+            <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
+              <Button asChild className="h-auto min-h-12 w-full max-w-full whitespace-normal bg-brand-accent px-5 py-3 text-white hover:bg-brand-accent-dark sm:w-auto xl:px-8 xl:py-4 rounded-2xl font-black text-sm sm:text-base uppercase tracking-widest shadow-2xl shadow-brand-accent/30">
+                <Link to={primaryHref}>
                   {primaryLabel}
-                  <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
-                </Button>
-              </Link>
+                  <ArrowRight className="ms-2 size-4 shrink-0" />
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 onClick={onSecondaryClick}
-                className="w-full sm:w-auto border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white px-8 py-6 rounded-2xl font-black text-sm sm:text-base uppercase tracking-widest backdrop-blur-sm"
+                className="h-auto min-h-12 w-full max-w-full whitespace-normal border-2 border-white/40 bg-transparent px-5 py-3 text-white hover:bg-white/10 hover:text-white sm:w-auto xl:px-8 xl:py-4 rounded-2xl font-black text-sm sm:text-base uppercase tracking-widest backdrop-blur-sm"
               >
                 {secondaryLabel}
               </Button>
@@ -79,7 +79,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 40, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
-            className="relative"
+            className="relative min-w-0"
           >
             <div className="mx-auto w-full max-w-md rounded-[2.5rem] border border-white/15 bg-black/40 backdrop-blur-md p-3 shadow-2xl">
               <div className="rounded-[1.75rem] bg-background text-foreground overflow-hidden">

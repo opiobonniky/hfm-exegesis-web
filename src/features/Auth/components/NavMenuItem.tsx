@@ -4,7 +4,10 @@ import type { NavMenuItemProps } from "../types";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export function NavMenuItem({ item, scrolled, onMenuClick, active }: NavMenuItemProps) {
-  const sizeClass = scrolled ? "text-[10px] 2xl:text-xs" : "text-xs 2xl:text-sm";
+  const sizeClass = scrolled
+    ? "text-[clamp(0.625rem,0.78vw,0.75rem)]"
+    : "text-[clamp(0.6875rem,0.91vw,0.875rem)]";
+  const spacingClass = "px-[clamp(0.25rem,calc(1.5vw-0.65rem),0.75rem)] py-2 tracking-[clamp(0.025em,0.06vw,0.1em)]";
   const idleColor = scrolled ? "text-muted-foreground hover:text-primary" : "text-white/90 hover:text-white";
   const activeColor = scrolled ? "text-primary" : "text-white";
 
@@ -15,7 +18,7 @@ export function NavMenuItem({ item, scrolled, onMenuClick, active }: NavMenuItem
         <button
           type="button"
           aria-current={active ? "true" : undefined}
-          className={`px-2 2xl:px-3 py-2 font-black rounded-xl transition-all whitespace-nowrap uppercase tracking-wider 2xl:tracking-widest active:scale-95 nav-menu-item flex items-center gap-1 ${sizeClass} ${
+          className={`${spacingClass} font-black rounded-xl transition-all whitespace-nowrap uppercase active:scale-95 nav-menu-item flex items-center gap-1 ${sizeClass} ${
             active ? `${activeColor} bg-brand-primary/10` : `${idleColor} hover:bg-brand-bg`
           }`}
         >
@@ -43,7 +46,7 @@ export function NavMenuItem({ item, scrolled, onMenuClick, active }: NavMenuItem
       type="button"
       onClick={() => onMenuClick(item.href)}
       aria-current={active ? "true" : undefined}
-      className={`relative px-2 2xl:px-3 py-2 font-black rounded-xl transition-all whitespace-nowrap uppercase tracking-wider 2xl:tracking-widest active:scale-95 nav-menu-item after:absolute after:left-3 after:right-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition-colors ${sizeClass} ${
+      className={`relative ${spacingClass} font-black rounded-xl transition-all whitespace-nowrap uppercase active:scale-95 nav-menu-item after:absolute after:left-3 after:right-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:transition-colors ${sizeClass} ${
         active ? `${activeColor} after:bg-brand-accent` : `${idleColor} after:bg-transparent`
       }`}
     >

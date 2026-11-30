@@ -6,14 +6,13 @@ let available = 1200;
 let brand = 80;
 let menu = 730;
 const actions = 170;
-let desktopWidth = true;
 let resized: () => void;
 
 function Harness() {
   const fit = useDesktopNavFit();
-  return <div ref={el => {
+  return <div style={{ columnGap: '10px' }} ref={el => {
     fit.rowRef.current = el;
-    if (el) Object.defineProperty(el, 'clientWidth', { get: () => available, configurable: true });
+    if (el) el.getBoundingClientRect = () => ({ width: available } as DOMRect);
   }}>
     <a ref={el => {
       fit.brandRef.current = el;
@@ -21,11 +20,11 @@ function Harness() {
     }} />
     <div ref={el => {
       fit.menuRef.current = el;
-      if (el) Object.defineProperty(el, 'scrollWidth', { get: () => menu, configurable: true });
+      if (el) el.getBoundingClientRect = () => ({ width: menu } as DOMRect);
     }} />
     <div ref={el => {
       fit.actionsRef.current = el;
-      if (el) Object.defineProperty(el, 'scrollWidth', { get: () => actions, configurable: true });
+      if (el) el.getBoundingClientRect = () => ({ width: actions } as DOMRect);
     }} />
     <output>{fit.desktopFits ? 'desktop' : 'mobile'}</output>
   </div>;
@@ -34,7 +33,6 @@ function Harness() {
 afterEach(() => vi.unstubAllGlobals());
 
 it('uses measured content fit for long translations, scrolled branding, and viewport changes', () => {
-  vi.stubGlobal('matchMedia', () => ({ matches: desktopWidth }));
   vi.stubGlobal('ResizeObserver', class {
     constructor(callback: () => void) { resized = callback; }
     observe() {}
@@ -52,7 +50,11 @@ it('uses measured content fit for long translations, scrolled branding, and view
   available = 1500;
   act(() => resized());
   expect(screen.getByText('desktop')).toBeInTheDocument();
-  desktopWidth = false;
+  brand = 80;
+  available = 1000;
+  act(() => resized());
+  expect(screen.getByText('desktop')).toBeInTheDocument();
+  available = 999.5;
   act(() => resized());
   expect(screen.getByText('mobile')).toBeInTheDocument();
 });

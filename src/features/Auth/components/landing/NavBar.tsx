@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Globe, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,23 +26,27 @@ export function NavBar({
 }: LandingNavProps) {
   const { t, setLanguage, lang: currentLang, isLoading: langLoading } = useLanguage();
   const { rowRef, brandRef, menuRef, actionsRef, desktopFits } = useDesktopNavFit();
-  const probeStyle = desktopFits ? undefined : { position: 'fixed' as const, left: -10000, visibility: 'hidden' as const };
+  const measuringClass = desktopFits ? "" : "fixed start-0 top-0 invisible pointer-events-none";
+
+  useEffect(() => {
+    if (desktopFits && mobileMenuOpen) setMobileMenuOpen(false);
+  }, [desktopFits, mobileMenuOpen, setMobileMenuOpen]);
 
   return (
     <>
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95 backdrop-blur-md border-b border-border shadow-sm" : "bg-transparent nav-hero"}`}>
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-8 2xl:px-12">
-          <div ref={rowRef} className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? "h-12 sm:h-14 lg:h-16" : "h-14 sm:h-16 lg:h-20"}`}>
+        <div className="w-full px-[clamp(1rem,1.75vw,3rem)]">
+          <div ref={rowRef} className={`flex items-center justify-between gap-[clamp(0.5rem,1vw,1rem)] transition-[height] duration-300 ${scrolled ? "h-12 sm:h-14 lg:h-16" : "h-14 sm:h-16 lg:h-20"}`}>
             <Link ref={brandRef} to="/" className="flex shrink-0 items-center transition-all duration-300">
               <div className={`rounded-xl flex items-center justify-center shrink-0 overflow-hidden transition-all duration-300 ${scrolled ? "w-8 h-8 sm:w-10 sm:h-10" : "w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20"}`}>
                 <img src={logoImage} alt={tt("Exegesis")} className="w-full h-full object-contain" />
               </div>
-              <span className={`ml-3 font-black font-[family-name:var(--font-heading)] tracking-tighter whitespace-nowrap transition-all duration-300 ${scrolled ? "text-sm sm:text-lg lg:text-xl text-brand-primary" : "text-xs text-white opacity-0 pointer-events-none w-0 overflow-hidden"}`}>
+              <span className={`ms-2 font-black font-[family-name:var(--font-heading)] tracking-tighter whitespace-nowrap transition-all duration-300 ${scrolled ? "text-[clamp(0.75rem,1.25vw,1.25rem)] text-brand-primary" : "text-xs text-white opacity-0 pointer-events-none w-0 overflow-hidden"}`}>
                 {landingCopy(t, "siteTitle", tt("EXEGESIS PROJECT"))}
               </span>
             </Link>
 
-            <div ref={menuRef} aria-hidden={!desktopFits} style={probeStyle} className="hidden xl:flex shrink-0 items-center gap-0.5 2xl:gap-1 mx-auto">
+            <div ref={menuRef} aria-hidden={!desktopFits} className={`flex w-max shrink-0 items-center gap-[clamp(0.125rem,0.25vw,0.25rem)] mx-auto ${measuringClass}`}>
               {menuItems.map((item) => (
                 <NavMenuItem
                   key={item.href ?? item.label}
@@ -53,7 +58,7 @@ export function NavBar({
               ))}
             </div>
 
-            <div ref={actionsRef} aria-hidden={!desktopFits} style={probeStyle} className="hidden xl:flex shrink-0 items-center gap-2 2xl:gap-4">
+            <div ref={actionsRef} aria-hidden={!desktopFits} className={`flex w-max shrink-0 items-center gap-[clamp(0.375rem,1vw,1rem)] ${measuringClass}`}>
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted border border-border nav-lang-selector">
                 <Globe className="w-3 h-3 text-muted-foreground globe-icon" />
                 <LanguageSelector
@@ -68,7 +73,7 @@ export function NavBar({
                 </Button>
             </div>
 
-            <div className={`${desktopFits ? 'flex xl:hidden' : 'flex'} shrink-0 items-center gap-2 ms-auto`}>
+            <div className={`${desktopFits ? "hidden" : "flex"} shrink-0 items-center gap-2 ms-auto`}>
               <Link to="/register" className="hidden sm:block">
                 <Button className="bg-brand-primary text-white hover:bg-brand-primary-dark font-black px-5 py-4 rounded-xl uppercase tracking-widest text-[10px]">
                   {landingCopy(t, "getStartedBtn", tt("Get Started"))}
@@ -88,7 +93,7 @@ export function NavBar({
       </nav>
 
       <MobileNavMenu
-        mobileMenuOpen={mobileMenuOpen}
+        mobileMenuOpen={!desktopFits && mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         menuPanelRef={menuPanelRef}
         expandedMobileSection={expandedMobileSection}

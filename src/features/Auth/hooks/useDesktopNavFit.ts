@@ -15,9 +15,12 @@ export function useDesktopNavFit() {
       const menu = menuRef.current;
       const actions = actionsRef.current;
       if (!row || !brand || !menu || !actions) return;
-      // Hidden offscreen probes retain intrinsic widths at xl and above.
-      const required = brand.getBoundingClientRect().width + menu.scrollWidth + actions.scrollWidth + 48;
-      setDesktopFits(window.matchMedia('(min-width: 1280px)').matches && required <= row.clientWidth);
+      const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
+      const required = [brand, menu, actions].reduce(
+        (width, cluster) => width + cluster.getBoundingClientRect().width,
+        2 * gap,
+      );
+      setDesktopFits(required <= row.getBoundingClientRect().width);
     };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
