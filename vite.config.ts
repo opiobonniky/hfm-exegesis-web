@@ -2,6 +2,26 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { createLaunchSignupHandler } from "./launch/signup-server.mjs";
+
+function launchPreview() {
+  return {
+    name: "launch-signup-preview",
+    configureServer(server: import("vite").ViteDevServer) {
+      const subscribed = new Set<string>();
+      server.middlewares.use(createLaunchSignupHandler({
+        path: "/launch/signup.php",
+        subscribe(email: string) {
+          if (email.endsWith("@failure.example")) return null;
+          if (subscribed.has(email)) return "received";
+          if (subscribed.size >= 1000) subscribed.clear();
+          subscribed.add(email);
+          return "subscribed";
+        },
+      }));
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -18,6 +38,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    launchPreview(),
     mode === "development" && componentTagger(),
   ].filter(Boolean),
   resolve: {

@@ -8,6 +8,8 @@
     "start": "vite",
     "build": "npm run typecheck && vite build",
     "build:dev": "vite build --mode development",
+    "build:launch": "vite build --config vite.launch.config.ts",
+    "start:launch-signup": "node launch/signup-server.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
