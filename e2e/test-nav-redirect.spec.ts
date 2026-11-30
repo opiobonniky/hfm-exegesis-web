@@ -60,7 +60,7 @@ const TEST_PAGES = [
   { path: "/user-daily-verse", label: "User Daily Verse" },
   { path: "/my-activity",    label: "My Activity" },
   { path: "/my-reading-plans", label: "My Reading Plans" },
-  { path: "/lab",            label: "Lab Home" },
+  { path: "/lab-home",       label: "Lab Home" },
   { path: "/trivia",         label: "Trivia" },
   { path: "/user-devotions", label: "User Devotions" },
 ];

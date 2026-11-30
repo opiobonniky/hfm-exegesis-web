@@ -89,7 +89,7 @@ interface TabTestCase {
 const TABS: TabTestCase[] = [
   { label: "Home",    path: "/",               navIndex: 0, contentSelector: "main >> text=Explore" },
   { label: "Bible",   path: "/bible-library",  navIndex: 1, contentSelector: "main >> text=Bible" },
-  { label: "Lab",     path: "/lab",            navIndex: 2, contentSelector: "main >> text=Exegesis Lab" },
+  { label: "Lab",     path: "/lab-home",       navIndex: 2, contentSelector: "main >> text=Study the Word" },
   { label: "Journal", path: "/journal",        navIndex: 3, contentSelector: "main >> text=Journal" },
   { label: "Search",  path: "/search",         navIndex: 4, contentSelector: "main >> text=Search" },
   { label: "Profile", path: "/settings",       navIndex: 5, contentSelector: "main >> text=Settings" },

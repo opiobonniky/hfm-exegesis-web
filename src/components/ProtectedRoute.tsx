@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation, matchPath } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { routes } from "./Routes/routes";
+import { hasIncompleteOnboarding } from "@/features/Onboarding/services/onboardingService";
 import { isSupportNotificationPath, PENDING_SUPPORT_LINK } from '@/services/notificationRouting';
 
 export function ProtectedRoute() {
@@ -32,6 +33,17 @@ export function ProtectedRoute() {
 
   const isAdmin = userInfo?.userRole === 1;
   const isAdminOnlyRoute = config?.adminOnly;
+
+  if (
+    !isAdmin && !isForceChangePage &&
+    hasIncompleteOnboarding({
+      id: userInfo?.id,
+      email: userInfo?.email,
+      token: userInfo?.token,
+    })
+  ) {
+    return <Navigate to={routes.onboarding.path} replace />;
+  }
 
   if (isAdminOnlyRoute && !isAdmin) {
     return <Navigate to={routes.landing.path} replace />;

@@ -17,6 +17,7 @@ import { isSupportNotificationPath, PENDING_SUPPORT_LINK } from '@/services/noti
 import { routes } from "@/components/Routes/routes";
 import { clearLegacyPrivateCaches } from '@/services/privateCache';
 import { GUEST_SESSION_KEY, hasGuestSession } from '@/services/guestSession';
+import { syncOnboardingCompletion } from '@/features/Onboarding/services/onboardingService';
 import { AuthContext, type UserInfo } from './authContextStore';
 export { AuthContext, useAuth } from './authContextStore';
 export type { UserInfo } from './authContextStore';
@@ -104,6 +105,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     });
     return () => unsubscribe();
   }, [userInfo?.token]);
+
+  // Reconcile Lab setup completion with the backend for this exact login.
+  // A failure leaves the local completion cache untouched.
+  useEffect(() => {
+    if (!userInfo?.token) return;
+    void syncOnboardingCompletion(userInfo);
+  }, [userInfo?.id, userInfo?.token, userInfo?.email]);
 
   useEffect(() => {
     if (!userInfo?.token) return;

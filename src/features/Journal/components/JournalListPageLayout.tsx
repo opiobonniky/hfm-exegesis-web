@@ -1,4 +1,3 @@
-import { Gate } from "@/components/Gate";
 import { Search, X, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -13,7 +12,7 @@ import { JournalSelectionBar } from "./JournalSelectionBar";
 import { JournalActionDialog } from "./JournalActionDialog";
 
 export function JournalListPageLayout({ page: p }: { page: JournalPageModel }) {
-  return <Gate tier="legacy_sower" featureName="Journal" featureDescription="Your personal journal. Preserve reflections, prayers and lessons, then download or share selected entries.">
+  return (
     <div className="min-h-full bg-background" dir={p.isRtl ? "rtl" : "ltr"}>
       <JournalHeader onCreate={p.createEntry} />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -28,5 +27,5 @@ export function JournalListPageLayout({ page: p }: { page: JournalPageModel }) {
       <JournalListDeleteDialog entry={p.deleteDialog} deleting={p.deleting} onOpenChange={p.handleDeleteDialogOpenChange} onClose={p.closeDeleteDialog} onConfirm={p.handleDelete} />
       <JournalActionDialog action={p.entryAction} onClose={p.closeEntryAction} />
     </div>
-  </Gate>;
+  );
 }

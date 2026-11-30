@@ -34,7 +34,7 @@ export function useVerifyAccountPage() {
         setSuccess(true);
         if (res.returnData) setUserInfo(res.returnData);
         toast({ title: tt("Account verified!") });
-        setTimeout(() => navigate(routes.landing.path), 2000);
+        navigate(`${routes.onboarding.path}?new=1`, { replace: true });
       } else {
         setError(res?.returnMessage || "Invalid code");
       }

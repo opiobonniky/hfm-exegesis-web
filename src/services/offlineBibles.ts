@@ -1,13 +1,10 @@
-import { API_BASE_URL } from './api';
 import { sha256 } from './publicReadingPacks';
 import { BIBLE_BOOKS } from '@/features/Bible/constants';
-import { hasGuestSession } from './guestSession';
 import type { ChapterVerseData, Translation } from './bibleApi';
 
 const CACHE = 'exegesis-public-packs-v1';
 const url = (id: string) => new URL(`/__public_bibles/${encodeURIComponent(id)}`, location.origin).href;
 const loaded = new Map<string, ChapterVerseData[]>();
-const pending = new Map<string, Promise<void>>();
 const safeId = (id: string) => /^[A-Za-z0-9_-]+$/.test(id);
 interface BibleMetadata { id: string; fileId: string; sha256: string; bookCount: number; chapterCount: number; verseCount: number }
 
@@ -57,42 +54,6 @@ export async function loadOfflineBible(id: string): Promise<ChapterVerseData[] |
     loaded.set(id, chapters);
     return chapters;
   } catch { return; }
-}
-
-export function installOfflineBible(id: string): Promise<void> {
-  if (!safeId(id)) return Promise.reject(new Error('Invalid edition'));
-  if (!localStorage.getItem('auth_token') && !hasGuestSession()) return Promise.reject(new Error('Enter as a guest or sign in before downloading a Bible'));
-  if (pending.has(id)) return pending.get(id)!;
-  const task = (async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 120000);
-    try {
-      const options: RequestInit = { credentials: 'omit', cache: 'no-store', signal: controller.signal };
-      const metaResponse = await fetch(`${API_BASE_URL}/translations/${id}/metadata`, options);
-      if (!metaResponse.ok) throw new Error('Edition metadata unavailable');
-      const { data: metadata } = await metaResponse.json() as { data: BibleMetadata };
-      if (!metadata || !/^[a-f0-9]{64}$/.test(metadata.sha256) || ![metadata.id, metadata.fileId].includes(id) ||
-          ![metadata.bookCount, metadata.chapterCount, metadata.verseCount].every(value => Number.isInteger(value) && value > 0)) throw new Error('Unverified edition metadata; update the backend');
-      const response = await fetch(`${API_BASE_URL}/translations/${id}/download`, options);
-      if (!response.ok) throw new Error('Bible download unavailable');
-      const bytes = await response.arrayBuffer();
-      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(byte => byte.toString(16).padStart(2, '0')).join('');
-      if (hash !== metadata.sha256) throw new Error('Bible checksum mismatch');
-      const xml = new TextDecoder().decode(bytes);
-      const chapters = parseBibleXml(xml, metadata);
-      const cache = await caches.open(CACHE);
-      await cache.put(url(id), new Response(JSON.stringify({ requestedId: id, metadata, xml, sha256: await sha256(xml) }), { headers: { 'Content-Type': 'application/json' } }));
-      loaded.set(id, chapters);
-    } finally { clearTimeout(timer); }
-  })().finally(() => pending.delete(id));
-  pending.set(id, task);
-  return task;
-}
-
-export async function removeOfflineBible(id: string) {
-  const cache = await caches.open(CACHE);
-  await cache.delete(url(id));
-  loaded.delete(id);
 }
 
 export async function storeBibleCatalog(catalog: Translation[]) {

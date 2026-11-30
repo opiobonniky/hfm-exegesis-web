@@ -14,6 +14,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/services/exegesisApi", () => mocks);
 
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => ({ userInfo: { id: "user-1" } }),
+}));
+
 vi.mock("../services/save-flow-progress", () => ({
   saveAbideProgress: vi.fn(),
   saveApplyProgress: vi.fn(),
@@ -50,6 +54,8 @@ describe("useLabFlow entry stage", () => {
       chapter: 1,
       verseStart: 1,
       verseEnd: 3,
+      createNew: true,
+      expectedUserId: "user-1",
     });
   });
 

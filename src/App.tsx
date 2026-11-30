@@ -24,6 +24,8 @@ import {
   routes,
 } from "./components/Routes/routes";
 import { SupportRealtimeProvider } from "@/features/support/contexts/SupportRealtimeContext";
+import { hasIncompleteOnboarding } from "@/features/Onboarding/services/onboardingService";
+import { LabSetupReminder } from "@/features/Onboarding/components/LabSetupReminder";
 
 const RouteLoader = () => (
   <div className="min-h-screen bg-background">
@@ -62,6 +64,17 @@ const RoleAwareRoot = () => {
 
   if (userInfo?.mustChangePassword) {
     return <Navigate to={routes.forceChangePassword.path} replace />;
+  }
+
+  if (
+    userInfo?.userRole !== 1 &&
+    hasIncompleteOnboarding({
+      id: userInfo?.id,
+      email: userInfo?.email,
+      token: userInfo?.token,
+    })
+  ) {
+    return <Navigate to={routes.onboarding.path} replace />;
   }
 
   const Dashboard =
@@ -206,6 +219,7 @@ const App = () => {
       <ThemeInitializer />
       <AuthProvider>
         <BibleDataPreloader />
+        <LabSetupReminder />
         <SupportRealtimeProvider>
           <LanguageProvider>
             <PublicReadingPackCoordinator />

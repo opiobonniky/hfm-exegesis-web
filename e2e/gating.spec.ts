@@ -61,17 +61,18 @@ test.describe("Free User — subscription gating", () => {
     await loginAs(page, FREE_USER.username, FREE_USER.password);
   });
 
-  test("Journal / Legacy Ledger shows LockedFeatureBadge", async ({ page }) => {
+  test("Journal / Legacy Ledger is free for signed-in accounts", async ({ page }) => {
     await page.goto("/journal");
-    // Wait for either the page title or gating badge to appear
-    await page.waitForSelector("h1, button:has-text('Become a Sower')", { timeout: 10_000 });
-    await expectGated(page);
+    await expect(
+      page.locator("h1").filter({ hasText: "My Journal" }).first(),
+    ).toBeVisible({ timeout: 10_000 });
+    await expectNotGated(page);
   });
 
-  test("Exegesis Lab home shows LockedFeatureBadge", async ({ page }) => {
-    await page.goto("/lab");
-    await page.waitForSelector("h1, button:has-text('Become a Sower')", { timeout: 10_000 });
-    await expectGated(page);
+  test("Exegesis Lab home is free for signed-in accounts", async ({ page }) => {
+    await page.goto("/lab-home");
+    await page.waitForSelector("h1, h2", { timeout: 10_000 });
+    await expectNotGated(page);
   });
 
   test("Search Strong's scope shows LockedFeatureBadge", async ({ page }) => {
@@ -106,14 +107,14 @@ test.describe("Premium User (legacy_sower) — all features unlocked", () => {
 
   test("Journal / Legacy Ledger loads without gating", async ({ page }) => {
     await page.goto("/journal");
-    await expect(page.locator("h1").filter({ hasText: "Legacy Ledger" }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole("heading", { name: "My Journal" })).toBeVisible({ timeout: 10_000 });
     await expectNotGated(page);
   });
 
   test("Exegesis Lab home loads without gating", async ({ page }) => {
-    await page.goto("/lab");
+    await page.goto("/lab-home");
     // Wait for the Lab page content to render
-    await page.waitForSelector("h1", { timeout: 10_000 });
+    await page.waitForSelector("h1, h2", { timeout: 10_000 });
     await page.waitForLoadState("networkidle");
     await expectNotGated(page);
   });

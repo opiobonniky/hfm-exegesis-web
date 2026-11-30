@@ -1,0 +1,89 @@
+.onboarding-shell {
+  /* App brand colors: app/src/constants/theme.ts. */
+  --primary: 207.2 39.68% 37.06%;
+  --primary-foreground: 0 0% 100%;
+  --ring: var(--primary);
+  --onboarding-ink: #396284;
+  --onboarding-rail: #294670;
+  --onboarding-moon: #396284;
+  --onboarding-gold: #e8a317;
+  background: #fff;
+  color: #000;
+}
+
+.onboarding-shell[data-phase="lab"] {
+  --onboarding-rail: #396284;
+  --onboarding-moon: #294670;
+}
+
+.dark .onboarding-shell {
+  --primary: 205.91 38.26% 45.10%;
+  --ring: 213.12 93.90% 67.84%;
+  --onboarding-ink: #60a5fa;
+  --onboarding-gold: #f0b429;
+  background: #000;
+  color: #fff;
+}
+
+.onboarding-rail {
+  background: var(--onboarding-rail);
+}
+
+.onboarding-art-block {
+  position: absolute;
+  inset-block-start: 15%;
+  inset-inline-end: -1px;
+  width: 88%;
+  aspect-ratio: 1 / 2;
+  background: var(--onboarding-moon);
+  border-start-start-radius: 100% 50%;
+  border-end-start-radius: 100% 50%;
+}
+
+.onboarding-art-stripe {
+  position: absolute;
+  inset-block-start: 33%;
+  inset-inline-end: -1px;
+  width: 35%;
+  aspect-ratio: 1 / 2;
+  background: var(--onboarding-gold);
+  border-start-start-radius: 100% 50%;
+  border-end-start-radius: 100% 50%;
+}
+
+.onboarding-content :is(input, select, button, .rounded-xl, .rounded-2xl) {
+  border-radius: 0;
+}
+
+.onboarding-content .onboarding-photo-remove {
+  border-radius: 50%;
+}
+
+.onboarding-content .text-primary {
+  color: var(--onboarding-ink);
+}
+
+.onboarding-choice {
+  border-block-end: 1px solid hsl(var(--border));
+}
+
+.onboarding-choice:hover,
+.onboarding-choice[aria-pressed="true"] {
+  background: hsl(var(--primary) / 0.10);
+}
+
+.onboarding-choice[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--onboarding-ink);
+}
+
+@media (max-width: 1023px) {
+  .onboarding-art {
+    inset-inline-start: 55%;
+  }
+
+  .onboarding-art-block,
+  .onboarding-art-stripe {
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+  }
+}

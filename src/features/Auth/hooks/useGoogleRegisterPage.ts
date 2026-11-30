@@ -36,7 +36,13 @@ export function useGoogleRegisterPage() {
       const res = await sendPostRequest("auth", "complete-google-registration", { registrationProof: state?.registrationProof, username: username.trim().toLowerCase(), phoneNumber: phoneNumber.trim(), gender, password, deviceInfo: { ...getDeviceInfo(), ip } });
       if (res.returnCode !== 200 || !res.returnData?.token) throw new Error(res.returnMessage || "Registration failed");
       await finishRegistration(res.returnData, profilePhoto, setUserInfo, () => toast({ title: tt("Account created, but the photo could not be uploaded") }));
-      toast({ title: tt("Welcome!") }); navigate(res.returnData.userRole === 1 ? "/admin" : routes.landing.path, { replace: true });
+      toast({ title: tt("Welcome!") });
+      navigate(
+        res.returnData.userRole === 1
+          ? "/admin"
+          : `${routes.onboarding.path}?new=1`,
+        { replace: true },
+      );
     } catch (err) { setError(err instanceof Error ? err.message : "Network error. Please try again."); }
     finally { busy.current = false; setLoading(false); }
   };

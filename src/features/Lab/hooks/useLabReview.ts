@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLabSession } from "../services/get-session";
 
 export function useLabReview() {
@@ -7,7 +7,8 @@ export function useLabReview() {
   const { getLabSession } = useLabSession();
   
   const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get("sessionId");
+  const { sessionId: pathSessionId } = useParams();
+  const sessionId = pathSessionId ?? searchParams.get("sessionId");
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -53,4 +54,3 @@ export function useLabReview() {
 }
 
 export type LabReviewPageModel = ReturnType<typeof useLabReview>;
-

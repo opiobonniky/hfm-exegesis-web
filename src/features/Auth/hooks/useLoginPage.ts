@@ -1,24 +1,28 @@
 // useLoginPage — all state, effects, and API logic for Login page
 import { useState, useEffect, useCallback } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
 import { routes } from "@/components/Routes/routes";
 import { getDeviceInfo, getClientIP } from "@/lib/utils";
+import { getPostAuthDestination, loadOnboardingState } from "@/features/Onboarding/services/onboardingService";
 import { GoogleAuthProvider, signInWithPopup, getRedirectResult } from "firebase/auth";
 import { auth, googleProvider } from "@/firebaseConfiguration/config";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 export function useLoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const { setUserInfo, userInfo, loading: authLoading } = useAuth();
   const { t, isRtl, setLanguage, lang: currentLang, isLoading: langLoading } = useLanguage();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() =>
+    typeof location.state?.email === "string" ? location.state.email : "",
+  );
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -50,8 +54,9 @@ export function useLoginPage() {
       const { returnCode, returnData, returnMessage } = responseBackend;
       if (returnCode === 200 && returnData) {
         const ui = { token: returnData.token, tokenType: returnData.tokenType, id: returnData.id, username: returnData.username, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, profilePhotoUrl: returnData.profilePhotoUrl, userRole: returnData.userRole, roleName: returnData.roleName };
+        const destination = await getPostAuthDestination(ui);
         setUserInfo(ui);
-        navigate(routes.landing.path);
+        navigate(destination === "onboarding" ? routes.onboarding.path : routes.landing.path);
       } else if (returnCode === 201 && returnData?.needsRegistration) {
         navigate(routes.googleRegister.path, { state: { registrationProof: returnData.registrationProof, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, photoUrl: returnData.photoUrl } });
       } else {
@@ -77,18 +82,29 @@ export function useLoginPage() {
       const clientIP = await getClientIP();
       const res = await sendPostRequest("auth", "login", { username: email, password, deviceInfo: { ...deviceInfo, ip: clientIP } });
       if (res?.returnCode === 200 && res.returnData) {
-        setUserInfo(res.returnData);
         toast({ title: tt("Welcome back!") });
         // Users on the admin-issued temporary password must change it first
         if (res.returnData.mustChangePassword) {
+          setUserInfo(res.returnData);
           navigate(routes.forceChangePassword.path, { replace: true });
           return;
         }
-        navigate(routes.landing.path);
+        const destination = await getPostAuthDestination(res.returnData);
+        setUserInfo(res.returnData);
+        navigate(
+          destination === "onboarding"
+            ? routes.onboarding.path
+            : routes.landing.path,
+        );
       } else if (res?.returnCode === 405 && res.returnData?.needsVerification) {
-        navigate(routes.verifyAccount.path, {
-          state: { email: res.returnData.email || email },
-        });
+        const verificationEmail = (res.returnData.email || email).trim().toLowerCase();
+        const draft = loadOnboardingState();
+        navigate(
+          draft.email.trim().toLowerCase() === verificationEmail && draft.registrationStep === "verify"
+            ? routes.onboarding.path
+            : routes.verifyAccount.path,
+          { state: { email: verificationEmail } },
+        );
       } else {
         toast({ title: res?.returnMessage || "Login failed", variant: "destructive" });
       }

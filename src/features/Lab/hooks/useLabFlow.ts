@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   startSession,
   getSession,
@@ -15,6 +16,7 @@ const isProcessStage = (value: string | null): value is LabProcessStage =>
 
 export function useLabFlow() {
   const [searchParams] = useSearchParams();
+  const { userInfo } = useAuth();
 
   const initialBook = searchParams.get("book") || "";
   const initialChapter = searchParams.get("chapter") || "";
@@ -133,6 +135,8 @@ export function useLabFlow() {
         chapter: parseInt(chapter, 10),
         verseStart: parseInt(verseStart, 10),
         verseEnd: verseEnd ? parseInt(verseEnd, 10) : undefined,
+        createNew: true,
+        ...(userInfo?.id ? { expectedUserId: userInfo.id } : {}),
       });
       if (session) {
         const passageRef = verseEnd
@@ -150,7 +154,7 @@ export function useLabFlow() {
     } catch (e: any) {
       update({ loading: false, error: e?.message || "Failed to start session" });
     }
-  }, [update]);
+  }, [update, userInfo?.id]);
 
   const autoStartedRef = useRef(false);
   useEffect(() => {
@@ -195,11 +199,11 @@ export function useLabFlow() {
               : stage === "learn"
                 ? "learn"
                 : "abide";
-        await saveStageProgress(sessionId, endpoint, data);
+        const saved = await saveStageProgress(sessionId, endpoint, data);
+        if (!saved) throw new Error("Failed to save");
         update({ stage: nextStage, saving: false });
       } catch (e: any) {
         update({ saving: false, error: e?.message || "Failed to save" });
-        update({ stage: nextStage });
       }
     },
     [update],
@@ -276,8 +280,8 @@ export function useLabFlow() {
     });
   }, [update]);
 
-  const advanceLook = useCallback(async (notesOverride?: string) => {
-    const lookNotes = notesOverride ?? stateRef.current.lookNotes;
+  const advanceLook = useCallback(async () => {
+    const { lookNotes } = stateRef.current;
     await saveAndAdvance("listen", { notes: lookNotes });
   }, [saveAndAdvance]);
 

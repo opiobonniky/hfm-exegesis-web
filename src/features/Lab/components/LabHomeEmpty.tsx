@@ -7,7 +7,7 @@ export function LabHomeEmpty() {
       <div className="flex flex-col items-center text-center">
         <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-muted/60 to-muted/20 flex items-center justify-center mb-5 ring-1 ring-border/50"><FileText className="w-10 h-10 text-muted-foreground/25" /></div>
         <h3 className="text-lg font-bold text-foreground mb-1">{tt("No studies yet")}</h3>
-        <p className="text-sm text-muted-foreground/70 max-w-xs leading-relaxed">{tt("Start your first Bible study above to begin the 4-step journey through Scripture.")}</p>
+        <p className="text-sm text-muted-foreground/70 max-w-xs leading-relaxed">{tt("Start your first Bible study above to begin the 5-stage journey through Scripture.")}</p>
       </div>
     </section>
   );

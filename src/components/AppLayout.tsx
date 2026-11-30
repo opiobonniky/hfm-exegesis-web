@@ -74,9 +74,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     return <div className="h-dvh flex flex-col bg-background" dir={isRtl ? 'rtl' : 'ltr'}>
       <nav aria-label={tt('Guest navigation')} className="flex flex-wrap gap-4 p-4 border-b">
         <Link to={routes.bibleReader.path}>{tt('Bible')}</Link>
-        <Link to={routes.bibleBookSelection.path}>{tt('Books')}</Link>
         <Link to={routes.search.path}>{tt('Search')}</Link>
-        <Link to={routes.downloads.path}>{tt('Downloads')}</Link>
         <Link to={routes.login.path} className="ms-auto">{tt('Sign In')}</Link>
       </nav>
       <main data-scroll-root className="flex-1 min-h-0 overflow-auto">{children ?? <Outlet />}</main>

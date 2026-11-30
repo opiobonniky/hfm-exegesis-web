@@ -109,13 +109,14 @@ export const LAB_BROWSE_PAGE_SIZE = 4;
 // LabHome constants
 export const STAGE_META = [
   { key: "look", label: tt("Look"), desc: tt("Read and observe"), time: "5 min" },
-  { key: "listen", label: tt("Listen"), desc: tt("Meditate and reflect"), time: "5 min" },
+  { key: "listen", label: tt("Listen"), desc: tt("Hear and compare translations"), time: "5 min" },
   { key: "learn", label: tt("Learn"), desc: tt("Study and understand"), time: "5 min" },
-  { key: "abide", label: tt("Abide"), desc: tt("Apply and pray"), time: "5 min" },
+  { key: "abide", label: tt("Abide"), desc: tt("Pray and reflect"), time: "5 min" },
+  { key: "apply", label: tt("Apply"), desc: tt("Live the truth"), time: "5 min" },
 ];
 
 export const ONBOARDING_STEPS = [
-  { title: tt("Welcome to Exegesis Lab"), desc: tt("A 4-step guided journey through Scripture."), bg: "bg-primary/10", color: "text-primary" },
-  { title: tt("Look, Listen, Learn, Abide"), desc: tt("Each stage guides you deeper into the Word."), bg: "bg-amber-100", color: "text-amber-600" },
+  { title: tt("Welcome to Exegesis Lab"), desc: tt("A 5-stage guided journey through Scripture."), bg: "bg-primary/10", color: "text-primary" },
+  { title: tt("Look, Listen, Learn, Abide, Apply"), desc: tt("Each stage guides you deeper into the Word."), bg: "bg-amber-100", color: "text-amber-600" },
   { title: tt("Start Your Journey"), desc: tt("Choose a passage and begin studying."), bg: "bg-emerald-100", color: "text-emerald-600" },
 ];

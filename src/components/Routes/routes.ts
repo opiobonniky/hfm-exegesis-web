@@ -5,8 +5,9 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 const Landing = lazy(() => import("@/features/Auth/pages/Landing"));
 const Login = lazy(() => import("@/features/Auth/pages/Login"));
 const GoogleRegister = lazy(() => import("@/features/Auth/pages/GoogleRegister"));
-const Register = lazy(() => import("@/features/Auth/pages/Register"));
+const RegisterEntry = lazy(() => import("@/features/Onboarding/pages/RegisterEntry"));
 const VerifyAccount = lazy(() => import("@/features/Auth/pages/VerifyAccount"));
+const Onboarding = lazy(() => import("@/features/Onboarding/pages/OnboardingPage"));
 const ForgotPassword = lazy(() => import("@/features/Auth/pages/ForgotPassword"));
 const ForceChangePassword = lazy(() => import("@/features/Auth/pages/ForceChangePassword"));
 const Dashboard = lazy(() => import("@/features/Admin/pages/AdminDashboard"));
@@ -24,7 +25,6 @@ const ReadingPlans = lazy(() => import("@/features/ReadingPlan/pages/ReadingPlan
 const EditReadingPlan = lazy(() => import("@/features/ReadingPlan/pages/EditReadingPlan"));
 
 const BibleReader = lazy(() => import("@/features/Bible/pages/BibleReader"));
-const Downloads = lazy(() => import('@/features/Bible/pages/Downloads'));
 const BibleBookSelection = lazy(() => import("@/features/Bible/pages/BibleBookSelection"));
 const BibleChapterSelection = lazy(() => import("@/features/Bible/pages/BibleChapterSelection"));
 const TestSessionSetup = lazy(() => import("@/features/Bible/pages/TestSessionSetup"));
@@ -140,7 +140,7 @@ const routeConfigs = {
   },
   register: {
     path: "/register",
-    component: Register,
+    component: RegisterEntry,
     isProtected: false,
     requiresLayout: false,
     title: tt("Register"),
@@ -167,6 +167,13 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: false,
     title: tt("Change Password"),
+  },
+  onboarding: {
+    path: "/onboarding",
+    component: Onboarding,
+    isProtected: false,
+    requiresLayout: false,
+    title: tt("Get started"),
   },
 
   // ==================== PROTECTED ROUTES (WITH LAYOUT) ====================
@@ -288,10 +295,6 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: true,
     title: tt("Bible Reader"),
-  },
-  downloads: {
-    path: '/downloads', component: Downloads, isProtected: true,
-    requiresLayout: true, allowGuest: true, title: tt('Offline downloads'),
   },
   bibleBookSelection: {
     allowGuest: true,

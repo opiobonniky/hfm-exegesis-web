@@ -47,7 +47,12 @@ export function useRegisterPage() {
         const res = await sendPostRequest("auth", "verify-account", { email, code });
         if (res.returnCode !== 200 || !res.returnData?.token) throw new Error(res.returnMessage || "Verification failed");
         await finishRegistration(res.returnData, profilePhoto, setUserInfo, () => toast({ title: tt("Account created, but the photo could not be uploaded") }));
-        navigate(res.returnData.userRole === 1 ? "/admin" : routes.landing.path, { replace: true });
+        navigate(
+          res.returnData.userRole === 1
+            ? "/admin"
+            : `${routes.onboarding.path}?new=1`,
+          { replace: true },
+        );
       } else {
         const clientIP = await getClientIP();
         const { confirmPassword: _confirm, ...fields } = formData;

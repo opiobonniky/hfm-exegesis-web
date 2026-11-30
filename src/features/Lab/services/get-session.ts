@@ -1,42 +1,45 @@
-import { sendPostRequest } from "@/services/api";
+import {
+  getCurrentSession,
+  getSession,
+  getSessionHistory,
+  type ExegesisSession,
+} from "@/services/exegesisApi";
+import type { LabSession } from "../types";
 
-export const useLabSession = () => {
-  const getLabSession = async (sessionId: string) => {
-    try {
-      const res = await sendPostRequest("exegesis", "get-session", { sessionId });
-      if (res?.returnCode === 200 && res.returnData) return res.returnData;
-      throw new Error(res?.returnMessage || "Failed to load session");
-    } catch (error) {
-      console.error("Error fetching lab session:", error);
-      throw error;
-    }
-  };
+const toLabSession = (session: ExegesisSession): LabSession => ({
+  id: session.id,
+  bookName: session.bookName,
+  chapter: session.chapter,
+  verseStart: session.verseStart ?? 0,
+  verseEnd: session.verseEnd ?? session.verseStart ?? 0,
+  passageRef: session.passageRef,
+  currentStage: session.currentStage,
+  completed: session.completed,
+  createdAt: session.createdOn,
+  updatedAt: session.updatedOn,
+  createdOn: session.createdOn,
+  updatedOn: session.updatedOn,
+});
 
-  const getActiveSession = async () => {
-    try {
-      const res = await sendPostRequest("exegesis", "get-active-session", {});
-      if (res?.returnCode === 200 && res.returnData) return res.returnData;
-      return null;
-    } catch (error) {
-      console.error("Error fetching active session:", error);
-      throw error;
-    }
-  };
+const getLabSession = async (sessionId: string) => {
+  const session = await getSession(sessionId);
+  if (!session) throw new Error("Failed to load session");
+  return toLabSession(session);
+};
 
-  const getSessions = async (page: number, size: number) => {
-    try {
-      const res = await sendPostRequest("exegesis", "get-sessions", { page, size });
-      if (res?.returnCode === 200 && res.returnData) return res.returnData;
-      throw new Error(res?.returnMessage || "Failed to load sessions");
-    } catch (error) {
-      console.error("Error fetching sessions:", error);
-      throw error;
-    }
-  };
+const getActiveSession = async () => {
+  const session = await getCurrentSession();
+  return session ? toLabSession(session) : null;
+};
 
-  return { 
-    getLabSession, 
-    getActiveSession, 
-    getSessions 
+const getSessions = async (page: number, pageSize: number) => {
+  const history = await getSessionHistory(page, pageSize);
+  if (!history) throw new Error("Failed to load sessions");
+  return {
+    content: history.data.map(toLabSession),
+    total: history.total,
+    hasNext: history.hasNext,
   };
 };
+
+export const useLabSession = () => ({ getLabSession, getActiveSession, getSessions });

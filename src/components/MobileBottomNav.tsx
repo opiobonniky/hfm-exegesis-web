@@ -59,9 +59,13 @@ const NAV_TABS: NavTab[] = [
   {
     label: tt("Lab"),
     icon: Microscope,
-    path: routes.dictionary.path,
-    activePaths: [routes.dictionary.path, routes.labFlow.path],
-    minTier: "legacy_sower",
+    path: routes.studyBible.path,
+    activePaths: [
+      routes.dictionary.path,
+      routes.studyBible.path,
+      routes.labFlow.path,
+      routes.labReview.path.split("/:")[0],
+    ],
   },
   {
     label: tt("Journal"),

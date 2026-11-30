@@ -19,6 +19,12 @@ interface GenericResponse<T = any> {
 interface PostRequestOptions {
   includeLanguage?: boolean;
   timeout?: number;
+  /**
+   * Send this login's token instead of the current browser token. Used when
+   * reconciling onboarding after an account switch where an in-flight request
+   * must not silently adopt the newer login.
+   */
+  authorizationToken?: string;
 }
 
 // Backend origin used for all API calls.
@@ -62,9 +68,14 @@ let lastSubscriptionExpiredAt = 0;
 // Request interceptor
 api.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem(TOKEN_KEY);
+    // An explicit token wins so account-reconciliation requests cannot be
+    // re-pointed at a different login while they are in flight.
+    const explicitToken = config.headers?.Authorization;
+    const token = explicitToken ? String(explicitToken) : localStorage.getItem(TOKEN_KEY);
     if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = token.startsWith("Bearer ")
+        ? token
+        : `Bearer ${token}`;
     }
     console.log("🚀 Request:", config.method?.toUpperCase(), config.url);
     return config;
@@ -109,7 +120,9 @@ api.interceptors.response.use(
     }
     const originalRequest = error.config;
     const hasToken = originalRequest?.headers?.Authorization;
-    if (error.response?.status === 401 && hasToken) {
+    const currentToken = localStorage.getItem(TOKEN_KEY);
+    const isCurrentLogin = !!currentToken && hasToken === `Bearer ${currentToken}`;
+    if (error.response?.status === 401 && isCurrentLogin) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       console.error("Session Expired. Please login again.");
@@ -126,7 +139,7 @@ api.interceptors.response.use(
     const now = Date.now();
     if (
       isExpired &&
-      hasToken &&
+      isCurrentLogin &&
       now - lastSubscriptionExpiredAt > SUBSCRIPTION_EXPIRED_COOLDOWN_MS
     ) {
       lastSubscriptionExpiredAt = now;
@@ -177,14 +190,20 @@ export const sendPostRequest = async <T = any>(
   data: object = {},
   options: PostRequestOptions = {},
 ): Promise<GenericResponse<T>> => {
-  const guestResult = guestRequestResult(controller, request);
+  const guestResult = options.authorizationToken ? null : guestRequestResult(controller, request);
   if (guestResult) return guestResult as GenericResponse<T>;
   try {
     const lang = getRequestLanguage();
+    const headers: Record<string, string> = options.authorizationToken
+      ? { Authorization: `Bearer ${options.authorizationToken}` }
+      : {};
     const response = await api.post<GenericResponse<T>>(
       `/${controller}/${request}`,
       options.includeLanguage === false ? data : { ...data, lang },
-      options.timeout === undefined ? undefined : { timeout: options.timeout },
+      {
+        ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
+        ...(Object.keys(headers).length ? { headers } : {}),
+      },
     );
     return response.data;
   } catch (error: any) {

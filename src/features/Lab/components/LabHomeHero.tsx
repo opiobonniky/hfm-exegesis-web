@@ -40,7 +40,7 @@ export function LabHomeHero({ activeSession, onStartStudy, handleResumeStudy }: 
           </div>
         </div>
         <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight mb-2">{tt("Study the Word")}</h2>
-        <p className="text-sm text-muted-foreground/70 max-w-md mx-auto mb-3">{tt("A 4-step guided journey through Scripture — from observation to application.")}</p>
+        <p className="text-sm text-muted-foreground/70 max-w-md mx-auto mb-3">{tt("A 5-stage guided journey through Scripture — from observation to application.")}</p>
         {activeSession && !activeSession.completed && (
           <button onClick={() => handleResumeStudy(activeSession.id)}
             className="w-full rounded-xl bg-gradient-to-r from-primary to-primary/90 p-4 text-left mb-4 shadow-lg shadow-primary/25 group transition-all hover:shadow-xl active:scale-[0.99]">
