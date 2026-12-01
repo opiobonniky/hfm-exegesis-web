@@ -1,5 +1,5 @@
 // useVerseExplanationList — append each server page until the list is exhausted
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
@@ -33,6 +33,7 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
   const [creatorName, setCreatorName] = useState("");
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const loadedList = useRef<{ totalCount: number; revision?: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -56,6 +57,15 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
         }
         const totalCount = rd?.totalCount ?? 0;
         const totalPages = rd?.totalPages ?? Math.ceil(totalCount / pageSize);
+        const listRevision = typeof rd.listRevision === "string" ? rd.listRevision : undefined;
+        const previousList = loadedList.current;
+        if (page > 1 && previousList &&
+          (previousList.totalCount !== totalCount || previousList.revision !== listRevision)) {
+          // Offsets from two different versions can overlap or skip cards.
+          setPage(1);
+          return;
+        }
+        loadedList.current = { totalCount, revision: listRevision };
         setData(previous => {
           const seen = new Set(page === 1 ? [] : previous.items.map(item => item.id));
           const incoming = (rd.explanations as VerseExplanationListItem[]).filter(item => {

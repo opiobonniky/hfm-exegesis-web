@@ -124,6 +124,29 @@ it("replaces the accumulated rows when a filter changes during a next-page reque
   expect(result.current.data.data.items.map(item => item.id)).toEqual([99]);
 });
 
+it.each([
+  { firstRevision: "before", nextRevision: "after", totalCount: 18 },
+  { firstRevision: undefined, nextRevision: undefined, totalCount: 19 },
+])("reloads page one instead of joining different list snapshots (%j)", async ({ firstRevision, nextRevision, totalCount }) => {
+  const response = (ids: number[], count: number, listRevision?: string) => ({
+    returnCode: 200,
+    returnData: { explanations: ids.map(id => ({ id })), totalCount: count, totalPages: 2, listRevision },
+  });
+  mocks.request
+    .mockResolvedValueOnce(response([1, 2], 18, firstRevision))
+    .mockResolvedValueOnce(response([2, 3], totalCount, nextRevision))
+    .mockResolvedValueOnce(response([4, 1], totalCount, nextRevision))
+    .mockResolvedValueOnce(response([2, 3], totalCount, nextRevision));
+  const { result } = renderHook(useVerseExplanationList);
+  await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([1, 2]));
+  act(() => result.current.actions.loadMore());
+  await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([4, 1]));
+  expect(mocks.request.mock.calls.map(([, , body]) => body.page)).toEqual([1, 2, 1]);
+  act(() => result.current.actions.loadMore());
+  await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([4, 1, 2, 3]));
+  expect(result.current.data.hasMore).toBe(false);
+});
+
 it("opens the detail by id and index in router state, not in the URL", async () => {
   const { result } = renderHook(useVerseExplanationList);
   await waitFor(() => expect(result.current.data.loading).toBe(false));

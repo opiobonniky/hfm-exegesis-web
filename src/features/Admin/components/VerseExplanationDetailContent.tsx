@@ -170,14 +170,23 @@ export function VerseExplanationDetailContent({ item }: Props) {
 
             {crossReferences?.length > 0 && (
               <Note title={`${tt('Cross References')} (${crossReferences.length})`} wide>
-                <ul className="prologue-text-list">
+                <ul className="divide-y divide-border/60">
                   {crossReferences.map((crossReference, index) => {
                     const crReference = `${crossReference.bookName} ${crossReference.chapter}:${crossReference.verseNumber}${crossReference.verseEnd ? `–${crossReference.verseEnd}` : ''}`;
                     return (
-                      <li key={index}>
-                        <strong>{crReference}</strong>
-                        {crossReference.referenceText && <p className="prologue-prose">{crossReference.referenceText}</p>}
-                        {crossReference.commentary && <p className="prologue-prose">{crossReference.commentary}</p>}
+                      <li key={index} className="space-y-2.5 py-4 first:pt-1 last:pb-0">
+                        <h3 className="text-sm font-semibold">{crReference}</h3>
+                        {crossReference.referenceText?.trim() && (
+                          <blockquote className="whitespace-pre-wrap break-words rounded-e-md border-s-2 border-primary/50 bg-primary/5 px-3 py-2 font-serif text-base italic leading-relaxed">
+                            {crossReference.referenceText}
+                          </blockquote>
+                        )}
+                        {crossReference.commentary?.trim() && (
+                          <div className="space-y-1">
+                            <p className="text-xs font-semibold text-muted-foreground">{tt('Commentary')}</p>
+                            <p className="prologue-prose">{crossReference.commentary}</p>
+                          </div>
+                        )}
                       </li>
                     );
                   })}
