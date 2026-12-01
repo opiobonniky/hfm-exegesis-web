@@ -9,6 +9,7 @@ import {
 } from "react";
 import { io, type Socket } from "socket.io-client";
 import { useAuth } from "@/contexts/AuthContext";
+import { APP_NAME } from "@/lib/branding";
 import { API_BASE_URL } from "@/services/api";
 import { getSupportUnreadSummary } from "../services/support-service";
 import type { SupportTicketDetail } from '../types';
@@ -173,7 +174,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
             detail: {
               title: audience === 'admin'
                 ? `Support: ${payload?.ticket?.subject || "New message"}`
-                : "Exegesis Support replied",
+                : `${APP_NAME} Support replied`,
               body: payload?.message?.body || 'New support attachment. Open the conversation to view it.',
               data: { kind: 'support-message', audience, ticketId: payload?.ticket?.id,
                 messageId: payload?.message?.id, notificationId: `support-message-${payload?.message?.id}` },

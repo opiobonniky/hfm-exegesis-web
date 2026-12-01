@@ -58,9 +58,12 @@
 .prologue-scriptures figure + figure { border-top: 1px solid var(--prologue-line); padding-top: 14px; }
 .prologue-scriptures blockquote { font-family: 'Spectral', Georgia, serif; font-style: italic; font-size: 19px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .prologue-scriptures figcaption { margin-top: 10px; color: var(--prologue-muted); font-size: 11px; letter-spacing: .03em; }
-.prologue-structure { display: grid; gap: 14px; }
-.prologue-structure li { display: grid; grid-template-columns: minmax(65px, auto) 1fr; align-items: baseline; gap: 18px; }
-.prologue-range { font-size: 11px; color: var(--prologue-muted); }
+.prologue-structure { display: grid; gap: 12px; }
+.prologue-structure > li + li { border-top: 1px solid var(--prologue-line); padding-top: 12px; }
+.prologue-structure summary { cursor: pointer; }
+.prologue-structure summary, .prologue-structure > li > p { font-size: 14px; font-weight: 600; }
+.prologue-structure details > ul, .prologue-structure > li > ul { margin-top: 10px; }
+.prologue-range { margin-inline-end: 6px; font-size: 12px; color: var(--prologue-muted); }
 .prologue-metadata > div { border-color: var(--prologue-line); border-radius: 16px; background: transparent; box-shadow: none; }
 .prologue-metadata p { color: var(--prologue-muted); overflow-wrap: anywhere; }
 .prologue-empty { padding: 32px; border: 1px dashed var(--prologue-line); border-radius: 16px; color: var(--prologue-muted); }

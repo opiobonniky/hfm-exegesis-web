@@ -2,7 +2,7 @@
  * AuthBrandedSidePanel — left branding panel for Auth pages.
  */
 import { ReactNode } from "react";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import { APP_NAME } from "@/lib/branding";
 
 interface AuthBrandedSidePanelProps {
   logoSrc: string;
@@ -11,7 +11,7 @@ interface AuthBrandedSidePanelProps {
   children: ReactNode;
 }
 
-export function AuthBrandedSidePanel({ logoSrc, logoAlt = "Exegesis", appName = "EXEGESIS", children }: AuthBrandedSidePanelProps) {
+export function AuthBrandedSidePanel({ logoSrc, logoAlt = "", appName = APP_NAME.toUpperCase(), children }: AuthBrandedSidePanelProps) {
   return (
     <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-brand-dark">
       <div className="absolute inset-0 pointer-events-none">
@@ -24,7 +24,7 @@ export function AuthBrandedSidePanel({ logoSrc, logoAlt = "Exegesis", appName = 
           <span className="text-xl font-bold tracking-wide" style={{ fontFamily: "'Cinzel', serif" }}>{appName}</span>
         </div>
         {children}
-        <p className="text-white/30 text-xs">&copy; {new Date().getFullYear()}{tt("Exegesis Project")}</p>
+        <p className="text-white/30 text-xs">&copy; {new Date().getFullYear()} {APP_NAME}</p>
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ describe('editorial prologue detail page', () => {
   it('keeps edit and back navigation working', () => {
     render(<BookPrologueDetail />);
     fireEvent.click(screen.getByRole('button', { name: 'Edit prologue' }));
-    expect(mocks.navigate).toHaveBeenCalledWith('/admin/edit-book-prologue/Genesis');
+    expect(mocks.navigate).toHaveBeenCalledWith('/admin/book-prologue', { state: { bookName: 'Genesis' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Back to Prologues' })[0]);
     expect(mocks.navigate).toHaveBeenCalledWith('/admin/book-prologues');
   });

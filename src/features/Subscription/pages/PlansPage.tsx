@@ -1,6 +1,6 @@
 "use client";
 
-import { usePublicNav } from "@/features/Auth/hooks/usePublicNav";
+import { useEffect } from "react";
 import { usePublicPlanTiers } from "../hooks/usePublicPlanTiers";
 import { NavBar, FooterSection } from "@/features/Auth/components/landing";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -12,22 +12,15 @@ import { PlansCta } from "../components/PlansCta";
 import { FEATURED_TIER_INDEX } from "../constants";
 
 export default function PlansPage() {
-  const { data, actions } = usePublicNav();
   const plans = usePublicPlanTiers();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
     <PlansShell>
-      <NavBar
-        scrolled={data.scrolled}
-        mobileMenuOpen={data.mobileMenuOpen}
-        setMobileMenuOpen={actions.setMobileMenuOpen}
-        menuPanelRef={data.menuPanelRef}
-        expandedMobileSection={data.expandedMobileSection}
-        setExpandedMobileSection={actions.setExpandedMobileSection}
-        onMenuClick={actions.handleMenuClick}
-        menuItems={data.menuItems}
-        activeNavKey={data.activeNavKey}
-      />
+      <NavBar />
       <PlansHero
         eyebrow={tt("CHOOSE YOUR PLAN")}
         title={tt("Compare Plans")}

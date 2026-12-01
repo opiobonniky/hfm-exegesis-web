@@ -752,7 +752,7 @@
     "featuresTitle": "Unsere",
     "featuresTitleHighlight": "Geistgeleiteten",
     "footerBuiltFor": "Gebaut für seine Herrlichkeit",
-    "footerCopyright": "© {year} Exegesis. Gebaut für Königreichs-Wirkung.",
+    "footerCopyright": "© {year} {appName}. Gebaut für Königreichs-Wirkung.",
     "footerDesc": "Wir helfen dir, mit Exzellenz und Integrität durch die Kraft des Wortes zu glänzen.",
     "footerGloryOfGod": "zur Ehre Gottes",
     "footerMadeWith": "Gemacht mit",

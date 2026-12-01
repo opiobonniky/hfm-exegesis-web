@@ -4,8 +4,8 @@ import { AddBookPrologueBasicForm } from './AddBookPrologueBasicForm';
 import { useAddBookPrologue } from '../hooks/useAddBookPrologue';
 import { prologueToForm } from '../services/bookProloguesApi';
 
-const mocks = vi.hoisted(() => ({ params: {} as { bookName?: string }, save: vi.fn(), fetch: vi.fn(), navigate: vi.fn(), toast: vi.fn() }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate, useParams: () => mocks.params }));
+const mocks = vi.hoisted(() => ({ state: null as { bookName?: string } | null, save: vi.fn(), fetch: vi.fn(), navigate: vi.fn(), toast: vi.fn() }));
+vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate, useLocation: () => ({ state: mocks.state }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/components/languages/languageProvider', () => ({ useLanguage: () => ({ lang: 'en' }) }));
 vi.mock('@/services/bibleApi', () => ({ bibleApi: { getTranslations: vi.fn().mockResolvedValue([{ id: 'Berean', language: 'en', name: 'Berean Standard Bible', shortName: 'BSB' }]) } }));
@@ -19,7 +19,7 @@ function Editor() {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks(); mocks.params = {};
+  vi.clearAllMocks(); mocks.state = null;
   mocks.save.mockResolvedValue({ ok: true });
 });
 
@@ -37,7 +37,7 @@ describe('prologue title input and book selection', () => {
   });
 
   it('loads the saved title, allows changing it, and keeps the book fixed when editing', async () => {
-    mocks.params = { bookName: 'John' };
+    mocks.state = { bookName: 'John' };
     mocks.fetch.mockResolvedValue(prologueToForm({ bookName: 'John', title: 'The Gospel of John', summary: 'An overview' }));
     render(<Editor />);
     await screen.findByDisplayValue('The Gospel of John');

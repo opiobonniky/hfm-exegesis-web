@@ -61,6 +61,7 @@ const AdminSubscriptions = lazy(() => import("@/features/Admin/pages/AdminSubscr
 
 const AdminBookPrologues = lazy(() => import("@/features/Admin/pages/AdminBookPrologues"));
 const AddBookPrologue = lazy(() => import("@/features/Admin/pages/AddBookPrologue"));
+const BookPrologueEditorRedirect = lazy(() => import("@/features/Admin/pages/BookPrologueEditorRedirect"));
 const AdminVerseExplanations = lazy(() => import("@/features/Admin/pages/AdminVerseExplanations"));
 const AdminTriviaPerformance = lazy(() => import("@/features/Admin/pages/AdminTriviaPerformance"));
 const DailyVerseDetail = lazy(() => import("@/features/DailyContent/pages/DailyVerseDetail"));
@@ -78,6 +79,9 @@ const VerseExplanationDetail = lazy(() => import("@/features/Admin/pages/VerseEx
 const BookPrologueDetail = lazy(() => import("@/features/Admin/pages/BookPrologueDetail"));
 const JournalEntryAdminDetail = lazy(() => import("@/features/Admin/pages/JournalEntryAdminDetail"));
 const AdminReadingPlanDetail = lazy(() => import("@/features/Admin/pages/AdminReadingPlanDetail"));
+const AdminLabStudies = lazy(() => import("@/features/Admin/pages/AdminLabStudies"));
+const AdminLabStudyDetail = lazy(() => import("@/features/Admin/pages/AdminLabStudyDetail"));
+const AddLabStudy = lazy(() => import("@/features/Admin/pages/AddLabStudy"));
 const ExtendedProfile = lazy(() => import("@/features/ExtendedProfile/pages/ExtendedProfile"));
 const VoiceSettings = lazy(() => import("@/features/VoiceSettings/pages/VoiceSettings"));
 const ReadingSettings = lazy(() => import("@/features/ReadingSettings/pages/ReadingSettings"));
@@ -92,6 +96,9 @@ const PlansPage = lazy(() => import("@/features/Subscription/pages/PlansPage"));
 const VerseResources = lazy(() => import("@/features/Bible/pages/VerseResources"));
 const WhoWeAre = lazy(() => import("@/features/HimFirstMedia/pages/WhoWeAre"));
 const LegalTerms = lazy(() => import("@/features/Legal/pages/Terms"));
+const PaymentAgreement = lazy(() => import("@/features/Legal/pages/AdditionalPolicies").then(({ PaymentAgreement }) => ({ default: PaymentAgreement })));
+const LiabilityDisclaimer = lazy(() => import("@/features/Legal/pages/AdditionalPolicies").then(({ LiabilityDisclaimer }) => ({ default: LiabilityDisclaimer })));
+const AcceptableUsePolicy = lazy(() => import("@/features/Legal/pages/AdditionalPolicies").then(({ AcceptableUsePolicy }) => ({ default: AcceptableUsePolicy })));
 const LegalPrivacy = lazy(() => import("@/features/Legal/pages/Privacy"));
 const DeleteAccount = lazy(() => import("@/features/Legal/pages/DeleteAccount"));
 const OurVision = lazy(() => import("@/features/HimFirstMedia/pages/OurVision"));
@@ -571,19 +578,26 @@ const routeConfigs = {
     requiresLayout: true,
     title: tt("Book Prologues Manager"),
   },
-  addBookPrologue: {
-    path: "/admin/add-book-prologue",
+  bookPrologueEditor: {
+    path: "/admin/book-prologue",
     component: AddBookPrologue,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Add Book Prologue"),
+    title: tt("Book Prologue"),
   },
-  editBookPrologue: {
-    path: "/admin/edit-book-prologue/:bookName",
-    component: AddBookPrologue,
+  legacyAddBookPrologue: {
+    path: "/admin/add-book-prologue",
+    component: BookPrologueEditorRedirect,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Edit Book Prologue"),
+    title: tt("Book Prologue"),
+  },
+  legacyEditBookPrologue: {
+    path: "/admin/edit-book-prologue/:bookName",
+    component: BookPrologueEditorRedirect,
+    isProtected: true,
+    requiresLayout: true,
+    title: tt("Book Prologue"),
   },
   bookPrologueDetail: {
     path: "/admin/book-prologues/:bookName",
@@ -598,6 +612,30 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: true,
     title: tt("Verse Explanations Manager"),
+  },
+  adminLabStudies: {
+    path: "/admin/lab-studies",
+    component: AdminLabStudies,
+    adminOnly: true,
+    isProtected: true,
+    requiresLayout: true,
+    title: tt("Lab Studies"),
+  },
+  adminLabStudyDetail: {
+    path: "/admin/lab-study-detail",
+    component: AdminLabStudyDetail,
+    adminOnly: true,
+    isProtected: true,
+    requiresLayout: true,
+    title: tt("Lab Study Details"),
+  },
+  addLabStudy: {
+    path: "/add-lab-study",
+    component: AddLabStudy,
+    adminOnly: true,
+    isProtected: true,
+    requiresLayout: true,
+    title: tt("Lab Study Editor"),
   },
   verseExplanationDetail: {
     path: "/admin/verse-explanations/detail",
@@ -847,6 +885,30 @@ const routeConfigs = {
     requiresPublicLayout: true,
     requiresLayout: false,
     title: tt("Privacy Policy"),
+  },
+  paymentAgreement: {
+    path: "/payment-agreement",
+    component: PaymentAgreement,
+    isProtected: false,
+    requiresPublicLayout: true,
+    requiresLayout: false,
+    title: tt("Payment Agreement"),
+  },
+  liabilityDisclaimer: {
+    path: "/liability-disclaimer",
+    component: LiabilityDisclaimer,
+    isProtected: false,
+    requiresPublicLayout: true,
+    requiresLayout: false,
+    title: tt("Liability Disclaimer"),
+  },
+  acceptableUsePolicy: {
+    path: "/acceptable-use-policy",
+    component: AcceptableUsePolicy,
+    isProtected: false,
+    requiresPublicLayout: true,
+    requiresLayout: false,
+    title: tt("Acceptable Use Policy"),
   },
   ourVision: {
     path: "/our-vision",

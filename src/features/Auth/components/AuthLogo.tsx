@@ -2,6 +2,7 @@
  * AuthLogo — logo display for Auth pages (Login, Register, etc.)
  */
 import { Link } from "react-router-dom";
+import { APP_NAME } from "@/lib/branding";
 
 interface Props {
   /** Logo image source */
@@ -13,7 +14,7 @@ interface Props {
   linkTo?: string;
 }
 
-export function AuthLogo({ src, alt = "Exegesis Logo", size = "w-32 h-32", linkTo }: Props) {
+export function AuthLogo({ src, alt = APP_NAME, size = "w-32 h-32", linkTo }: Props) {
   const logo = (
     <div className={`${size} flex items-center justify-center p-2`}>
       <img src={src} alt={alt} className="w-full h-full object-contain" />

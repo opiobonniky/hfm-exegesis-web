@@ -29,6 +29,8 @@ export function MobileNavMenu({
   return (
     <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-[2px] overflow-hidden">
       <motion.div
+        role="navigation"
+        aria-label={tt("Mobile menu")}
         initial={{ x: "-100%" }}
         animate={{ x: 0 }}
         exit={{ x: "-100%" }}
@@ -43,7 +45,7 @@ export function MobileNavMenu({
               {landingCopy(t, "menu", tt("Menu"))}
             </span>
           </div>
-          <button type="button" onClick={() => setMobileMenuOpen(false)} className="p-2 text-muted-foreground hover:text-foreground transition-colors">
+          <button type="button" aria-label={tt("Close menu")} onClick={() => setMobileMenuOpen(false)} className="p-2 text-muted-foreground hover:text-foreground transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -55,6 +57,7 @@ export function MobileNavMenu({
                 <div key={item.label}>
                   <button
                     type="button"
+                    aria-expanded={expandedMobileSection === item.label}
                     onClick={() => setExpandedMobileSection(expandedMobileSection === item.label ? null : item.label)}
                     className="w-full flex items-center gap-3 p-3.5 rounded-2xl hover:bg-brand-bg transition-all group text-left"
                   >
@@ -72,7 +75,7 @@ export function MobileNavMenu({
                     </div>
                     <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${expandedMobileSection === item.label ? "rotate-180" : ""}`} />
                   </button>
-                  <div className={`overflow-hidden transition-all duration-200 ${expandedMobileSection === item.label ? "max-h-96 opacity-100 mt-1" : "max-h-0 opacity-0"}`}>
+                  <div className={`overflow-hidden transition-all duration-200 ${expandedMobileSection === item.label ? "max-h-96 opacity-100 mt-1" : "invisible max-h-0 opacity-0"}`}>
                     <div className="pl-14 pr-3 space-y-0.5 pb-1">
                       {item.subItems.map((sub) => (
                         <button

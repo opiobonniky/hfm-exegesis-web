@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -7,7 +8,16 @@ import { SocialIcon } from "./icons";
 import { SOCIAL_LABEL_KEYS, SOCIAL_LABELS, SOCIAL_LINKS } from "../../constants/landing";
 import { landingCopy } from "../../utils";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
+import { APP_NAME } from "@/lib/branding";
 import type { FooterSectionProps } from "../../types";
+
+const legalLinks = [
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/payment-agreement", label: "Payment Agreement" },
+  { href: "/liability-disclaimer", label: "Liability Disclaimer" },
+  { href: "/acceptable-use-policy", label: "Acceptable Use Policy" },
+];
 
 export function FooterSection({ id }: FooterSectionProps) {
   const { t } = useLanguage();
@@ -40,10 +50,10 @@ export function FooterSection({ id }: FooterSectionProps) {
           >
             <div className="flex items-center justify-center gap-3 mb-4">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center border border-white/10">
-                <img src={logoImage} alt={tt("Exegesis")} className="w-full h-full object-contain brightness-0 invert" />
+                <img src={logoImage} alt="" className="w-full h-full object-contain brightness-0 invert" />
               </div>
               <span className="text-xl sm:text-2xl font-black text-white font-[family-name:var(--font-heading)] tracking-tighter">
-                {t.landing?.siteTitle || tt("EXEGESIS PROJECT")}
+                {APP_NAME.toUpperCase()}
               </span>
             </div>
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-xs mx-auto">
@@ -88,9 +98,16 @@ export function FooterSection({ id }: FooterSectionProps) {
         <div className="w-full h-px bg-white/10 my-12 sm:my-14" />
       </div>
       <div className="bg-black/40 border-t border-white/5 py-5 sm:py-6 px-4">
+        <nav aria-label={tt("Legal")} className="mx-auto mb-4 flex max-w-5xl flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-semibold text-white/75">
+          {legalLinks.map(({ href, label }) => (
+            <Link key={href} to={href} className="hover:text-white hover:underline">{tt(label)}</Link>
+          ))}
+        </nav>
         <div className="w-full max-w-5xl mx-auto flex flex-row justify-between items-center gap-3 text-center sm:text-left px-4 sm:px-6">
           <p className="text-muted-foreground text-[10px] sm:text-xs font-black uppercase tracking-widest">
-            {(t.landing?.footerCopyright || "© {year} Exegesis. Built for Kingdom Impact.").replace("{year}", String(new Date().getFullYear()))}
+            {(t.landing?.footerCopyright || "© {year} {appName}. Built for Kingdom Impact.")
+              .replace("{year}", String(new Date().getFullYear()))
+              .replace("{appName}", APP_NAME)}
           </p>
           <p className="text-muted-foreground text-[10px] sm:text-xs font-medium">
             {t.landing?.footerPoweredBy || tt("Powered by Him First Media Group.")}

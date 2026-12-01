@@ -16,6 +16,7 @@ import { bibleApi } from "@/services/bibleApi";
 import type { Verse } from "@/services/bibleApi";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { routes } from "@/components/Routes/routes";
+import { APP_NAME } from "@/lib/branding";
 
 export function useLabFlowPage() {
   const navigate = useNavigate();
@@ -174,7 +175,7 @@ export function useLabFlowPage() {
     if (lab.data.reflection) { lines.push("REFLECTION"); lines.push(lab.data.reflection); lines.push(""); }
     if (lab.data.prayer) { lines.push("PRAYER"); lines.push(lab.data.prayer); lines.push(""); }
     if (lab.data.appText) { lines.push("APPLICATION"); lines.push(lab.data.appText); lines.push(""); }
-    lines.push("Created with Exegesis Bible App");
+    lines.push(`Created with ${APP_NAME}`);
     return lines.join("\n");
   }, [lab.data]);
 

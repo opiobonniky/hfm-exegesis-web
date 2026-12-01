@@ -31,7 +31,7 @@ export default function BookPrologueDetail() {
           item={data}
           onBack={() => actions.navigate("/admin/book-prologues")}
           onEdit={() =>
-            actions.navigate(`/admin/edit-book-prologue/${encodeURIComponent(data.bookName)}`)
+            actions.navigate("/admin/book-prologue", { state: { bookName: data.bookName } })
           }
         />
 

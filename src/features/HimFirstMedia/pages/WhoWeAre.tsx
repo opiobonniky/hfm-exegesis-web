@@ -23,7 +23,7 @@ const WhoWeAre = () => {
 
       <HimFirstContentSection>
         <HimFirstAnimated>
-          <HimFirstParagraph className="mb-8">{t.himFirstMedia?.whoWeArePara1 || tt("At Exegesis, we believe your spiritual journey deserves more than just a casual reading.")}</HimFirstParagraph>
+          <HimFirstParagraph className="mb-8">{t.himFirstMedia?.whoWeArePara1 || tt("At Exegesis Project, we believe your spiritual journey deserves more than just a casual reading.")}</HimFirstParagraph>
           <HimFirstParagraph className="mb-8">{t.himFirstMedia?.whoWeArePara2 || tt("We are a project of Him First Media Group.")}</HimFirstParagraph>
           <HimFirstParagraph className="mb-12">{t.himFirstMedia?.whoWeArePara3 || tt("Our goal is simple: to help you reach more people and glorify God.")}</HimFirstParagraph>
         </HimFirstAnimated>

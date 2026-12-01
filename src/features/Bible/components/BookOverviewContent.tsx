@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { BookPrologue } from '@/services/bookProloguesApi';
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { BookOverviewChapterEvents } from './BookOverviewChapterEvents';
 
 interface BookOverviewContentProps {
   bookName: string;
@@ -34,7 +35,6 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
     { label: 'Chapters', value: prologue.chapters },
     { label: 'Date Written', value: prologue.dateWritten },
     { label: 'Location Written', value: prologue.locationWritten },
-    { label: 'Audience', value: prologue.audience },
   ].filter(fact => fact.value != null && fact.value !== '');
 
   return <article className="prologue-page-shell">
@@ -42,7 +42,7 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
       <div className="prologue-heading-meta"><span>{tt('Book overview')} / {bookName}</span><span>{tt(testamentLabel)}</span></div>
       <h1>{prologue.title?.trim() || bookName}</h1>
       {designation && <p className="prologue-deck">{designation}</p>}
-      {!!facts.length && <dl className="prologue-facts">{facts.map(fact => <div key={fact.label} className={fact.label === 'Audience' ? 'prologue-fact-audience' : undefined}>
+      {!!facts.length && <dl className="prologue-facts">{facts.map(fact => <div key={fact.label}>
         <dt>{tt(fact.label)}</dt><dd>{fact.value}</dd>
       </div>)}</dl>}
     </header>
@@ -52,7 +52,11 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
       <div className="prologue-paper"><div className="prologue-card-grid">
         <DetailBlock label={tt('Overview')} value={prologue.summary} />
         <DetailBlock label={tt('Background and History')} value={prologue.background} />
+        {!!prologue.structure?.length && <Note title={tt('Structure')} wide>
+          <BookOverviewChapterEvents sections={prologue.structure} />
+        </Note>}
         <DetailBlock label={tt('About the Author')} value={prologue.authorDetail} />
+        <DetailBlock label={tt('Who The Book Was Written To')} value={prologue.audience} />
         <DetailBlock label={tt('Purpose')} value={prologue.purpose} />
         <DetailBlock label={tt('What Do We Learn From {book}?').replace('{book}', bookName)} value={prologue.lessons} />
         <BulletList label={tt('Key Applications')} items={prologue.applications} />
@@ -60,9 +64,6 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
           <div className="prologue-scriptures notranslate" translate="no">{prologue.keyScripture.map((verse, index) => <figure key={index}>
             {verse.text && <blockquote>{verse.text}</blockquote>}<figcaption>{verse.reference}</figcaption>
           </figure>)}</div>
-        </Note>}
-        {!!prologue.structure?.length && <Note title={tt('Structure')} wide>
-          <ol className="prologue-structure">{prologue.structure.map((part, index) => <li key={index}><span className="prologue-range">{part.range}</span><p className="prologue-prose">{part.title}</p></li>)}</ol>
         </Note>}
         <DetailBlock label={tt('Key Theme')} value={prologue.keyTheme} />
         <BulletList label={tt('Main Themes')} items={prologue.mainThemes} />

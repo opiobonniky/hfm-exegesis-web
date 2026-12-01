@@ -5,43 +5,24 @@ import { LANDING_FEATURED_PLANS } from "../constants/landing";
 
 const { fetchLandingData } = vi.hoisted(() => ({ fetchLandingData: vi.fn() }));
 
-vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
-vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ userInfo: null, loading: false }),
-}));
-vi.mock("./usePublicNav", () => ({
-  usePublicNav: () => ({
-    data: {
-      menuItems: [],
-      scrolled: false,
-      mobileMenuOpen: false,
-      menuPanelRef: { current: null },
-      expandedMobileSection: null,
-      activeNavKey: "home",
-    },
-    actions: {
-      setMobileMenuOpen: vi.fn(),
-      setExpandedMobileSection: vi.fn(),
-      handleMenuClick: vi.fn(),
-    },
-  }),
-}));
+vi.mock("react-router-dom", () => ({ useLocation: () => ({ hash: "" }) }));
 vi.mock("@/features/Auth/services/landingService", () => ({ fetchLandingData }));
 vi.mock("../utils", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../utils")>();
   return {
     ...actual,
     scrollToSectionId: vi.fn(),
-    getActiveSectionId: vi.fn(() => null),
   };
 });
 
 beforeEach(() => {
   fetchLandingData.mockReset();
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 });
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe("useLandingPage reading plans", () => {

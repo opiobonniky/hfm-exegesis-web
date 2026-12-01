@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { displayDate } from "@/services/numberLocale/format";
+import { APP_NAME } from "./branding";
 
 /** HTML-escape user content to prevent XSS in the print window. */
 export function esc(s: string): string {
@@ -149,11 +150,11 @@ export function buildStudyPdfHtml(opts: {
 </head>
 <body>
   <h1>📖 Bible Study: ${titleEsc}</h1>
-  <p class="subtitle">Created with Exegesis Bible App · ${dateEsc}</p>
+  <p class="subtitle">Created with ${APP_NAME} · ${dateEsc}</p>
 
   ${opts.sections}
 
-  <div class="footer">Created with Exegesis Bible App · ${dateEsc}</div>
+  <div class="footer">Created with ${APP_NAME} · ${dateEsc}</div>
 
   <script>
     window.onload = function() { window.print(); };

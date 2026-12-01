@@ -18,7 +18,9 @@ beforeEach(() => {
     bookName: 'Genesis', title: 'Beginnings and Covenant', author: 'Moses', chapters: 50, audience: 'The people of Israel',
     summary: 'Overview text', background: 'Historical context', authorDetail: 'Author details', purpose: 'Purpose text', lessons: 'Lessons text',
     dateWritten: 'Ancient Israel', locationWritten: 'Wilderness', applications: ['Trust God'],
-    keyScripture: [{ reference: 'Genesis 1:1', text: 'In the beginning.' }], structure: [{ range: '1–11', title: 'Early history' }],
+    keyScripture: [{ reference: 'Genesis 1:1', text: 'In the beginning.' }], structure: [
+      { range: '1–11', title: 'Early history', details: ['1 — Creation', '6 — The Flood'] },
+    ],
     keyTheme: 'Covenant', mainThemes: ['Creation'], keyPeople: ['Abraham'], keyVerses: ['Genesis 12:1'], christConnection: 'Christ connection',
   };
 });
@@ -28,7 +30,7 @@ describe('consumer editorial book overview', () => {
     render(<BookOverview />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Beginnings and Covenant' })).toBeInTheDocument();
-    for (const text of ['Moses', '50', 'The people of Israel', 'Overview text', 'Historical context', 'Author details', 'Purpose text', 'Lessons text', 'Ancient Israel', 'Wilderness', 'Trust God', 'In the beginning.', 'Genesis 1:1', 'Early history', 'Covenant', 'Creation', 'Abraham', 'Genesis 12:1', 'Christ connection']) {
+    for (const text of ['Moses', '50', 'The people of Israel', 'Overview text', 'Historical context', 'Author details', 'Purpose text', 'Lessons text', 'Ancient Israel', 'Wilderness', 'Trust God', 'In the beginning.', 'Genesis 1:1', 'Early history', '1 — Creation', '6 — The Flood', 'Covenant', 'Creation', 'Abraham', 'Genesis 12:1', 'Christ connection']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     expect(screen.getByText('In the beginning.').closest('[translate="no"]')).not.toBeNull();

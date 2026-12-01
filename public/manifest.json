@@ -1,6 +1,6 @@
 {
-  "name": "Exegesis Bible",
-  "short_name": "Exegesis",
+  "name": "Exegesis Project",
+  "short_name": "Exegesis Project",
   "description": "Read, study, and abide in God's Word. A clean, mobile-first Bible reading and exegesis application.",
   "start_url": "/",
   "display": "standalone",
@@ -61,7 +61,7 @@
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Exegesis Bible App"
+      "label": "Exegesis Project"
     }
   ]
 }

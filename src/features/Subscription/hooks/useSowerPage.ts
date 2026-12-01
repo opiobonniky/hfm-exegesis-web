@@ -26,7 +26,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Is there a free trial?",
-    a: "You can try Exegesis for free with limited features before upgrading.",
+    a: "You can try Exegesis Project for free with limited features before upgrading.",
   },
   {
     q: "What payment methods are accepted?",

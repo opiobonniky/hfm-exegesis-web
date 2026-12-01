@@ -753,7 +753,7 @@
     "featuresTitle": "Funcionalidades",
     "featuresTitleHighlight": "Espirituales",
     "footerBuiltFor": "Construido para Su Gloria",
-    "footerCopyright": "© {year} Exegesis. Construido para Impacto en el Reino.",
+    "footerCopyright": "© {year} {appName}. Construido para Impacto en el Reino.",
     "footerDesc": "Ayudándote a brillar con excelencia e integridad a través del poder de la Palabra.",
     "footerGloryOfGod": "para la Gloria de Dios",
     "footerMadeWith": "Hecho con",

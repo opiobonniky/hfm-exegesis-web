@@ -188,7 +188,7 @@
     "footerMottoLine1": "Качество,",
     "footerMottoLine2": "Служение и Честность!",
     "footerBuiltFor": "Создано для Его Славы",
-    "footerCopyright": "© {year} Exegesis. Создано для Царственного влияния.",
+    "footerCopyright": "© {year} {appName}. Создано для Царственного влияния.",
     "footerMadeWith": "Сделано с",
     "footerGloryOfGod": "для Славы Божьей",
     "footerPrivacy": "Политика конфиденциальности",

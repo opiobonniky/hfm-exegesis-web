@@ -16,11 +16,69 @@ export interface LegalSection {
 }
 
 export interface LegalDocument {
-  id: 'terms' | 'privacy';
+  id: 'terms' | 'privacy' | 'payment-agreement' | 'liability-disclaimer' | 'acceptable-use-policy';
   sections: LegalSection[];
 }
 
 const CONTACT = 'the Support section of the app';
+
+const payments: LegalSection = {
+  heading: 'Subscriptions and payments',
+  paragraphs: [
+    'Some features require a paid subscription. Prices, billing periods and renewal terms are shown before you confirm a purchase. Payments are processed by our payment provider; we do not store your full card details.',
+    'Subscriptions renew automatically until cancelled. You can cancel from the subscription screen or the store you purchased through. Cancellation stops future charges; it does not by itself refund amounts already billed, except where required by law or the applicable store policy.',
+  ],
+};
+
+const acceptableUse: LegalSection = {
+  heading: 'Acceptable use',
+  paragraphs: [
+    'Exegesis Project is provided for personal study, reflection and ministry. You agree not to:',
+  ],
+  bullets: [
+    'use the service for unlawful, abusive, harassing or fraudulent purposes;',
+    'attempt to access another person’s account or data;',
+    'interfere with, overload or attempt to bypass the security of the service;',
+    'scrape, resell or redistribute content except as expressly permitted by its licence;',
+    'upload malicious code or content that infringes someone else’s rights.',
+  ],
+};
+
+const disclaimers: LegalSection = {
+  heading: 'Availability and disclaimers',
+  paragraphs: [
+    'We work to keep Exegesis Project available, but the service is provided "as is" and "as available". We do not promise uninterrupted or error-free operation. Bible study material is offered for general educational and devotional purposes and is not professional, legal, medical or financial advice.',
+  ],
+};
+
+const liability: LegalSection = {
+  heading: 'Limitation of liability',
+  paragraphs: [
+    'To the maximum extent permitted by law, we are not liable for indirect, incidental, special or consequential damages, or for loss of data, profits or goodwill arising from your use of Exegesis Project. Nothing in these Terms limits rights that cannot be limited by law.',
+  ],
+};
+
+const termination: LegalSection = {
+  heading: 'Suspension and termination',
+  paragraphs: [
+    'We may suspend or end access if you materially breach these Terms, if required by law, or to protect other users and the service. Where reasonable, we will give notice and an opportunity to resolve the issue.',
+  ],
+};
+
+export const PAYMENT_AGREEMENT: LegalDocument = {
+  id: 'payment-agreement',
+  sections: [payments],
+};
+
+export const LIABILITY_DISCLAIMER: LegalDocument = {
+  id: 'liability-disclaimer',
+  sections: [disclaimers, liability],
+};
+
+export const ACCEPTABLE_USE_POLICY: LegalDocument = {
+  id: 'acceptable-use-policy',
+  sections: [acceptableUse, termination],
+};
 
 export const TERMS_OF_SERVICE: LegalDocument = {
   id: 'terms',
@@ -28,13 +86,13 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       heading: '1. Acceptance of these Terms',
       paragraphs: [
-        'These Terms of Service govern your use of the Exegesis application, website and related services (together, "Exegesis"). By creating an account, using a guest session, or otherwise accessing Exegesis, you agree to these Terms. If you do not agree, do not use the service.',
+        'These Terms of Service govern your use of the Exegesis Project application, website and related services (together, "Exegesis Project"). By creating an account, using a guest session, or otherwise accessing Exegesis Project, you agree to these Terms. If you do not agree, do not use the service.',
       ],
     },
     {
       heading: '2. Eligibility',
       paragraphs: [
-        'You must be at least 13 years old to create an account. If you are under the age of majority where you live, you may use Exegesis only with the involvement of a parent or guardian.',
+        'You must be at least 13 years old to create an account. If you are under the age of majority where you live, you may use Exegesis Project only with the involvement of a parent or guardian.',
       ],
     },
     {
@@ -44,26 +102,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
         'You may delete your account at any time from Profile → Delete account. Deletion ends your access, cancels any active subscription, and erases personal data as described in the Privacy Policy. Billing records may be retained where the law requires it.',
       ],
     },
-    {
-      heading: '4. Subscriptions and payments',
-      paragraphs: [
-        'Some features require a paid subscription. Prices, billing periods and renewal terms are shown before you confirm a purchase. Payments are processed by our payment provider; we do not store your full card details.',
-        'Subscriptions renew automatically until cancelled. You can cancel from the subscription screen or the store you purchased through. Cancellation stops future charges; it does not by itself refund amounts already billed, except where required by law or the applicable store policy.',
-      ],
-    },
-    {
-      heading: '5. Acceptable use',
-      paragraphs: [
-        'Exegesis is provided for personal study, reflection and ministry. You agree not to:',
-      ],
-      bullets: [
-        'use the service for unlawful, abusive, harassing or fraudulent purposes;',
-        'attempt to access another person’s account or data;',
-        'interfere with, overload or attempt to bypass the security of the service;',
-        'scrape, resell or redistribute content except as expressly permitted by its licence;',
-        'upload malicious code or content that infringes someone else’s rights.',
-      ],
-    },
+    { ...payments, heading: '4. Subscriptions and payments' },
+    { ...acceptableUse, heading: '5. Acceptable use' },
     {
       heading: '6. Your content',
       paragraphs: [
@@ -74,38 +114,23 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       heading: '7. Bible translations and licensing',
       paragraphs: [
-        'Exegesis includes Bible translations that are in the public domain, released under free-copying licences, or used with permission. The translation picker shows the credit line and licence for each text. Where a licence requires attribution, you must keep that attribution when you quote or share the text.',
+        'Exegesis Project includes Bible translations that are in the public domain, released under free-copying licences, or used with permission. The translation picker shows the credit line and licence for each text. Where a licence requires attribution, you must keep that attribution when you quote or share the text.',
         'Translation availability may change when a licence is withdrawn or a text is replaced. Saved selections are migrated to the nearest available free text where possible.',
       ],
     },
     {
       heading: '8. Intellectual property',
       paragraphs: [
-        'The Exegesis name, design, software and original study content are owned by us or our licensors and are protected by intellectual-property laws. These Terms do not grant you any right to use our branding without written permission.',
+        'The Exegesis Project name, design, software and original study content are owned by us or our licensors and are protected by intellectual-property laws. These Terms do not grant you any right to use our branding without written permission.',
       ],
     },
-    {
-      heading: '9. Availability and disclaimers',
-      paragraphs: [
-        'We work to keep Exegesis available, but the service is provided "as is" and "as available". We do not promise uninterrupted or error-free operation. Bible study material is offered for general educational and devotional purposes and is not professional, legal, medical or financial advice.',
-      ],
-    },
-    {
-      heading: '10. Limitation of liability',
-      paragraphs: [
-        'To the maximum extent permitted by law, we are not liable for indirect, incidental, special or consequential damages, or for loss of data, profits or goodwill arising from your use of Exegesis. Nothing in these Terms limits rights that cannot be limited by law.',
-      ],
-    },
-    {
-      heading: '11. Suspension and termination',
-      paragraphs: [
-        'We may suspend or end access if you materially breach these Terms, if required by law, or to protect other users and the service. Where reasonable, we will give notice and an opportunity to resolve the issue.',
-      ],
-    },
+    { ...disclaimers, heading: '9. Availability and disclaimers' },
+    { ...liability, heading: '10. Limitation of liability' },
+    { ...termination, heading: '11. Suspension and termination' },
     {
       heading: '12. Changes to these Terms',
       paragraphs: [
-        'We may update these Terms as the service evolves. Material changes will be announced in the app before they take effect. Continuing to use Exegesis after the effective date means you accept the updated Terms.',
+        'We may update these Terms as the service evolves. Material changes will be announced in the app before they take effect. Continuing to use Exegesis Project after the effective date means you accept the updated Terms.',
       ],
     },
     {
@@ -123,7 +148,7 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: '1. Overview',
       paragraphs: [
-        'This Privacy Policy explains what information Exegesis collects, why we collect it, and the choices you have. We collect the minimum needed to run a Bible study app: your account, your saved study content, and the technical data required to keep the service secure and reliable.',
+        'This Privacy Policy explains what information Exegesis Project collects, why we collect it, and the choices you have. We collect the minimum needed to run a Bible study app: your account, your saved study content, and the technical data required to keep the service secure and reliable.',
       ],
     },
     {
@@ -159,7 +184,7 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: '5. When we share information',
       paragraphs: [
-        'We do not sell your personal information. We share it only with service providers that help us operate Exegesis, and only as needed:',
+        'We do not sell your personal information. We share it only with service providers that help us operate Exegesis Project, and only as needed:',
       ],
       bullets: [
         'cloud hosting and database providers;',
@@ -202,7 +227,7 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: '11. Children',
       paragraphs: [
-        'Exegesis is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has created an account, contact us and we will delete it.',
+        'Exegesis Project is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has created an account, contact us and we will delete it.',
       ],
     },
     {

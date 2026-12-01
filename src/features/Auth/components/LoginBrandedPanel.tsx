@@ -21,7 +21,7 @@ export function LoginBrandedPanel({
       tagline={
         <>
           {taglineStart}
-          <AuthHighlightText text={wordLabel} className="justify-center" />
+          <AuthHighlightText text={wordLabel} className="block w-full text-center" />
           {taglineEnd}
         </>
       }

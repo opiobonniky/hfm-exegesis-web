@@ -2,7 +2,7 @@
 // Shared constants for the add/edit book prologue single-page editor
 // (modeled after the DailyContent AddExplanation flow).
 
-import type { PrologueStepId } from "../types";
+import type { PrologueEditorForm, PrologueStepId } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 export const PROLOGUE_STEP_ORDER = [
@@ -14,9 +14,9 @@ export const PROLOGUE_STEP_ORDER = [
 
 export const PROLOGUE_STEPS: { id: PrologueStepId; label: string; description: string }[] = [
   { id: "basic", label: tt("Basic"), description: tt("Book, title & overview") },
-  { id: "context", label: tt("Context"), description: tt("Author & historical setting") },
-  { id: "themes", label: tt("Themes"), description: tt("Themes, people & lessons") },
-  { id: "extra", label: tt("Extra"), description: tt("Scripture & applications") },
+  { id: "context", label: tt("Context"), description: tt("History, author & chapter events") },
+  { id: "themes", label: tt("Lessons"), description: tt("Lessons, applications & themes") },
+  { id: "extra", label: tt("Scripture"), description: tt("Quoted Scripture") },
 ];
 
 export const PROLOGUE_CONTENT_MAX = 20000;
@@ -25,7 +25,6 @@ export const PROLOGUE_CONTENT_MAX = 20000;
 export const PROLOGUE_FORM_EMPTY = {
   bookName: "",
   title: "",
-  content: "",
   author: "",
   authorDetail: "",
   audience: "",
@@ -37,13 +36,13 @@ export const PROLOGUE_FORM_EMPTY = {
   background: "",
   lessons: "",
   chapters: "",
+  structure: [] as PrologueEditorForm["structure"],
   christConnection: "",
   applications: [] as string[],
   keyScriptures: [] as { bookName: string; chapter: number | null; verse: number | null; translation: string; reference: string; text: string }[],
   mainThemes: [] as string[],
   keyPeople: [] as string[],
   keyVerses: [] as string[],
-  isPublished: true,
 };
 
 export const PROLOGUE_TRANSLATIONS = [

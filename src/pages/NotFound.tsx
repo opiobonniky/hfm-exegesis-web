@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useLanguage } from "@/components/languages/languageProvider";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import { tt } from "@/components/languages/hardcodedTranslate";
 
 const NotFound = () => {
   const location = useLocation();
@@ -29,7 +29,7 @@ const NotFound = () => {
         <button
           onClick={() => {
             // Attempt to open the mobile app via the custom scheme
-            window.location.href = 'exegesis://sower';
+            window.location.href = "exegesis://sower";
           }}
           className="mb-4 text-primary underline hover:text-primary/90"
         >

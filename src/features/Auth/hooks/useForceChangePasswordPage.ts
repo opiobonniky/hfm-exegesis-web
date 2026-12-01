@@ -75,7 +75,7 @@ export function useForceChangePasswordPage() {
         }
         toast({
           title: tt("Password Updated"),
-          description: tt("Your new password is ready. Welcome to Exegesis!"),
+          description: tt("Your new password is ready. Welcome to Exegesis Project!"),
         });
         navigate(routes.landing.path, { replace: true });
       } else {

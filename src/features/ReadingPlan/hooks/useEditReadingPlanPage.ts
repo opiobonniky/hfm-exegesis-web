@@ -104,9 +104,10 @@ export function useEditReadingPlanPage() {
         isActive: meta.isPublished,
         totalDays: meta.totalDays,
       });
-      if (res?.returnCode === 200) toast({ title: tt("Plan updated") });
-    } catch {
-      toast({ title: tt("Save failed"), variant: "destructive" });
+      if (res?.returnCode !== 200) throw new Error(res?.returnMessage || tt("Save failed"));
+      toast({ title: tt("Plan updated") });
+    } catch (error) {
+      toast({ title: tt("Save failed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setSavingMeta(false);
     }
@@ -125,7 +126,8 @@ export function useEditReadingPlanPage() {
         chapters: day.chapters.map((c) => ({ book: c.book, chapter: c.chapter })),
         reflectionQuestions: day.reflectionQuestions,
       });
-      if (res?.returnCode === 200 && planId) {
+      if (res?.returnCode !== 200) throw new Error(res?.returnMessage || tt("Save failed"));
+      if (planId) {
         for (const questionId of deletedQuizIds) {
           await api.deleteQuizQuestion(questionId);
         }
@@ -150,6 +152,8 @@ export function useEditReadingPlanPage() {
         toast({ title: `Day ${day.dayNumber} saved` });
         setDeletedQuizIds([]);
       }
+    } catch (error) {
+      toast({ title: tt("Save failed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setSavingDay(null);
     }

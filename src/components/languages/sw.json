@@ -723,7 +723,7 @@
     "featuresTitle": "Yetu",
     "featuresTitleHighlight": "Kuongozwa na Roho",
     "footerBuiltFor": "Imejengwa kwa Utukufu Wake",
-    "footerCopyright": "© {year} Ufafanuzi. ",
+    "footerCopyright": "© {year} {appName}.",
     "footerDesc": "Kukusaidia kuangaza kwa ubora na uadilifu kupitia nguvu ya Neno.",
     "footerGloryOfGod": "kwa Utukufu wa Mungu",
     "footerMadeWith": "Imetengenezwa na",

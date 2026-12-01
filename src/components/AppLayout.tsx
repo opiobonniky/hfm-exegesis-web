@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { routes } from './Routes/routes';
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useSupportRealtime } from '@/features/support/contexts/SupportRealtimeContext';
+import { APP_NAME } from '@/lib/branding';
 
 /**
  * Try to match the current pathname to a route config and return its title.
@@ -67,12 +68,13 @@ export function AppLayout({ children }: { children?: ReactNode }) {
 
   // ── Sync browser tab title ──
   useEffect(() => {
-    document.title = pageTitle ? `${pageTitle} | Exegesis` : 'Exegesis';
+    document.title = pageTitle ? `${pageTitle} | ${APP_NAME}` : APP_NAME;
   }, [pageTitle]);
 
   if (!isAuthenticated && isGuest) {
     return <div className="h-dvh flex flex-col bg-background" dir={isRtl ? 'rtl' : 'ltr'}>
       <nav aria-label={tt('Guest navigation')} className="flex flex-wrap gap-4 p-4 border-b">
+        <Link to={routes.landing.path}>{tt('Home')}</Link>
         <Link to={routes.bibleReader.path}>{tt('Bible')}</Link>
         <Link to={routes.search.path}>{tt('Search')}</Link>
         <Link to={routes.login.path} className="ms-auto">{tt('Sign In')}</Link>

@@ -2,6 +2,7 @@
  * AuthBrandedPanelDesktop — desktop right panel with logo, heading, and quote.
  */
 import { motion } from "framer-motion";
+import { APP_NAME } from "@/lib/branding";
 
 interface AuthBrandedPanelDesktopProps {
   logoSrc: string;
@@ -33,7 +34,7 @@ export function AuthBrandedPanelDesktop({ logoSrc, heading, quote, attribution, 
             <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full group-hover:bg-primary/30 transition-colors duration-500" />
             <motion.div whileHover={{ scale: 1.05 }}
               className="relative w-56 h-56 rounded-[3.5rem] bg-card/5 backdrop-blur-3xl border border-white/10 flex items-center justify-center p-10 shadow-2xl transition-all duration-700">
-              <img src={logoSrc} alt="Exegesis Logo" className="w-full h-full object-contain filter drop-shadow-2xl" />
+              <img src={logoSrc} alt={APP_NAME} className="w-full h-full object-contain filter drop-shadow-2xl" />
             </motion.div>
           </motion.div>
 

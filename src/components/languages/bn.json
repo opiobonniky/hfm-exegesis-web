@@ -753,7 +753,7 @@
     "featuresTitle": "আমাদের",
     "featuresTitleHighlight": "স্পিরিট-লেড",
     "footerBuiltFor": "তাঁর মহিমা জন্য নির্মিত",
-    "footerCopyright": "© {বছর} ব্যাখ্যা। ",
+    "footerCopyright": "© {year} {appName}।",
     "footerDesc": "শব্দের শক্তির মাধ্যমে আপনাকে শ্রেষ্ঠত্ব এবং সততার সাথে উজ্জ্বল হতে সাহায্য করে।",
     "footerGloryOfGod": "ঈশ্বরের মহিমা জন্য",
     "footerMadeWith": "দিয়ে তৈরি",

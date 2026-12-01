@@ -8,11 +8,12 @@ import { Edit2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { displayDate } from "@/services/numberLocale/format";
+import type { VerseExplanationDetail } from "../types";
 import { bibleVersionFullName } from "../utils";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 interface Props {
-  item: any;
+  item: VerseExplanationDetail;
 }
 
 const parseTakeaways = (value: unknown): string[] => {
@@ -89,6 +90,10 @@ export function VerseExplanationDetailContent({ item }: Props) {
     themes,
   } = item;
   const takeaways = parseTakeaways(studyMetadata?.takeaways ?? item.takeaways);
+  const themeNames = [...(themes ?? [])]
+    .sort((first, second) => first.sortOrder - second.sortOrder)
+    .map(({ themeName }) => themeName?.trim())
+    .filter(Boolean);
   const reference = `${bookName} ${chapter}:${verseNumber}${verseEnd ? `–${verseEnd}` : ''}`;
   const versionName = bibleVersionFullName(bibleVersion);
 
@@ -108,7 +113,6 @@ export function VerseExplanationDetailContent({ item }: Props) {
   const facts = [
     { label: 'Version', value: versionName },
     { label: 'Status', value: isPublished !== false ? tt('Published') : tt('Draft') },
-    { label: 'Themes', value: themes?.map((theme: any) => theme.themeName).filter(Boolean).join(' · ') },
     { label: 'Created', value: createdLabel },
     { label: 'Updated', value: updatedLabel },
   ].filter(fact => fact.value != null && fact.value !== '');
@@ -129,7 +133,7 @@ export function VerseExplanationDetailContent({ item }: Props) {
         {!!facts.length && (
           <dl className="prologue-facts">
             {facts.map(fact => (
-              <div key={fact.label} className={fact.label === 'Themes' ? 'prologue-fact-audience' : undefined}>
+              <div key={fact.label}>
                 <dt>{fact.label}</dt>
                 <dd>{fact.value}</dd>
               </div>
@@ -149,11 +153,12 @@ export function VerseExplanationDetailContent({ item }: Props) {
             <TextBlock label={tt('Application')} value={exegesis?.applicationText} wide />
             <TextBlock label={tt('Introduction')} value={studyMetadata?.introduction} />
             <TextBlock label={tt('Background and History')} value={background} wide />
+            <BulletList label={tt('Themes')} items={themeNames} />
 
             {wordStudies?.length > 0 && (
               <Note title={`${tt("Strong's Word Studies")} (${wordStudies.length})`} wide>
                 <div className="prologue-card-grid">
-                  {wordStudies.map((study: any, index: number) => (
+                  {wordStudies.map((study, index) => (
                     <div key={index} className="prologue-note">
                       <p className="prologue-prose"><strong>{study.surfaceText}</strong>{study.strongsId ? ` · ${study.strongsId}` : ''}</p>
                       {study.customDefinition && <p className="prologue-prose">{study.customDefinition}</p>}
@@ -166,7 +171,7 @@ export function VerseExplanationDetailContent({ item }: Props) {
             {crossReferences?.length > 0 && (
               <Note title={`${tt('Cross References')} (${crossReferences.length})`} wide>
                 <ul className="prologue-text-list">
-                  {crossReferences.map((crossReference: any, index: number) => {
+                  {crossReferences.map((crossReference, index) => {
                     const crReference = `${crossReference.bookName} ${crossReference.chapter}:${crossReference.verseNumber}${crossReference.verseEnd ? `–${crossReference.verseEnd}` : ''}`;
                     return (
                       <li key={index}>
@@ -182,7 +187,7 @@ export function VerseExplanationDetailContent({ item }: Props) {
 
             <BulletList
               label={tt('Practical Applications')}
-              items={practicalApps?.map((application: any) => application.applicationText).filter(Boolean)}
+              items={practicalApps?.map(application => application.applicationText).filter(Boolean)}
             />
             <TextBlock label={tt('Final Thoughts')} value={studyMetadata?.finalThoughts} wide />
             <BulletList label={tt('Takeaways')} items={takeaways} />

@@ -15,7 +15,7 @@ export interface BookPrologue {
   background?: string | null;
   lessons?: string | null;
   chapters?: number | null;
-  structure?: Array<{ range: string; title: string }> | null;
+  structure?: BookOverviewSection[] | null;
   applications?: string[] | null;
   keyScripture?: Array<{ reference: string; text: string; bookName?: string; chapter?: number; verse?: number; translation?: string }> | null;
   mainThemes?: string[] | null;
@@ -76,3 +76,8 @@ export const getAllBookPrologues = async (params?: {
     throw new Error(res.returnMessage || "Failed to fetch book prologues");
   return res.returnData ?? { data: [], total: 0, hasNext: false };
 };
+export interface BookOverviewSection {
+  range: string;
+  title: string;
+  details?: string[];
+}

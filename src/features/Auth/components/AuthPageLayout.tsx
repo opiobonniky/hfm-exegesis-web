@@ -4,6 +4,7 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
 import { RegisterBrandedPanel } from "./RegisterBrandedPanel";
 import { tt } from "@/components/languages/hardcodedTranslate";
+import { APP_NAME } from "@/lib/branding";
 
 export function AuthFormSurface({ children }: { children: ReactNode }) {
   return <div className="relative w-full overflow-hidden rounded-3xl border border-border/70 bg-card p-6 shadow-xl shadow-foreground/[0.04] sm:p-9">
@@ -30,7 +31,7 @@ export function AuthPageLayout({ children, title, description, eyebrow = "Your a
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-primary/[0.07] to-transparent" />
       <div className="relative mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-8 sm:px-8 sm:py-12">
         <div className="mb-6 flex items-center justify-between gap-3">
-          <Link to="/" aria-label={tt("Exegesis home")} className="flex items-center gap-2 text-sm font-semibold tracking-wider"><img src={logoImage} alt="" className="size-9 object-contain" />EXEGESIS</Link>
+          <Link to="/" className="flex items-center gap-2 text-sm font-semibold tracking-wider"><img src={logoImage} alt="" className="size-9 shrink-0 object-contain" />{APP_NAME.toUpperCase()}</Link>
           {backToLogin && <Link to="/login" className="flex min-h-10 items-center gap-2 text-xs font-medium text-muted-foreground hover:text-primary"><ArrowLeft className="size-3.5 rtl:rotate-180" />{tt("Back to sign in")}</Link>}
         </div>
         <AuthFormSurface>

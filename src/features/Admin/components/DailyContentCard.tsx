@@ -56,18 +56,21 @@ export function DailyContentCard({ item, onView, onEdit, onDelete }: Props) {
           {item.bookName && <p className="text-xs text-muted-foreground">{item.preview?.reference || `${item.bookName} ${item.chapter}:${item.verseNumber}`}</p>}
           {item.passageReference && <p className="text-xs text-muted-foreground font-mono">{item.passageReference}</p>}
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <Button aria-label={tt('View')} variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary"
+        <div className="flex shrink-0 items-center gap-1">
+          <Button aria-label={tt('View')} title={tt('View')} variant="ghost" size="icon"
+            className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
             onClick={() => onView(item)}>
-            <Eye className="w-4 h-4 text-foreground/60" />
+            <Eye className="h-3.5 w-3.5" />
           </Button>
-          <Button aria-label={tt('Edit')} variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary"
+          <Button aria-label={tt('Edit')} title={tt('Edit')} variant="ghost" size="icon"
+            className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
             onClick={() => onEdit(item)}>
-            <Edit2 className="w-4 h-4 text-foreground/60" />
+            <Edit2 className="h-3.5 w-3.5" />
           </Button>
-          <Button aria-label={tt('Delete')} variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive"
+          <Button aria-label={tt('Delete')} title={tt('Delete')} variant="ghost" size="icon"
+            className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-destructive"
             onClick={() => onDelete(item)}>
-            <Trash2 className="w-4 h-4 text-foreground/60" />
+            <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>

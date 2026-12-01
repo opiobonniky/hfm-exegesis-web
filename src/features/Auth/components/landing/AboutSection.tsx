@@ -56,7 +56,7 @@ export function AboutSection({ eyebrow, title, paragraphs, ctaLabel, ctaHref }: 
               </picture>
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               <div className="absolute bottom-0 inset-x-0 p-6 flex items-center gap-4">
-                <img src={logoImage} alt={tt("Exegesis")} className="w-12 h-12 object-contain" />
+                <img src={logoImage} alt="" className="w-12 h-12 object-contain" />
                 <div>
                   <p className="text-sm font-black uppercase tracking-widest text-white">
                     {tt("The Exegesis Project")}

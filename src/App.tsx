@@ -54,11 +54,10 @@ const dashboardAliasPaths = [
 ];
 
 const RoleAwareRoot = () => {
-  const { isAuthenticated, isGuest, userInfo } = useAuth();
+  const { isAuthenticated, userInfo } = useAuth();
   const Landing = routes.landing.component;
 
   if (!isAuthenticated) {
-    if (isGuest) return <Navigate to={routes.bibleReader.path} replace />;
     return <Landing />;
   }
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchBookPrologue, prologueToForm, upsertBookPrologue } from './bookProloguesApi';
+import { buildProloguePayload, fetchBookPrologue, prologueToForm, upsertBookPrologue } from './bookProloguesApi';
 
 const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock('@/services/api', () => ({ sendPostRequest: send }));
@@ -18,6 +18,24 @@ describe('prologue title round trip', () => {
 
   it('uses the book name for old prologues without a stored title', () => {
     expect(prologueToForm({ bookName: 'John' })?.title).toBe('John');
+  });
+
+  it('keeps chapter events and derives the chapter count from the book', () => {
+    const form = prologueToForm({
+      bookName: 'Genesis', title: 'Genesis', summary: 'An overview', chapters: 999,
+      structure: [
+        { range: '1–11', title: 'Creation and early history', details: ['1 — Creation', '6 — The Flood'] },
+        { range: '', title: 'Overall progression', details: ['Creation to covenant'] },
+      ],
+    })!;
+    expect(form.chapters).toBe('50');
+    expect(form.structure[0]).toEqual({ range: '1–11', title: 'Creation and early history', details: '1 — Creation\n6 — The Flood' });
+    // The closing summary covers the whole book, so it opens with a range
+    // instead of an empty Chapter range field.
+    expect(buildProloguePayload(form).structure).toEqual([
+      { range: '1–11', title: 'Creation and early history', details: ['1 — Creation', '6 — The Flood'] },
+      { range: '1–50', title: 'Overall progression', details: ['Creation to covenant'] },
+    ]);
   });
 
   it('does not report success when the application response rejects the save', async () => {

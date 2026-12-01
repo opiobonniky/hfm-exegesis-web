@@ -1,9 +1,8 @@
-// AddBookPrologueBasicForm — step 1: book, title, summary, purpose, theme, publish.
+// AddBookPrologueBasicForm — book, title, overview and purpose.
 import { BookOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import type { AddBookPrologueModel } from "../types";
 import { PROLOGUE_CONTENT_MAX } from "../constants";
 import { CharCount } from "@/features/DailyContent/components/CharCount";
@@ -45,10 +44,11 @@ export function AddBookPrologueBasicForm({ state: h }: Props) {
 
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <Label className="text-sm font-medium text-foreground">{tt("Summary *")}</Label>
+          <Label htmlFor="prologue-summary" className="text-sm font-medium text-foreground">{tt("Overview *")}</Label>
           <CharCount value={h.form.summary} max={PROLOGUE_CONTENT_MAX} />
         </div>
         <Textarea
+          id="prologue-summary"
           placeholder={tt("Brief overview of the book...")}
           value={h.form.summary}
           onChange={(e) => h.updateField("summary", e.target.value)}
@@ -58,53 +58,22 @@ export function AddBookPrologueBasicForm({ state: h }: Props) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-medium text-foreground">{tt("Purpose")}</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="prologue-purpose" className="text-sm font-medium text-foreground">{tt("Purpose")}</Label>
+          <CharCount value={h.form.purpose} max={PROLOGUE_CONTENT_MAX} />
+        </div>
         <Textarea
+          id="prologue-purpose"
           placeholder={tt("Why was this book written?")}
           value={h.form.purpose}
           onChange={(e) => h.updateField("purpose", e.target.value)}
           rows={2}
           className="border-border bg-background text-foreground placeholder:text-muted-foreground"
         />
+        <p className="text-xs text-muted-foreground">{tt("Shown on the reader as the Purpose section.")}</p>
       </div>
 
-      <div className="space-y-2">
-        <Label className="text-sm font-medium text-foreground">{tt("Key theme")}</Label>
-        <Input
-          placeholder={tt("e.g. Creation, Fall, Redemption")}
-          value={h.form.keyTheme}
-          onChange={(e) => h.updateField("keyTheme", e.target.value)}
-          className="border-border bg-background text-foreground placeholder:text-muted-foreground"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label className="text-sm font-medium text-foreground">{tt("Full prologue content")}</Label>
-          {h.form.content.trim() && (
-            <CharCount value={h.form.content} max={PROLOGUE_CONTENT_MAX} />
-          )}
-        </div>
-        <Textarea
-          placeholder={tt("Full introduction text shown to readers (optional, falls back to summary)...")}
-          value={h.form.content}
-          onChange={(e) => h.updateField("content", e.target.value)}
-          rows={7}
-          maxLength={PROLOGUE_CONTENT_MAX}
-          className="border-border bg-background text-foreground placeholder:text-muted-foreground"
-        />
-      </div>
-
-      <div className="flex items-center justify-between rounded-2xl border border-border bg-muted/30 p-4">
-        <div className="space-y-0.5">
-          <Label className="text-sm font-semibold text-foreground">{tt("Published")}</Label>
-          <p className="text-xs text-muted-foreground">{tt("Make visible to users")}</p>
-        </div>
-        <Switch
-          checked={h.form.isPublished}
-          onCheckedChange={(c) => h.updateField("isPublished", c)}
-        />
-      </div>
+      <p className="text-xs text-muted-foreground">{tt("Saved book overviews are visible to readers.")}</p>
     </div>
   );
 }

@@ -3,12 +3,15 @@ import { ArrowRight } from "lucide-react";
 import { BOOK_NAMES, MAX_CHAPTERS } from "@/features/Lab/constants";
 import { getVersesForChapter } from "@/utilities/bibleUtils";
 import { tt } from "@/components/languages/hardcodedTranslate";
+import { Combobox } from "@/components/ui/combobox";
 import type { StudyPassage } from "../types";
 
 interface Props {
   initialPassage?: StudyPassage | null;
-  onConfirm: (passage: StudyPassage) => void;
+  onConfirm: (passage: StudyPassage & { reference: string }) => void;
   onCancel: () => void;
+  heading?: string;
+  cancelLabel?: string;
 }
 
 const numberValue = (value: string) => {
@@ -16,7 +19,9 @@ const numberValue = (value: string) => {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
 };
 
-export function CustomPassagePicker({ initialPassage, onConfirm, onCancel }: Props) {
+export function CustomPassagePicker({
+  initialPassage, onConfirm, onCancel, heading = "Choose your own passage", cancelLabel = "Back to study list",
+}: Props) {
   const bookLabelId = useId();
   const [bookName, setBookName] = useState(initialPassage?.bookName ?? "John");
   const [chapter, setChapter] = useState(String(initialPassage?.chapter ?? 1));
@@ -32,6 +37,11 @@ export function CustomPassagePicker({ initialPassage, onConfirm, onCancel }: Pro
     [bookName, chapterNumber],
   );
   const maxVerse = Math.max(0, ...Object.keys(verses).map(Number));
+  const bookOptions = useMemo(() => BOOK_NAMES.map((name, index) => ({
+    value: name,
+    label: tt(name),
+    group: tt(index < 39 ? "Old Testament" : "New Testament"),
+  })), []);
 
   const reference = useMemo(() => {
     if (!chapterNumber || !startNumber || !endNumber) return "";
@@ -43,39 +53,38 @@ export function CustomPassagePicker({ initialPassage, onConfirm, onCancel }: Pro
   return (
     <section className="border-y border-border py-4">
       <div className="mb-4">
-        <h3 className="font-semibold">{tt("Choose your own passage")}</h3>
+        <h3 className="font-semibold">{tt(heading)}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
           {tt("For a single verse, leave the starting verse selected.")}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-medium">
+        <div className="block space-y-2 text-sm font-medium">
           <span id={bookLabelId}>{tt("Book")}</span>
-          <select
-            aria-labelledby={bookLabelId}
+          <Combobox
+            ariaLabel={tt("Book")}
+            options={bookOptions}
             value={bookName}
-            onChange={(event) => {
-              setBookName(event.target.value);
+            placeholder={tt("Select a book…")}
+            searchPlaceholder={tt("Search books…")}
+            width="w-full"
+            onChange={(value) => {
+              if (!value) return;
+              setBookName(value);
               setChapter("1");
               setVerseStart("1");
               setVerseEnd("1");
               setError("");
             }}
-            className="mt-2 h-11 w-full rounded-xl border bg-card px-3"
-          >
-            {BOOK_NAMES.map((book) => (
-              <option key={book} value={book}>
-                {tt(book)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         <label className="block text-sm font-medium">
           {tt("Chapter")}
           <input
             type="number"
             min={1}
             max={maxChapter}
+            placeholder={tt("e.g. 1")}
             value={chapter}
             onChange={(event) => setChapter(event.target.value)}
             className="mt-2 h-11 w-full rounded-xl border bg-card px-3"
@@ -87,6 +96,7 @@ export function CustomPassagePicker({ initialPassage, onConfirm, onCancel }: Pro
             type="number"
             min={1}
             max={maxVerse || undefined}
+            placeholder={tt("e.g. 1")}
             value={verseStart}
             onChange={(event) => setVerseStart(event.target.value)}
             className="mt-2 h-11 w-full rounded-xl border bg-card px-3"
@@ -98,6 +108,7 @@ export function CustomPassagePicker({ initialPassage, onConfirm, onCancel }: Pro
             type="number"
             min={1}
             max={maxVerse || undefined}
+            placeholder={tt("e.g. 5")}
             value={verseEnd}
             onChange={(event) => setVerseEnd(event.target.value)}
             className="mt-2 h-11 w-full rounded-xl border bg-card px-3"
@@ -145,7 +156,7 @@ export function CustomPassagePicker({ initialPassage, onConfirm, onCancel }: Pro
           onClick={onCancel}
           className="min-h-11 rounded-xl px-4 text-sm font-medium text-muted-foreground hover:bg-muted"
         >
-          {tt("Back to study list")}
+          {tt(cancelLabel)}
         </button>
       </div>
     </section>

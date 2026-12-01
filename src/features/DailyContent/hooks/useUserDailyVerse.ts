@@ -1,6 +1,7 @@
 // useUserDailyVerse — all state + helpers for the user-facing daily verse page
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { APP_NAME } from "@/lib/branding";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
@@ -65,7 +66,7 @@ export function useUserDailyVerse() {
   const handleShare = useCallback(async () => {
     if (!verse) return;
     const ref = referenceLabel(verse);
-    const text = `\u201C${verse.verseText || ""}\u201D \u2014 ${ref}\n\nvia Exegesis Bible App`;
+    const text = `\u201C${verse.verseText || ""}\u201D \u2014 ${ref}\n\nvia ${APP_NAME}`;
     if (navigator.share) {
       try {
         await navigator.share({ text });

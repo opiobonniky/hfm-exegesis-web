@@ -4,6 +4,7 @@ import { VerseExplanationFilters } from '@/features/Admin/components/VerseExplan
 import { DailyContentGrid } from '@/features/Admin/components/DailyContentGrid';
 import { AdminDeleteDialog } from '@/features/Admin/components/AdminDeleteDialog';
 import { AdminCardGridSkeleton } from '@/features/Admin/components/AdminCardGridSkeleton';
+import { AdminListToolbar } from '@/features/Admin/components/AdminListToolbar';
 import { useScrollEnd } from '@/hooks/useScrollEnd';
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { Button } from '@/components/ui/button';
@@ -19,15 +20,20 @@ export default function DailyVerses() {
       <div><h1 className="text-2xl font-bold">{tt('Daily Verses')}</h1>
         <p className="text-sm text-muted-foreground">{tt('Manage daily verses')}</p></div>
     </header>
+    <AdminListToolbar
+      value={data.search}
+      onChange={data.changeSearch}
+      placeholder={tt('Search by creator, book, version or verse content...')}
+      count={`${data.total} ${tt('results')}`}
+    />
     <VerseExplanationFilters
       bookName={data.bookName}
       chapter={data.chapter}
-      creatorName={data.search}
+      creatorName=""
       onBookChange={data.changeBook}
       onChapterChange={data.changeChapter}
-      onCreatorNameChange={data.changeSearch}
-      searchLabel={tt('Search daily verses')}
-      searchPlaceholder={tt('Creator, book, Bible version or verse content')}
+      onCreatorNameChange={() => {}}
+      showCreatorField={false}
       hasAdditionalFilters={Boolean(data.startDate || data.endDate)}
       onClear={data.clearFilters}
     >
@@ -46,8 +52,7 @@ export default function DailyVerses() {
         </div>
       </div>
     </VerseExplanationFilters>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">{data.total} {tt('results')}</span>
+      <div className="flex items-center justify-end gap-3">
         <Button onClick={data.add}>{tt('Add Daily Verse')}</Button>
       </div>
       {data.page === 0 && data.loading ? (

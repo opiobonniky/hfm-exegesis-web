@@ -753,7 +753,7 @@
     "featuresTitle": "हमारी",
     "featuresTitleHighlight": "आत्मिक",
     "footerBuiltFor": "उसकी महिमा के लिए निर्मित",
-    "footerCopyright": "© {year} Exegesis. राज्य प्रभाव के लिए निर्मित।",
+    "footerCopyright": "© {year} {appName}. राज्य प्रभाव के लिए निर्मित।",
     "footerDesc": "वचन की शक्ति के माध्यम से उत्कृष्टता और ईमानदारी के साथ चमकने में आपकी मदद करना।",
     "footerGloryOfGod": "परमेश्वर की महिमा के लिए",
     "footerMadeWith": "से बनाया गया",

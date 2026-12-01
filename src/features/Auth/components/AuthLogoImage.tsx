@@ -1,6 +1,8 @@
 /**
  * AuthLogoImage — logo image with container.
  */
+import { APP_NAME } from "@/lib/branding";
+
 interface AuthLogoImageProps {
   src: string;
   alt?: string;
@@ -13,7 +15,7 @@ const sizes = {
   lg: "w-24 h-24",
 };
 
-export function AuthLogoImage({ src, alt = "Exegesis Logo", size = "lg" }: AuthLogoImageProps) {
+export function AuthLogoImage({ src, alt = APP_NAME, size = "lg" }: AuthLogoImageProps) {
   return (
     <div className={`${sizes[size]} flex items-center justify-center p-2`}>
       <img src={src} alt={alt} className="w-full h-full object-contain" />

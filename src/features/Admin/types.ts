@@ -325,7 +325,6 @@ export interface PrologueStep {
 export interface PrologueEditorForm {
   bookName: string;
   title: string;
-  content: string;
   author: string;
   authorDetail: string;
   audience: string;
@@ -337,13 +336,13 @@ export interface PrologueEditorForm {
   background: string;
   lessons: string;
   chapters: string;
+  structure: Array<{ range: string; title: string; details: string }>;
   christConnection: string;
   applications: string[];
   keyScriptures: KeyScriptureEntry[];
   mainThemes: string[];
   keyPeople: string[];
   keyVerses: string[];
-  isPublished: boolean;
 }
 
 export interface KeyScriptureEntry {
@@ -421,7 +420,7 @@ export interface BookPrologueDetail {
   background?: string;
   lessons?: string;
   chapters?: number;
-  structure?: Array<{ range: string; title: string }>;
+  structure?: import("@/services/bookProloguesApi").BookOverviewSection[];
   applications?: string[];
   keyScripture?: Array<{ reference: string; text: string }>;
   mainThemes?: string[];
@@ -596,11 +595,13 @@ export interface VerseExplanationDetail {
     backgroundBook: string;
     backgroundContext: string;
     finalThoughts: string;
+    takeaways?: string[] | string | null;
   } | null;
   wordStudies: { strongsId: string; surfaceText: string; customDefinition: string; sortOrder: number }[];
   practicalApps: { applicationText: string; sortOrder: number }[];
-  crossReferences: { bookName: string; chapter: number; verseNumber: number; referenceText: string; commentary: string; sortOrder: number }[];
+  crossReferences: { bookName: string; chapter: number; verseNumber: number; verseEnd?: number | null; referenceText: string; commentary: string; sortOrder: number }[];
   themes: { themeName: string; sortOrder: number }[];
+  takeaways?: string[] | string | null;
   verseText?: string;
 }
 
@@ -646,6 +647,8 @@ export interface AdminBookPrologue {
   isPublished?: boolean;
   createdOn?: string;
   updatedOn?: string | null;
+  createdByName?: string | null;
+  updatedByName?: string | null;
   [key: string]: any;
 }
 

@@ -187,7 +187,7 @@
     "footerMottoLine1": "Qualidade,",
     "footerMottoLine2": "Serviço & Integridade!",
     "footerBuiltFor": "Construído para Sua Glória",
-    "footerCopyright": "© {year} Exegesis. Construído para Impacto do Reino.",
+    "footerCopyright": "© {year} {appName}. Construído para Impacto do Reino.",
     "footerMadeWith": "Feito com",
     "footerGloryOfGod": "para a Glória de Deus",
     "footerPrivacy": "Política de Privacidade",

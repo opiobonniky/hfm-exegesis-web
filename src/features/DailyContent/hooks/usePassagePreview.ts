@@ -2,20 +2,20 @@ import { useEffect, useState } from 'react';
 import { bibleApi } from '@/services/bibleApi';
 import { canonicalBook, validPassage } from '../helpers/editorContent';
 
-export function usePassagePreview(book: string, chapter: string | number, start: string | number, end?: string | number | null, version = 'BSB') {
+export function usePassagePreview(book: string, chapter: string | number, start: string | number, end?: string | number | null, version = 'BSB', loadChapter = bibleApi.getVerses) {
   const key = `${version}:${book}:${chapter}`;
   const [result, setResult] = useState<{ key: string; verses: { verseNumber: number; text: string }[]; error: string }>({ key: '', verses: [], error: '' });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
     if (!book || !Number(chapter) || !version) return;
-    bibleApi.getVerses(version, canonicalBook(book), Number(chapter)).then(data => {
+    loadChapter(version, canonicalBook(book), Number(chapter)).then(data => {
       if (!active) return;
       const verses = data?.verses || [];
       setResult({ key, verses, error: verses.length ? '' : 'No verses available for this chapter and translation.' });
     }).catch(() => { if (active) setResult({ key, verses: [], error: 'Unable to load this passage. Please retry.' }); });
     return () => { active = false; };
-  }, [key, book, chapter, version, retry]);
+  }, [key, book, chapter, version, retry, loadChapter]);
   const current = result.key === key;
   const verses = current ? result.verses : [];
   const selected = validPassage(book, chapter, start, end);

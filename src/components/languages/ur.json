@@ -753,7 +753,7 @@
     "featuresTitle": "ميزاتنا",
     "featuresTitleHighlight": "الروحية",
     "footerBuiltFor": "مبني لمجده",
-    "footerCopyright": "© {year} إكسجيسيس. مبني لتأثير ملكوتي.",
+    "footerCopyright": "© {year} {appName}. مبني لتأثير ملكوتي.",
     "footerDesc": "مساعدتك على التألق بالتميز والنزاهة من خلال قوة الكلمة.",
     "footerGloryOfGod": "لمجد الله",
     "footerMadeWith": "صنع بـ",

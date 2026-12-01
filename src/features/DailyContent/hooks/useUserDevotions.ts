@@ -1,6 +1,7 @@
 // useUserDevotions — all state + helpers for the user-facing daily devotion page
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { APP_NAME } from "@/lib/branding";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
@@ -46,7 +47,7 @@ export function useUserDevotions() {
   }, [devotion, toast]);
   const handleShare = useCallback(async () => {
     if (!devotion) return;
-    const text = `${devotion.title}\n\n${devotion.explanation}\n\nvia Exegesis Bible App`;
+    const text = `${devotion.title}\n\n${devotion.explanation}\n\nvia ${APP_NAME}`;
     if (navigator.share) {
       try { await navigator.share({ title: devotion.title, text }); } catch {
         // Dismissing the native share sheet is not a reader-facing error.

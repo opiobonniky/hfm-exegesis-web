@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
+import { APP_NAME } from "@/lib/branding";
 import { AuthHighlightText } from "./AuthHighlightText";
 
 interface VerifyFormPanelProps {
@@ -17,7 +18,7 @@ export function VerifyFormPanel({ backToLoginLabel, verifyEmailLabel, enterCodeL
       <div className="w-full max-w-[400px] space-y-8">
         <div className="lg:hidden flex flex-col items-center gap-4 mb-2">
           <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 flex items-center justify-center p-3 shadow-lg">
-            <img src={logoImage} alt="Exegesis Logo" className="w-full h-full object-contain" />
+            <img src={logoImage} alt={APP_NAME} className="w-full h-full object-contain" />
           </div>
           <div className="text-center">
             <h2 className="text-2xl font-bold font-[family-name:var(--font-heading)]">

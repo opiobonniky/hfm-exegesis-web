@@ -66,13 +66,18 @@ export function usePublicNav() {
       setMobileMenuOpen(false);
       setExpandedMobileSection(null);
       if (href.startsWith("#")) {
-        if (scrollToSectionId(href.slice(1))) return;
-        navigate("/", { state: { scrollTo: href.slice(1) } });
+        const alreadyAtAnchor = location.pathname === "/" && location.hash === href;
+        const isPlansFooter = location.pathname === "/plans" && href === "#contact";
+        if (alreadyAtAnchor || isPlansFooter) {
+          scrollToSectionId(href.slice(1));
+          return;
+        }
+        navigate({ pathname: "/", hash: href });
         return;
       }
       navigate(href);
     },
-    [navigate]
+    [location.hash, location.pathname, navigate]
   );
 
   const aboutSubItems = LANDING_NAV_ABOUT_SUBITEMS.map((sub) => ({

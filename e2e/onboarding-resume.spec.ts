@@ -97,7 +97,12 @@ test("resumes signup, Lab setup, and the saved study stage", async ({ page }) =>
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
+  const brand = page.getByRole("link", { name: "EXEGESIS PROJECT", exact: true });
+  await page.goto("/onboarding");
+  await expect(brand).toBeVisible();
+  await expect(page.getByText("WELCOME TO EXEGESIS PROJECT", { exact: true })).toBeVisible();
   await page.goto("/register");
+  await expect(brand).toBeVisible();
   await expect(page.getByRole("heading", { name: "Make space to understand Scripture." })).toBeVisible();
   await expect(page.getByText("Account · Step 1 of 4")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -150,6 +155,7 @@ test("resumes signup, Lab setup, and the saved study stage", async ({ page }) =>
   await page.getByRole("button", { name: "Verify your email" }).click();
 
   await expect(page.getByRole("heading", { name: "One passage. Five ways to pay attention." })).toBeVisible();
+  await expect(brand).toBeVisible();
   expect(photoUploads).toEqual([`data:image/png;base64,${png}`]);
   await expect(page.getByText("Lab setup · Step 1 of 4")).toBeVisible();
   await page.getByRole("button", { name: "Choose where I start" }).click();
@@ -161,7 +167,10 @@ test("resumes signup, Lab setup, and the saved study stage", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Choose a real place to begin." })).toBeVisible();
   await page.getByRole("button", { name: "Choose your own passage" }).click();
   await expect(page.getByRole("heading", { name: "Choose your own passage" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Book", exact: true }).selectOption("Genesis");
+  await page.getByRole("combobox", { name: "Book", exact: true }).click();
+  await page.getByPlaceholder("Search books…").fill("Genesis");
+  await page.getByRole("option", { name: "Genesis", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Book", exact: true })).toHaveText("Genesis");
   await page.getByLabel("Chapter", { exact: true }).fill("3");
   await page.getByLabel("Starting verse").fill("2");
   await page.getByLabel("Ending verse").fill("3");

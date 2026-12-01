@@ -15,6 +15,7 @@ import {
   AdminPageHeader,
   AdminPageContent,
   AdminEmptyState,
+  AdminListToolbar,
   VerseExplanationFilters,
   VerseExplanationTable,
   VerseExplanationDeleteDialog,
@@ -57,16 +58,27 @@ export function VerseExplanationsPageContent() {
       />
 
       <AdminPageContent fullWidth>
-        <VerseExplanationFilters
-          search={{ value: h.search, onChange: h.setSearch }}
-          bookName={h.bookName}
-          chapter={h.chapter}
-          creatorName={h.creatorName}
-          onBookChange={h.setBookName}
-          onChapterChange={h.setChapter}
-          onCreatorNameChange={h.setCreatorName}
-          onClear={h.clearFilters}
-        />
+        {/* Search and filters stay pinned together while the list scrolls. */}
+        <div className="sticky top-0 z-30 -mx-1 mb-4 space-y-2 bg-background/95 px-1 pb-2 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+          <AdminListToolbar
+            sticky={false}
+            value={h.search}
+            onChange={h.setSearch}
+            placeholder={tt("Search by book, text, or name")}
+            onClear={h.clearFilters}
+            clearDisabled={!h.search && !h.bookName && !h.chapter && !h.creatorName}
+          />
+          <VerseExplanationFilters
+            showClear={false}
+            bookName={h.bookName}
+            chapter={h.chapter}
+            creatorName={h.creatorName}
+            onBookChange={h.setBookName}
+            onChapterChange={h.setChapter}
+            onCreatorNameChange={h.setCreatorName}
+            onClear={h.clearFilters}
+          />
+        </div>
 
         {h.page === 1 && h.loading ? (
           <AdminCardGridSkeleton count={6} label={tt("Loading verse explanations…")} />

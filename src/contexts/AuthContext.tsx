@@ -6,6 +6,7 @@ import { signOut } from "firebase/auth";
 import { toast } from "@/hooks/use-toast";
 import { auth } from "@/firebaseConfiguration/config";
 import { sendPostRequest } from "@/services/api";
+import { APP_NAME } from "@/lib/branding";
 import {
   disableWebPush,
   syncPushTokenIfPermitted,
@@ -99,7 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!userInfo?.token) return;
     const unsubscribe = onForegroundMessage(payload => {
       const { notification, data } = payload;
-      const title = notification?.title || String(data?.notificationTitle || 'Exegesis');
+      const title = notification?.title || String(data?.notificationTitle || APP_NAME);
       const body = notification?.body || String(data?.notificationBody || data?.body || '');
       void showLocalNotification(title, body, data).catch(error => console.warn('[push] Foreground display failed:', error));
     });
@@ -140,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!localStorage.getItem(TOKEN_KEY)) return;
       const detail = (event as CustomEvent<{ title?: string; body?: string; data?: Record<string, unknown> }>).detail;
       void showLocalNotification(
-        detail?.title || "Exegesis Support replied",
+        detail?.title || `${APP_NAME} Support replied`,
         detail?.body || "You have a new support message.",
         detail?.data,
       ).catch(error => console.warn('[push] Socket display failed:', error));

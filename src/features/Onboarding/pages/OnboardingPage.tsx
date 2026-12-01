@@ -2,6 +2,7 @@ import { BookOpen, Loader2, ScanLine } from "lucide-react";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
+import { APP_NAME } from "@/lib/branding";
 import { useOnboarding } from "../hooks/useOnboarding";
 import { AccountSteps } from "../components/AccountSteps";
 import { LabSetupSteps } from "../components/LabSetupSteps";
@@ -48,7 +49,7 @@ export default function OnboardingPage() {
     .replace("{current}", String(step + 1))
     .replace("{total}", String(total));
   const [eyebrow, title, description] = isAccount
-    ? ["WELCOME TO EXEGESIS", ...accountCopy[accountStep]]
+    ? ["WELCOME TO {appName}", ...accountCopy[accountStep]]
     : labCopy[screen];
   const Mark = isAccount ? ScanLine : BookOpen;
 
@@ -57,7 +58,7 @@ export default function OnboardingPage() {
       <aside className="onboarding-rail relative isolate overflow-hidden px-5 py-4 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:px-10 lg:py-9">
         <a href="/" className="relative inline-flex items-center gap-3 text-sm font-extrabold tracking-[0.18em]">
           <img src={logoImage} alt="" className="size-9 bg-white p-1 object-contain" />
-          EXEGESIS
+          {APP_NAME.toUpperCase()}
         </a>
         <div aria-hidden="true" className="onboarding-art pointer-events-none absolute inset-0 -z-10">
           <div className="onboarding-art-block" />
@@ -81,7 +82,7 @@ export default function OnboardingPage() {
                   </span>
                 )}
               </div>
-              <p className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-primary">{tt(eyebrow)}</p>
+              <p className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-primary">{tt(eyebrow).replace("{appName}", APP_NAME.toUpperCase())}</p>
               <h1 className="max-w-xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">{tt(title)}</h1>
               <p className="mt-3 break-words text-sm leading-6 text-muted-foreground">{tt(description).replace("{email}", () => p.state.email)}</p>
               <ol

@@ -170,7 +170,8 @@ test.describe("Feature Verification", () => {
     const resp = await page.goto(`${BASE}/manifest.json`, { waitUntil: "domcontentloaded" });
     expect(resp?.status()).toBe(200);
     const json = await resp?.json();
-    expect(json.name).toBe("Exegesis Bible");
+    expect(json.name).toBe("Exegesis Project");
+    expect(json.short_name).toBe("Exegesis Project");
     expect(json.short_name).toBe("Exegesis");
     expect(json.display).toBe("standalone");
     expect(json.theme_color).toBe("#1e1b4b");

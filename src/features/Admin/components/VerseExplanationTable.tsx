@@ -70,27 +70,36 @@ function VerseExplanationActions({
   onDelete: () => void;
 }) {
   return (
-    <div className="flex items-center gap-1 shrink-0">
+    <div className="flex shrink-0 items-center gap-1">
       <Button
         variant="ghost"
         size="icon"
+        className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
         onClick={onView}
         aria-label={tt("View")}
         title={tt("View")}
       >
-        <Eye className="w-4 h-4" />
-      </Button>
-      <Button variant="ghost" size="icon" onClick={onEdit} aria-label={tt("Edit")}>
-        <Edit2 className="w-4 h-4" />
+        <Eye className="h-3.5 w-3.5" />
       </Button>
       <Button
         variant="ghost"
         size="icon"
-        className="text-destructive"
+        className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
+        onClick={onEdit}
+        aria-label={tt("Edit")}
+        title={tt("Edit")}
+      >
+        <Edit2 className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-destructive"
         onClick={onDelete}
         aria-label={tt("Delete")}
+        title={tt("Delete")}
       >
-        <Trash2 className="w-4 h-4" />
+        <Trash2 className="h-3.5 w-3.5" />
       </Button>
     </div>
   );

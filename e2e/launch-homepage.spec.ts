@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 test("launch homepage renders and handles signup, retries and duplicates", async ({ page }) => {
+  // Prevent Vite from reloading the page when this test uses a separate preview server.
+  await page.routeWebSocket(/^ws:\/\/localhost:8080\/\?token=/, () => {});
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/launch/");
   const eyebrow = page.getByText("COMING SOON", { exact: true });

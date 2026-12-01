@@ -85,7 +85,7 @@ export function HeroSection({
               <div className="rounded-[1.75rem] bg-background text-foreground overflow-hidden">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-brand-bg">
                   <div className="flex items-center gap-2">
-                    <img src={logoImage} alt="Exegesis" className="w-6 h-6 object-contain" />
+                    <img src={logoImage} alt="" className="w-6 h-6 object-contain" />
                     <span className="text-[10px] font-black uppercase tracking-widest text-brand-primary">
                       {previewTranslation}
                     </span>

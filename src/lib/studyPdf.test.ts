@@ -93,7 +93,7 @@ describe("studyPdf — document builder", () => {
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("<title>Bible Study: Ruth 2:1</title>");
     expect(html).toContain("<h1>📖 Bible Study: Ruth 2:1</h1>");
-    expect(html).toContain("Created with Exegesis Bible App · Jan 1, 2026");
+    expect(html).toContain("Created with Exegesis Project · Jan 1, 2026");
     expect(html).toContain("window.print();");
     expect(html).toContain("window.onafterprint");
     expect(html).toContain("<h2>🔍 Look</h2>");

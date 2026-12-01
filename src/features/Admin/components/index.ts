@@ -3,6 +3,7 @@ export { default as WordsTab } from "./WordsTab";
 export { AdminPageHeader } from "./AdminPageHeader";
 export { AdminPageContent } from "./AdminPageContent";
 export { AdminEmptyState, AdminLoadingGrid, AdminSearchBar } from "./AdminStates";
+export { AdminListToolbar } from "./AdminListToolbar";
 export { AdminDeleteDialog } from "./AdminDeleteDialog";
 export { ConflictDialog } from "./ConflictDialog";
 export { DailyContentCard } from "./DailyContentCard";

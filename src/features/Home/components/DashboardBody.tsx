@@ -1,3 +1,5 @@
+import { StudySteps } from "@/features/Auth/components/landing/StudySteps";
+import { LANDING_STUDY_STEPS } from "@/features/Auth/constants/landing";
 import { StatCards } from "./StatCards";
 import { DashboardMainContent } from "./DashboardMainContent";
 import { DashboardSidebar } from "./DashboardSidebar";
@@ -10,6 +12,10 @@ interface Props {
 export function DashboardBody({ model }: Props) {
   return (
     <main className="mx-auto max-w-7xl space-y-9 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+      <StudySteps
+        steps={LANDING_STUDY_STEPS}
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-4"
+      />
       <StatCards
         chaptersRead={model.stats.chaptersRead}
         highlights={model.stats.highlights}

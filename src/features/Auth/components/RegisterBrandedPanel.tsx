@@ -1,5 +1,6 @@
 import { BookOpenText, NotebookPen, Sparkles } from "lucide-react";
 import { tt } from "@/components/languages/hardcodedTranslate";
+import { APP_NAME } from "@/lib/branding";
 
 interface RegisterBrandedPanelProps {
   logoSrc: string;
@@ -26,9 +27,9 @@ export function RegisterBrandedPanel({ logoSrc, title, description, year }: Regi
       <div className="relative z-10 flex w-full flex-col justify-between p-10 text-white xl:p-14">
         <div className="flex items-center gap-4">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 p-1.5 shadow-xl backdrop-blur-sm">
-            <img src={logoSrc} alt="Exegesis" className="size-full object-contain" />
+            <img src={logoSrc} alt="" className="size-full object-contain" />
           </div>
-          <span className="text-xl font-bold tracking-[0.14em]" style={{ fontFamily: "'Cinzel', serif" }}>{tt("EXEGESIS")}</span>
+          <span className="text-xl font-bold tracking-[0.14em]" style={{ fontFamily: "'Cinzel', serif" }}>{APP_NAME.toUpperCase()}</span>
         </div>
 
         <div className="max-w-lg">
@@ -48,7 +49,7 @@ export function RegisterBrandedPanel({ logoSrc, title, description, year }: Regi
           </div>
         </div>
 
-        <p className="text-xs text-white/35">&copy; {year} {tt("Exegesis Project")}</p>
+        <p className="text-xs text-white/35">&copy; {year} {APP_NAME}</p>
       </div>
     </aside>
   );

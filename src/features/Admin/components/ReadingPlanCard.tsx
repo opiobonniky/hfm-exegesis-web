@@ -14,7 +14,7 @@ interface Props {
 
 export function ReadingPlanCard({ plan, onEdit, onDelete, onView }: Props) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4 hover:shadow-md transition-shadow">
+    <div className="flex h-full flex-col rounded-xl border border-border bg-card p-3 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
         <h3 className="font-semibold text-sm line-clamp-1">{plan.title}</h3>
         <Badge variant={plan.isPublished ? "default" : "secondary"}>
@@ -35,30 +35,37 @@ export function ReadingPlanCard({ plan, onEdit, onDelete, onView }: Props) {
         <span className="text-[10px] text-muted-foreground">
           {plan.durationDays}{tt("days")}</span>
       </div>
-      <div className="flex items-center gap-2 pt-2 border-t border-border/50">
+      <div className="mt-auto flex items-center justify-end gap-1 pt-2">
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7"
+          className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
           onClick={onView}
           title={tt("View details")}
+          aria-label={tt("View details")}
         >
-          <Eye className="w-3.5 h-3.5" />
+          <Eye className="h-3.5 w-3.5" />
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
+          className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
           onClick={onEdit}
-          className="gap-1 h-7 text-xs"
+          title={tt("Edit")}
+          aria-label={tt("Edit")}
         >
-          <Edit2 className="w-3 h-3" />{tt("Edit")}</Button>
+          <Edit2 className="h-3.5 w-3.5" />
+        </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
+          className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-destructive"
           onClick={onDelete}
-          className="gap-1 h-7 text-xs text-destructive hover:text-destructive"
+          title={tt("Delete")}
+          aria-label={tt("Delete")}
         >
-          <Trash2 className="w-3 h-3" />{tt("Delete")}</Button>
+          <Trash2 className="h-3.5 w-3.5" />
+        </Button>
       </div>
     </div>
   );

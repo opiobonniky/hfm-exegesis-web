@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BookOpen, Church, GraduationCap, Landmark, Layers, Lightbulb, MessageCircle, Target, User, Users } from 'lucide-react';
 import type { BookPrologueDetail } from '../hooks/useBookPrologueDetail';
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { BookOverviewChapterEvents } from '@/features/Bible/components/BookOverviewChapterEvents';
 
 /** Quiet editorial cards: one paper panel, with a responsive grid of sections.
  * All authored content stays intact; only the presentation changes. */
@@ -10,6 +11,7 @@ export function PrologueDetailContent({ item }: { item: BookPrologueDetail }) {
     { title: 'Summary', text: item.summary, icon: MessageCircle },
     { title: 'Purpose', text: item.purpose, icon: Target },
     { title: 'About the Author', text: item.authorDetail, icon: User },
+    { title: 'Who The Book Was Written To', text: item.audience, icon: Users },
     { title: 'Historical Background', text: item.background, icon: Landmark },
     { title: 'Key Theme', text: item.keyTheme, icon: Layers },
     { title: 'Key Lessons', text: item.lessons, icon: GraduationCap },
@@ -38,7 +40,7 @@ export function PrologueDetailContent({ item }: { item: BookPrologueDetail }) {
         {!!item.keyPeople?.length && <EditorialCard title={tt('Key People')} icon={<Users />}><TextList items={item.keyPeople} /></EditorialCard>}
         {!!item.keyVerses?.length && <EditorialCard title={tt('Key Verses')} icon={<BookOpen />} wide><TextList items={item.keyVerses} /></EditorialCard>}
         {!!item.structure?.length && <EditorialCard title={tt('Book Structure')} icon={<Layers />} wide>
-          <ol className="prologue-structure">{item.structure.map((part, index) => <li key={index}><span className="prologue-range">{part.range}</span><p className="prologue-prose">{part.title}</p></li>)}</ol>
+          <BookOverviewChapterEvents sections={item.structure} expanded />
         </EditorialCard>}
       </div>
     </div>

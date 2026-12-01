@@ -1,4 +1,4 @@
-// ── Exegesis Bible — Service Worker ──────────────────────────────────────────
+// ── Exegesis Project — Service Worker ────────────────────────────────────────
 // Public static assets and SPA-shell fallback only. API/private data is never cached.
 // In development (?dev=true), bypasses all caching to avoid stale HMR bundles.
 
@@ -60,7 +60,7 @@ try {
     if (payload.notification) return;
     const notification = payload.notification || {};
     const data = payload.data || {};
-    const title = notification.title || data.notificationTitle || data.title || "Exegesis";
+    const title = notification.title || data.notificationTitle || data.title || "Exegesis Project";
     const body = notification.body || data.notificationBody || data.body || "";
     const tag = data.notificationId || (data.kind === 'support-message' && data.messageId ? `support-message-${data.messageId}` : data.kind || 'exegesis-push');
     if ((await self.registration.getNotifications({ tag })).length) return;

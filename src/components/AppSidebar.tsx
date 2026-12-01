@@ -38,6 +38,7 @@ import {
 
 import { routes } from "./Routes/routes";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
+import { APP_NAME } from "@/lib/branding";
 import { tt } from "@/components/languages/hardcodedTranslate";
 
 /* ───────────────────────────────────────────────────────────────────────────────
@@ -106,12 +107,24 @@ const adminNavItems: NavItem[] = [
     title: "Book Prologues",
     url: routes.adminBookPrologues.path,
     icon: ScrollText,
+    activePaths: [
+      routes.adminBookPrologues.path,
+      routes.bookPrologueEditor.path,
+      routes.legacyAddBookPrologue.path,
+      routes.legacyEditBookPrologue.path,
+    ],
   },
 
   {
     title: "Reading Plans",
     url: routes.readingPlans.path,
     icon: BookOpen,
+  },
+  {
+    title: "Lab Studies",
+    url: routes.adminLabStudies.path,
+    icon: BookMarked,
+    activePaths: [routes.adminLabStudies.path, routes.addLabStudy.path, routes.adminLabStudyDetail.path],
   },
 
   {
@@ -557,7 +570,7 @@ export function AppSidebar() {
               >
                 <img
                   src={logoImage}
-                  alt={t.brand?.title || "EXEGESIS"}
+                  alt={APP_NAME}
                   className={cn(
                     "object-contain brightness-0 invert drop-shadow-[0_2px_10px_rgba(255,255,255,0.18)]",
                     collapsed ? "w-8 h-8 p-0.5" : "w-full h-full p-3",

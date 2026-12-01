@@ -18,17 +18,7 @@ export default function Landing() {
 
   return (
     <LandingShell>
-      <NavBar
-        scrolled={data.scrolled}
-        mobileMenuOpen={data.mobileMenuOpen}
-        setMobileMenuOpen={actions.setMobileMenuOpen}
-        menuPanelRef={data.menuPanelRef}
-        expandedMobileSection={data.expandedMobileSection}
-        setExpandedMobileSection={actions.setExpandedMobileSection}
-        onMenuClick={actions.handleMenuClick}
-        menuItems={data.menuItems}
-        activeNavKey={data.activeNavKey}
-      />
+      <NavBar />
       <HeroSection
         eyebrow={LANDING_HERO.eyebrow}
         title={LANDING_HERO.title}

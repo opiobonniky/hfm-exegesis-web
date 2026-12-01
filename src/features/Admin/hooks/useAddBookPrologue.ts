@@ -1,7 +1,8 @@
 // useAddBookPrologue — single-page add/edit editor hook for book prologues.
-// Edit mode is driven by the :bookName route param (mirrors useAddExplanation).
+// Add and edit share one URL; edit mode is driven by the book name passed in
+// router state so the path never changes between the two modes.
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { BIBLE_BOOKS } from "@/data/staticData";
 import { adminApi } from "../services/adminApi";
@@ -40,8 +41,9 @@ export function useAddBookPrologue() {
   const editions = useBibleEditions(lang);
   const { toast } = useToast();
   const navigate = useNavigate();
-  const params = useParams<{ bookName?: string }>();
-  const isEditMode = !!params.bookName;
+  const location = useLocation();
+  const stateBookName = (location.state as { bookName?: string } | null)?.bookName?.trim() || "";
+  const isEditMode = Boolean(stateBookName);
 
   const [form, setForm] = useState<PrologueEditorForm>(cloneEmpty);
   const [loadingExisting, setLoadingExisting] = useState(false);
@@ -63,12 +65,12 @@ export function useAddBookPrologue() {
     [form.bookName, form.title, form.summary],
   );
   const contextComplete = useMemo(
-    () => form.author.trim() !== "" || form.background.trim() !== "",
-    [form.author, form.background],
+    () => Boolean(form.author.trim() || form.background.trim() || form.structure.some(section => section.title.trim())),
+    [form.author, form.background, form.structure],
   );
   const themesComplete = useMemo(
-    () => form.mainThemes.length > 0 || form.lessons.trim() !== "",
-    [form.mainThemes.length, form.lessons],
+    () => form.mainThemes.some(theme => theme.trim()) || form.applications.some(item => item.trim()) || form.lessons.trim() !== "",
+    [form.mainThemes, form.applications, form.lessons],
   );
 
   const stepCompletion: Record<PrologueStepId, boolean> = useMemo(
@@ -76,9 +78,9 @@ export function useAddBookPrologue() {
       basic: basicComplete,
       context: contextComplete,
       themes: themesComplete,
-      extra: form.keyScriptures.some((s) => s.text.trim()) || form.applications.length > 0,
+      extra: form.keyScriptures.some((s) => s.text.trim()),
     }),
-    [basicComplete, contextComplete, themesComplete, form.keyScriptures, form.applications],
+    [basicComplete, contextComplete, themesComplete, form.keyScriptures],
   );
 
   const completionPercent = useMemo(
@@ -89,8 +91,9 @@ export function useAddBookPrologue() {
     [stepCompletion],
   );
 
-  const isValid =
-    validBook(form.bookName) && form.title.trim() !== "" && form.title.trim().length <= 300 && form.summary.trim() !== "";
+  const isValid = basicComplete && form.structure.every(section =>
+    section.title.trim() || !(section.range.trim() || section.details.trim()),
+  );
 
   const canAdvanceFromCurrent = useMemo(
     () =>
@@ -114,12 +117,21 @@ export function useAddBookPrologue() {
     if (prevIndex !== currentStepIndex) goToStep(PROLOGUE_STEP_ORDER[prevIndex]);
   }, [currentStepIndex, goToStep]);
 
-  // Load existing prologue in edit mode
+  // Load an existing prologue, or reset to a blank form when the same editor
+  // page is reused for a new book. A direct visit without state creates a new
+  // overview; the list and detail screens pass the book name in state.
   useEffect(() => {
-    if (!isEditMode || !params.bookName) return;
+    setActiveStep("basic");
+    if (!stateBookName) {
+      setForm(cloneEmpty());
+      setLoadingExisting(false);
+      return;
+    }
+    let active = true;
     setLoadingExisting(true);
-    fetchBookPrologue(decodeURIComponent(params.bookName))
+    fetchBookPrologue(stateBookName)
       .then((data) => {
+        if (!active) return;
         if (!data) {
           toast({ title: tt("Not found"), variant: "destructive" });
           navigate("/admin/book-prologues");
@@ -128,15 +140,19 @@ export function useAddBookPrologue() {
         setForm(data);
       })
       .catch(() => {
+        if (!active) return;
         toast({ title: tt("Failed to load"), variant: "destructive" });
         navigate("/admin/book-prologues");
       })
-      .finally(() => setLoadingExisting(false));
-  }, [isEditMode, params.bookName]); // eslint-disable-line react-hooks/exhaustive-deps
+      .finally(() => { if (active) setLoadingExisting(false); });
+    return () => { active = false; };
+  }, [stateBookName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateField = useCallback(
     <K extends keyof PrologueEditorForm>(key: K, value: PrologueEditorForm[K]) => {
-      setForm((prev) => ({ ...prev, [key]: value }));
+      setForm((prev) => key === "bookName"
+        ? { ...prev, bookName: String(value), chapters: String(BIBLE_BOOK_CHAPTERS[value as keyof typeof BIBLE_BOOK_CHAPTERS] ?? "") }
+        : { ...prev, [key]: value });
     },
     [],
   );

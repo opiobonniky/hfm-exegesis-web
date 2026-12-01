@@ -753,7 +753,7 @@
     "featuresTitle": "I Nostri",
     "featuresTitleHighlight": "Guidati dallo Spirito",
     "footerBuiltFor": "Costruito per la Sua Gloria",
-    "footerCopyright": "© {year} Exegesis. Costruito per l'Impatto del Regno.",
+    "footerCopyright": "© {year} {appName}. Costruito per l'Impatto del Regno.",
     "footerDesc": "Aiutarti a brillare con eccellenza e integrità attraverso il potere della Parola.",
     "footerGloryOfGod": "per la Gloria di Dio",
     "footerMadeWith": "Fatto con",

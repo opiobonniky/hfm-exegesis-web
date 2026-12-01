@@ -20,6 +20,8 @@ export function VerseExplanationFilters({
   searchPlaceholder,
   hasAdditionalFilters = false,
   search,
+  showCreatorField = true,
+  showClear = true,
   children,
 }: {
   bookName: string;
@@ -33,6 +35,10 @@ export function VerseExplanationFilters({
   searchPlaceholder?: string;
   hasAdditionalFilters?: boolean;
   search?: { value: string; onChange: (value: string) => void };
+  /** Hide the creator field when the page's sticky toolbar owns that search. */
+  showCreatorField?: boolean;
+  /** Hide the card's own Clear button when the toolbar provides one. */
+  showClear?: boolean;
   children?: ReactNode;
 }) {
   const hasFilters = Boolean(bookName || chapter || creatorName || hasAdditionalFilters || search?.value);
@@ -105,7 +111,7 @@ export function VerseExplanationFilters({
         />
       </div>
 
-      <label className={cn("block space-y-1.5 text-xs font-medium text-muted-foreground",
+      {showCreatorField && <label className={cn("block space-y-1.5 text-xs font-medium text-muted-foreground",
         search ? "col-span-2 min-w-0 lg:col-span-1" : "min-w-[220px] flex-1")}>
         {searchLabel || tt("Created by / Updated by")}
         <div className="relative">
@@ -119,10 +125,10 @@ export function VerseExplanationFilters({
             className="h-10 w-full bg-background ps-9 mt-1"
           />
         </div>
-      </label>
+      </label>}
 
       {children}
-      {!search && hasFilters && (
+      {showClear && !search && hasFilters && (
         <Button variant="ghost" type="button" onClick={onClear}>
           {tt("Clear filters")}
         </Button>
