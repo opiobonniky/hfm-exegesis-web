@@ -12,7 +12,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 export function useForceChangePasswordPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { userInfo, setUserInfo } = useAuth();
+  const { userInfo, setUserInfo, logout } = useAuth();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -96,6 +96,12 @@ export function useForceChangePasswordPage() {
     }
   }, [currentPassword, newPassword, confirmPassword, getFieldError, userInfo, setUserInfo, toast, navigate]);
 
+  const handleBackToLogin = useCallback(async () => {
+    // Clear the temporary-password session before navigating. Otherwise Login
+    // redirects the still-authenticated user straight back to this interlock.
+    await logout();
+  }, [logout]);
+
   return {
     data: {
       currentPassword,
@@ -115,6 +121,7 @@ export function useForceChangePasswordPage() {
       getFieldError,
       handleBlur,
       handleSubmit,
+      handleBackToLogin,
     },
   };
 }

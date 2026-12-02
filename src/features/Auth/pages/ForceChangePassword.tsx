@@ -2,7 +2,7 @@
 // admin-issued temporary password. Shown by the ProtectedRoute guard before
 // any other protected page is reachable.
 import { useState } from "react";
-import { Eye, EyeOff, Lock, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, Lock, ShieldAlert, ArrowLeft } from "lucide-react";
 import { useForceChangePasswordPage } from "../hooks/useForceChangePasswordPage";
 import FloatingInput from "../components/FloatingInput";
 import { AuthPageLayout } from "../components/AuthPageLayout";
@@ -101,6 +101,17 @@ export default function ForceChangePassword() {
                   idle={tt("Update Password & Continue")}
                   pending={<><span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" /><span>{tt("Updating...")}</span></>}
                 />
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                disabled={data.isLoading}
+                onClick={() => void actions.handleBackToLogin()}
+                className="w-full h-12 gap-2 rounded-xl"
+              >
+                <ArrowLeft className="size-4 rtl:rotate-180" />
+                {tt("Back to sign in")}
               </Button>
             </form>
 
