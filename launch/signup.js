@@ -27,48 +27,35 @@ toast.querySelector("button").addEventListener("click", () => {
 });
 
 const tagManager = document.querySelector('meta[name="launch-gtm-id"]')?.content;
-const analyticsChoice = document.querySelector("#analytics-choice");
-const analyticsSettings = document.querySelector("#analytics-settings");
-const consentKey = "exegesis-launch-analytics";
-let consent = null;
+const canonicalUrl = document.querySelector('link[rel="canonical"]')?.href;
 
-function loadAnalytics() {
-  if (document.getElementById("launch-gtm")) return;
+function startAnalytics() {
+  if (!canonicalUrl || location.origin !== new URL(canonicalUrl).origin ||
+      !/^GTM-[A-Z0-9]+$/.test(tagManager ?? "")) return false;
+  try {
+    if (localStorage.getItem("exegesis-launch-analytics") === "deny") return false;
+  } catch { /* Storage is optional for cookieless measurement. */ }
+
   window.dataLayer ??= [];
+  function gtag() {
+    window.dataLayer.push(arguments);
+  }
+  gtag("consent", "default", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
   window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
   const script = document.createElement("script");
   script.id = "launch-gtm";
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtm.js?id=${tagManager}`;
   document.head.append(script);
+  return true;
 }
 
-if (/^GTM-[A-Z0-9]+$/.test(tagManager ?? "")) {
-  try { consent = localStorage.getItem(consentKey); } catch { /* Use session choice only. */ }
-  analyticsChoice.hidden = consent === "allow" || consent === "deny";
-  analyticsSettings.hidden = !analyticsChoice.hidden;
-  if (consent === "allow") loadAnalytics();
-  analyticsSettings.addEventListener("click", () => {
-    analyticsChoice.hidden = false;
-    analyticsSettings.hidden = true;
-    analyticsChoice.querySelector("button").focus();
-  });
-  analyticsChoice.querySelectorAll("button").forEach(button => {
-    button.addEventListener("click", () => {
-      const previous = consent;
-      consent = button.dataset.analytics;
-      try { localStorage.setItem(consentKey, consent); } catch { /* Use session choice only. */ }
-      if (previous === "allow" && consent === "deny") {
-        location.reload();
-        return;
-      }
-      analyticsChoice.hidden = true;
-      analyticsSettings.hidden = false;
-      analyticsSettings.focus();
-      if (consent === "allow") loadAnalytics();
-    });
-  });
-}
+const analyticsStarted = startAnalytics();
 
 document.querySelector(".closing a").addEventListener("click", () => {
   requestAnimationFrame(() => emailInput.focus({ preventScroll: true }));
@@ -98,7 +85,7 @@ form.addEventListener("submit", async event => {
     }
     if (result === "subscribed") {
       showToast("success", signupMessages.subscribed);
-      if (consent === "allow") window.dataLayer.push({ event: "generate_lead" });
+      if (analyticsStarted) window.dataLayer.push({ event: "generate_lead" });
     } else {
       status.textContent = signupMessages[result];
     }

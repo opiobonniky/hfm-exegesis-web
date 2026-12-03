@@ -110,9 +110,6 @@ h2 { font-size: clamp(1.85rem, 4vw, 3.25rem); letter-spacing: -.04em; }
 #signup-toast p:empty { display: none; }
 #signup-toast button { display: grid; flex: 0 0 2.75rem; min-height: 2.75rem; place-items: center; border: 0; border-radius: .45rem; background: transparent; color: inherit; font: inherit; font-size: 1.45rem; cursor: pointer; }
 #signup-toast button:hover { background: #0000000d; }
-#analytics-choice, #analytics-settings { position: fixed; inset: auto .75rem .75rem auto; z-index: 5; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: .65rem; }
-#analytics-choice { max-width: min(24rem, 100% - 1.5rem); padding: 1rem; box-shadow: 0 .2rem 1rem #0003; }
-#analytics-choice button, #analytics-settings { margin-top: .45rem; padding: .55rem .7rem; font: inherit; cursor: pointer; }
 @media (max-width: 34rem) {
   .form-row > * { flex: 1 0 100%; }
 }
