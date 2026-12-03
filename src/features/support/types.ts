@@ -22,6 +22,7 @@ export type SupportSenderRole = "user" | "admin";
 export type SupportFilter = "all" | SupportStatus;
 
 export interface SupportMessage {
+  clientMessageId?: string;
   id: number;
   ticketId: number;
   senderId: string;

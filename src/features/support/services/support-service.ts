@@ -8,7 +8,6 @@ import type {
   SupportStats,
   SupportTicketDetail,
   SupportTicketsPage,
-  SupportUnreadSummary,
 } from "../types";
 
 /** Store a screenshot/PDF so it can be attached to a message. */
@@ -33,19 +32,18 @@ export const getSupportTicket = (ticketId: number, markRead = true) =>
     markRead,
   });
 
-export const getSupportUnreadSummary = () =>
-  sendPostRequest<SupportUnreadSummary>("support", "get-unread", {});
-
 export const replyToSupportTicket = (
   ticketId: number,
   message: string,
   attachment?: SupportAttachment | null,
+  clientMessageId?: string,
 ) =>
   sendPostRequest<SupportTicketDetail>("support", "reply", {
     ticketId,
     message,
     attachment: attachment?.url ?? null,
     attachmentName: attachment?.name ?? null,
+    clientMessageId,
   });
 
 // ── Admin endpoints ──────────────────────────────────────────────────────────
@@ -67,12 +65,14 @@ export const adminReplyToTicket = (
   ticketId: number,
   message: string,
   attachment?: SupportAttachment | null,
+  clientMessageId?: string,
 ) =>
   sendPostRequest<SupportTicketDetail>("support", "admin/reply", {
     ticketId,
     message,
     attachment: attachment?.url ?? null,
     attachmentName: attachment?.name ?? null,
+    clientMessageId,
   });
 
 export const updateSupportTicketStatus = (

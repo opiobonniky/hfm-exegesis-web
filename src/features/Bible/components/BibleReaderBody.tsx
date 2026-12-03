@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { LoadingSkeleton } from "@/components/verseResources";
+import { BibleReaderLoadingSkeleton } from "./BibleReaderLoadingSkeleton";
 import type { BibleReaderBodyProps } from "../types";
 import ChapterContent from "./ChapterContent";
 import AudioControlBar from "./AudioControlBar";
@@ -82,7 +82,7 @@ export default function BibleReaderBody({
           />
 
           {loading && chapters.length === 0 ? (
-            <LoadingSkeleton />
+            <BibleReaderLoadingSkeleton />
           ) : loadError && chapters.length === 0 ? (
             <div
               role="alert"

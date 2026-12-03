@@ -23,6 +23,8 @@ import {
   appendThreadMessage,
   mergeTicketSummary,
   mergeTicketSummaryIntoDetail,
+  mergeThreadSnapshot,
+  pendingSupportReply,
 } from "../utils";
 import type {
   SupportCategory,
@@ -43,7 +45,7 @@ const deviceInfo = () =>
 export function useSupportPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { refreshUnread, subscribe } = useSupportRealtime();
+  const { connected, userUnreadCount, subscribe, syncThread } = useSupportRealtime();
   const attachmentPicker = useSupportAttachment();
   const pickedAttachment = attachmentPicker.data.attachment;
   const uploadingAttachment = attachmentPicker.data.uploading;
@@ -70,6 +72,9 @@ export function useSupportPage() {
   const [sending, setSending] = useState(false);
   const listRequestSequence = useRef(0);
   const threadRequestSequence = useRef(0);
+  const activeId = useRef<number | undefined>();
+  activeId.current = activeTicket?.id;
+  const pendingSend = useRef<{ id: string; confirmed: boolean }>();
 
   const load = useCallback(
     async (activeFilter: SupportFilter = filter, showLoading = false) => {
@@ -147,16 +152,48 @@ export function useSupportPage() {
         response.returnCode !== 200 ||
         !response.returnData
       ) return;
-      setActiveTicket(current => current?.id === ticket.id ? response.returnData! : current);
+      setActiveTicket(current => current?.id === ticket.id ? mergeThreadSnapshot(current, response.returnData!) : current);
       setTickets(current =>
         current.map(item => item.id === ticket.id ? { ...item, userUnread: false } : item),
       );
       load(filter).catch(() => {});
-      refreshUnread().catch(() => {});
     } catch {
       // A later realtime refresh retries the read acknowledgement.
     }
-  }, [activeTicket, filter, load, refreshUnread]);
+  }, [activeTicket, filter, load]);
+
+  useEffect(() => {
+    let disposed = false;
+    let recovering = false;
+    const unsubscribe = subscribe(async event => {
+      if (event.event !== "support:resync" || recovering || document.visibilityState !== "visible") return;
+      recovering = true;
+      const id = activeId.current;
+      const sequence = threadRequestSequence.current;
+      try {
+        const inbox = load();
+        if (id) {
+          const ticket = await syncThread(id, false).then(
+            snapshot => snapshot.ticket,
+            async () => {
+              const response = await getSupportTicket(id, false);
+              return response.returnCode === 200 ? response.returnData : undefined;
+            },
+          ).catch(() => undefined);
+          if (!disposed && ticket && sequence === threadRequestSequence.current) {
+            setActiveTicket(current => current?.id === id ? mergeThreadSnapshot(current, ticket) : current);
+          }
+        }
+        await inbox;
+      } finally {
+        recovering = false;
+      }
+    });
+    return () => {
+      disposed = true;
+      unsubscribe();
+    };
+  }, [load, subscribe, syncThread]);
 
   const applyTicketDelta = useCallback(
     (incoming: SupportTicketSummary) => {
@@ -205,7 +242,12 @@ export function useSupportPage() {
         }
         if (event.ticket) {
           applyTicketDelta(event.ticket as SupportTicketSummary);
-          if (event.message) applyMessageDelta(event.message as SupportMessage);
+          if (event.message) {
+            const message = event.message as SupportMessage;
+            const pending = pendingSend.current;
+            if (pending && message.clientMessageId === pending.id) pending.confirmed = true;
+            applyMessageDelta(message);
+          }
         }
       }),
     [subscribe, applyTicketDelta, applyMessageDelta],
@@ -219,24 +261,42 @@ export function useSupportPage() {
 
   const sendReply = useCallback(async () => {
     const body = reply.trim();
-    if ((!body && !pickedAttachment) || !activeTicket) return;
+    if ((!body && !pickedAttachment) || !activeTicket || pendingSend.current) return;
+    const optimistic = pendingSupportReply(activeTicket.id, "user", body, pickedAttachment?.name);
+    const pending = { id: optimistic.clientMessageId, confirmed: false };
+    pendingSend.current = pending;
+    const removePending = (current: SupportTicketDetail) => ({
+      ...current,
+      messages: current.messages.filter(message => message.id !== optimistic.id),
+    });
     setSending(true);
+    applyMessageDelta(optimistic);
+    let saved = false;
     try {
-      const res = await replyToSupportTicket(activeTicket.id, body, pickedAttachment);
+      const res = await replyToSupportTicket(activeTicket.id, body, pickedAttachment, pending.id);
       if (res.returnCode === 200 && res.returnData) {
-        setActiveTicket(res.returnData);
-        setReply("");
-        clearAttachment();
+        saved = true;
+        const snapshot = res.returnData;
+        setActiveTicket(current => current?.id === snapshot.id
+          ? mergeThreadSnapshot(removePending(current), snapshot)
+          : current);
         load(filter).catch(() => {});
       } else {
-        toast({ title: tt("Could not send reply"), description: res.returnMessage });
+        throw new Error(res.returnMessage);
       }
     } catch (err) {
+      if (pending.confirmed) return;
+      setActiveTicket(current => current?.id === optimistic.ticketId ? removePending(current) : current);
       toast({ title: tt("Could not send reply"), description: (err as Error)?.message });
     } finally {
+      if ((saved || pending.confirmed) && activeId.current === optimistic.ticketId) {
+        setReply("");
+        clearAttachment();
+      }
+      pendingSend.current = undefined;
       setSending(false);
     }
-  }, [reply, activeTicket, toast, load, filter, pickedAttachment, clearAttachment]);
+  }, [reply, activeTicket, toast, load, filter, pickedAttachment, clearAttachment, applyMessageDelta]);
 
   const canSubmit = useMemo(
     () =>
@@ -304,7 +364,7 @@ export function useSupportPage() {
     data: {
       tickets,
       totalCount,
-      unreadCount,
+      unreadCount: connected ? userUnreadCount : unreadCount,
       loading,
       error,
       filter,

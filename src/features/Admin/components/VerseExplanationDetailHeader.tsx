@@ -8,7 +8,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 interface VerseExplanationDetailHeaderProps {
   reference: string;
   onBack: () => void;
-  onEdit: () => void;
+  onEdit?: () => void;
 }
 
 export default function VerseExplanationDetailHeader({
@@ -39,6 +39,7 @@ export default function VerseExplanationDetailHeader({
           variant="outline"
           size="sm"
           onClick={onEdit}
+          disabled={!onEdit}
           className="gap-2 rounded-full"
         >
           <Edit2 className="h-3.5 w-3.5" />

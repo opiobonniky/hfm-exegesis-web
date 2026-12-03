@@ -17,9 +17,8 @@ After thorough codebase inspection, the web app is **significantly more complete
 | **Auth** (Login, Register, Google SSO, Forgot Password, Verify) | ✅ Complete | `Login.tsx`, `Register.tsx`, `GoogleRegister.tsx`, `ForgotPassword.tsx`, `VerifyAccount.tsx` |
 | **Landing Page** (Hero, Features, About, Footer) | ✅ Complete | `Landing.tsx` |
 | **Bible Reader** (chapter rendering, TTS, highlights, notes, favorites, search, translations, infinite scroll, verse explanations, read history) | ✅ Advanced | `BibleReader.tsx` |
-| **User Dashboard** (stats, daily verse, reading plans, recent activity, quick links, trivia card) | ✅ Complete | `UserDashboard.tsx` |
+| **User Dashboard** (stats, daily verse, reading plans, recent activity, quick links) | ✅ Complete | `UserDashboard.tsx` |
 | **Multi-Scope Search** (5 tabs: Bible/Strong's/Journal/Topics/Lemma, cross-translation, history, popular, book/covenant filters, inline actions) | ✅ Complete | `Search.tsx`, `useSearch.ts`, `searchApi.ts` |
-| **Bible Trivia** (quiz with difficulty, streak, confetti, milestones, score tracking, stats) | ✅ Complete | `Trivia.tsx`, `useTrivia.ts` |
 | **Exegesis Lab** (Full 4-stage: Look/Listen/Learn/Abide, Strong's word detail dialog, book prologue, verse resources, translation comparison, passage selection, timer with audio) | ✅ Complete | `LabFlow.tsx`, `LabHome.tsx`, `LookStage.tsx`, `ListenStage.tsx`, `LearnStage.tsx`, `AbideStage.tsx`, `useLabFlow.ts` |
 | **Daily Exegesis** (Today's teaching, series navigation, save to journal, open in bible) | ✅ Complete | `DailyExegesis.tsx` |
 | **Journal / Legacy Ledger** (entries, search, filters, stats, favorites, delete, selection mode, bulk export PDF/txt/json, community/discover mode, author badges, exegesis-lab source badges, privacy toggle, advanced filters) | ✅ Complete | `Journal.tsx`, `JournalDetail.tsx`, `JournalEntry.tsx` |
@@ -53,7 +52,6 @@ After thorough codebase inspection, the web app is **significantly more complete
 | M3 | **"How Do I Study This?"** guided overlay | 🔴 Critical | 3-5 hrs | 5-step guided study (Observe, Ask, Understand, Search, Apply) |
 | M4 | **Book Prologue & Study Tools in Bible Reader** | 🟡 High | 2-4 hrs | Book prologue display on context icon tap. API exists. |
 | M5 | **Admin: Daily Exegesis Manager** | 🟡 High | 3-5 hrs | CRUD for daily exegesis content |
-| M6 | **Admin: Trivia Manager + Analytics** | 🟡 High | 4-6 hrs | List/create/edit trivia, performance dashboards |
 | M7 | **Admin: Book Prologues Manager** | 🟡 High | 2-4 hrs | CRUD for book prologues |
 | M8 | **Admin: Journal Moderation** | 🟡 High | 2-4 hrs | View/mod approve/reject public entries |
 | M9 | **Admin: Study Tools Manager** | 🟡 High | 2-4 hrs | CRUD for chapter study tools |

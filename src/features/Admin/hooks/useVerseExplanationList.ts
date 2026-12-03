@@ -2,7 +2,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { TOKEN_KEY } from "@/services/api";
 import { adminApi } from "../services/adminApi";
+import { discardVerseExplanationPrefetch, prefetchVerseExplanationDetail } from "../services/verseExplanationDetail";
 import {
   VERSE_EXPLANATION_DETAIL_PATH,
   verseExplanationDetailState,
@@ -12,83 +14,142 @@ import type {
   VerseExplanationListItem,
   VerseExplanationPageData as PageData,
 } from "../types";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import { tt } from "@/components/languages/hardcodedTranslate";
 export type { VerseExplanationListItem };
 
 export const VERSE_EXPLANATION_PAGE_SIZE = 9;
 
-export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) {
+// Keep the last list visit in memory for the current login and history entry.
+type ListSnapshot = {
+  locationKey: string;
+  token: string;
+  data: PageData;
+  filters: { search: string; bookName: string; chapter: string; creatorName: string };
+  listRevision?: string;
+  scrollTop: number;
+};
+let lastListVisit: ListSnapshot | null = null;
+
+export function useVerseExplanationList(
+  pageSize = VERSE_EXPLANATION_PAGE_SIZE,
+) {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const restore = (location.state || null) as VerseExplanationListRestoreState | null;
-  const [data, setData] = useState<PageData>({ items: [], totalCount: 0, page: 1, pageSize, totalPages: 0 });
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<"request" | "list-changed" | null>(null);
+  const restore = (location.state ||
+    null) as VerseExplanationListRestoreState | null;
+  const [snapshot] = useState(() =>
+    lastListVisit?.locationKey === location.key &&
+    lastListVisit?.token === localStorage.getItem(TOKEN_KEY) &&
+    lastListVisit.data.pageSize === pageSize ? lastListVisit : null,
+  );
+  const [data, setData] = useState<PageData>(snapshot?.data ?? {
+    items: [],
+    totalCount: 0,
+    page: 1,
+    pageSize,
+    totalPages: 0,
+  });
+  const [loading, setLoading] = useState(!snapshot);
+  const [loadError, setLoadError] = useState<"request" | "list-changed" | null>(
+    null,
+  );
   const [revision, setRevision] = useState(0);
-  const [search, setSearch] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [bookName, setBookName] = useState("");
-  const [chapter, setChapter] = useState("");
-  const [creatorName, setCreatorName] = useState("");
-  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState(snapshot?.filters.search ?? "");
+  const [searchInput, setSearchInput] = useState(search);
+  const [bookName, setBookName] = useState(snapshot?.filters.bookName ?? "");
+  const [chapter, setChapter] = useState(snapshot?.filters.chapter ?? "");
+  const [creatorName, setCreatorName] = useState(snapshot?.filters.creatorName ?? "");
+  const [page, setPage] = useState(snapshot?.data.page ?? 1);
   const [deleting, setDeleting] = useState<number | null>(null);
-  const loadedList = useRef<{ totalCount: number; revision?: string } | null>(null);
+  const filterKey = JSON.stringify([search, bookName, chapter, creatorName, pageSize]);
+  const loadedList = useRef<{ totalCount: number; revision?: string; filterKey: string } | null>(
+    snapshot ? { totalCount: snapshot.data.totalCount, revision: snapshot.listRevision, filterKey } : null,
+  );
+  const requestKey = JSON.stringify([filterKey, page, revision]);
+  const restoredRequest = useRef(snapshot ? requestKey : null);
 
   useEffect(() => {
+    if (restoredRequest.current === requestKey) return;
+    restoredRequest.current = null;
     let active = true;
+    const startedAt = performance.now();
     setLoading(true);
     setLoadError(null);
     const load = async () => {
       try {
-        const res = await adminApi.request("bible", "get-all-verses-explanation", {
-          page,
-          pageSize,
-          listPreview: true,
-          search: search || undefined,
-          bookName: bookName || undefined,
-          chapter: chapter || undefined,
-          creatorName: creatorName.trim() || undefined,
-        });
+        const res = await adminApi.request(
+          "bible",
+          "get-all-verses-explanation",
+          {
+            page,
+            pageSize,
+            listPreview: true,
+            search: search || undefined,
+            bookName: bookName || undefined,
+            chapter: chapter || undefined,
+            creatorName: creatorName.trim() || undefined,
+          },
+        );
         if (!active) return;
         const rd = res?.returnData || res?.data;
-        if ((res?.returnCode ?? res?.status) !== 200 || !Array.isArray(rd?.explanations)) {
+        if (
+          (res?.returnCode ?? res?.status) !== 200 ||
+          !Array.isArray(rd?.explanations)
+        ) {
           throw new Error("Failed to load verse explanations");
         }
         const totalCount = rd?.totalCount ?? 0;
         const totalPages = rd?.totalPages ?? Math.ceil(totalCount / pageSize);
-        const listRevision = typeof rd.listRevision === "string" ? rd.listRevision : undefined;
+        const listRevision =
+          typeof rd.listRevision === "string" ? rd.listRevision : undefined;
         const previousList = loadedList.current;
-        if (page > 1 && previousList &&
-          (previousList.totalCount !== totalCount || previousList.revision !== listRevision)) {
+        if (
+          page > 1 &&
+          previousList &&
+          (previousList.totalCount !== totalCount ||
+            previousList.revision !== listRevision)
+        ) {
           // Mixing versions can skip cards. Keep the current list visible
           // until the reader explicitly refreshes it.
           setLoadError("list-changed");
           return;
         }
-        loadedList.current = { totalCount, revision: listRevision };
-        setData(previous => {
-          const seen = new Set(page === 1 ? [] : previous.items.map(item => item.id));
-          const incoming = (rd.explanations as VerseExplanationListItem[]).filter(item => {
+        loadedList.current = { totalCount, revision: listRevision, filterKey };
+        setData((previous) => {
+          const seen = new Set(
+            page === 1 ? [] : previous.items.map((item) => item.id),
+          );
+          const incoming = (
+            rd.explanations as VerseExplanationListItem[]
+          ).filter((item) => {
             if (seen.has(item.id)) return false;
             seen.add(item.id);
             return true;
           });
           return {
             items: page === 1 ? incoming : [...previous.items, ...incoming],
-            totalCount, page, pageSize, totalPages,
+            totalCount,
+            page,
+            pageSize,
+            totalPages,
           };
         });
       } catch {
         if (!active) return;
         setLoadError("request");
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          if (page > 1) performance.measure?.("admin.verse-explanations.page-fetch", { start: startedAt });
+          setLoading(false);
+        }
       }
     };
     void load();
-    return () => { active = false; };
-  }, [page, pageSize, search, bookName, chapter, creatorName, revision]);
+    return () => {
+      active = false;
+    };
+  }, [page, pageSize, search, bookName, chapter, creatorName, revision, filterKey, requestKey]);
 
   const refresh = useCallback(() => {
     setPage(1);
@@ -96,13 +157,14 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
   }, []);
   const retry = () => {
     if (loadError === "list-changed") refresh();
-    else setRevision(current => current + 1);
+    else setRevision((current) => current + 1);
   };
 
   const hasMore = data.page < data.totalPages;
   const loadMore = useCallback(() => {
-    if (loading || loadError || !hasMore || searchInput.trim() !== search) return;
-    setPage(current => current === data.page ? current + 1 : current);
+    if (loading || loadError || !hasMore || searchInput.trim() !== search)
+      return;
+    setPage((current) => (current === data.page ? current + 1 : current));
   }, [data.page, hasMore, loadError, loading, search, searchInput]);
 
   const changeBook = useCallback((value: string) => {
@@ -135,15 +197,27 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
     async (item: VerseExplanationListItem) => {
       setDeleting(item.id);
       try {
-        const res = await adminApi.request("bible", "delete-verse-explanation", { id: item.id });
+        const res = await adminApi.request(
+          "bible",
+          "delete-verse-explanation",
+          { id: item.id },
+        );
         if (res?.returnCode === 200 || res?.status === 200) {
-          toast({ title: tt("Deleted"), description: `${item.bookName} ${item.chapter}:${item.verseNumber} deleted` });
+          discardVerseExplanationPrefetch();
+          toast({
+            title: tt("Deleted"),
+            description: `${item.bookName} ${item.chapter}:${item.verseNumber} deleted`,
+          });
           refresh();
           return true;
         }
         throw new Error(res?.returnMessage || "Failed to delete");
       } catch (e: any) {
-        toast({ title: tt("Error"), description: e.message || "Failed to delete", variant: "destructive" });
+        toast({
+          title: tt("Error"),
+          description: e.message || "Failed to delete",
+          variant: "destructive",
+        });
         return false;
       } finally {
         setDeleting(null);
@@ -154,16 +228,42 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
 
   const viewItem = useCallback(
     (item: VerseExplanationListItem, index?: number) => {
+      prefetchVerseExplanationDetail(String(item.id));
+      const token = localStorage.getItem(TOKEN_KEY);
+      const list = loadedList.current;
+      const canRestore = Boolean(token && location.key && list?.filterKey === filterKey);
+      if (canRestore && token && list) {
+        const card = document.getElementById(`verse-explanation-${item.id}`);
+        const scrollRoot = card?.closest<HTMLElement>("[data-scroll-root]");
+        lastListVisit = {
+          locationKey: location.key,
+          token,
+          data,
+          filters: { search, bookName, chapter, creatorName },
+          listRevision: list.revision,
+          scrollTop: scrollRoot?.scrollTop ?? window.scrollY,
+        };
+      } else if (lastListVisit?.locationKey === location.key) {
+        lastListVisit = null;
+      }
+      const previewText = item.preview?.explanation || item.explanation;
       navigate(VERSE_EXPLANATION_DETAIL_PATH, {
-        state: verseExplanationDetailState(item, index),
+        state: {
+          ...verseExplanationDetailState(item, index),
+          ...(canRestore && { returnToList: true }),
+          ...(previewText && { previewText }),
+        },
       });
     },
-    [navigate],
+    [navigate, location.key, filterKey, data, search, bookName, chapter, creatorName],
   );
 
   const editItem = useCallback(
     (item: VerseExplanationListItem) => {
-      navigate("/admin/add-verse-explanation", { state: { explanationId: item.id } });
+      discardVerseExplanationPrefetch();
+      navigate("/admin/add-verse-explanation", {
+        state: { explanationId: item.id },
+      });
     },
     [navigate],
   );
@@ -183,14 +283,32 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
 
   return {
     data: {
-      data, loading, loadError, hasMore, search: searchInput, page, deleting,
-      bookName, chapter, creatorName,
+      data,
+      loading,
+      loadError,
+      hasMore,
+      search: searchInput,
+      page,
+      deleting,
+      bookName,
+      chapter,
+      creatorName,
       restoreId: restore?.restoreId ?? null,
       restoreIndex: restore?.restoreIndex ?? null,
+      restoreScrollTop: snapshot?.scrollTop ?? null,
     },
     actions: {
-      setSearch: setSearchInput, loadMore, retry, deleteItem, viewItem, editItem, goBack,
-      setBookName: changeBook, setChapter: changeChapter, setCreatorName: changeCreatorName, clearFilters,
+      setSearch: setSearchInput,
+      loadMore,
+      retry,
+      deleteItem,
+      viewItem,
+      editItem,
+      goBack,
+      setBookName: changeBook,
+      setChapter: changeChapter,
+      setCreatorName: changeCreatorName,
+      clearFilters,
     },
   };
 }

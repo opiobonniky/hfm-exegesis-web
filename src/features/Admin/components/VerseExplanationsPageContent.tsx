@@ -1,10 +1,11 @@
 // AdminVerseExplanations — thin page composing hook + shared admin components
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lightbulb, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useScrollEnd } from "@/hooks/useScrollEnd";
 import { AdminCardGridSkeleton } from "./AdminCardGridSkeleton";
 import {
   useVerseExplanationList,
@@ -28,6 +29,36 @@ export function VerseExplanationsPageContent() {
   const h = { ...data, ...actions };
   const [deleteTarget, setDeleteTarget] =
     useState<VerseExplanationListItem | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [restoringScroll, setRestoringScroll] = useState(h.restoreScrollTop !== null);
+  useLayoutEffect(() => {
+    const top = h.restoreScrollTop;
+    if (top === null) return;
+    // Restore after the router's normal scroll-to-top has run.
+    const frame = requestAnimationFrame(() => {
+      const root = pageRef.current?.closest<HTMLElement>("[data-scroll-root]");
+      if (root) root.scrollTop = top;
+      else window.scrollTo(0, top);
+      setRestoringScroll(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [h.restoreScrollTop]);
+  const nextPageRef = useScrollEnd(
+    !restoringScroll && h.hasMore && !h.loading && !h.loadError, h.loadMore, "0px 0px 400px 0px",
+  );
+
+  const waitingSince = useRef<number | null>(null);
+  const recordVisibleWait = useCallback(() => {
+    waitingSince.current ??= performance.now();
+  }, []);
+  const loadingNextPage = h.loading && h.page > 1;
+  const visibleWaitRef = useScrollEnd(loadingNextPage, recordVisibleWait, "0px");
+  useEffect(() => {
+    if (loadingNextPage || waitingSince.current === null) return;
+    performance.measure?.("admin.verse-explanations.visible-page-wait", { start: waitingSince.current });
+    waitingSince.current = null;
+  }, [loadingNextPage]);
+
   // Restore nearby rows after returning from details. A record can move or
   // disappear, so restoring it must not fetch the full list.
   const restoration = useRef({ id: h.restoreId, found: false, requests: 0 });
@@ -53,7 +84,7 @@ export function VerseExplanationsPageContent() {
     h.search, h.bookName, h.chapter, h.creatorName]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div ref={pageRef} className="min-h-screen bg-background">
       <AdminPageHeader
         fullWidth
         title={tt(" Explanations")}
@@ -119,11 +150,14 @@ export function VerseExplanationsPageContent() {
           </div>
         )}
         {h.hasMore && !h.loadError && (
-          <div className="mt-4 flex justify-center">
-            <Button type="button" variant="outline" disabled={h.loading} aria-busy={h.loading} onClick={h.loadMore}>
-              <LoaderCircle aria-hidden="true" className={h.loading ? "animate-spin" : "invisible"} />
-              {tt("Load more")}
-            </Button>
+          <div ref={nextPageRef} className="mt-4 flex min-h-px justify-center">
+            <div ref={visibleWaitRef} className="h-px" aria-hidden="true" />
+            {h.loading && (
+              <div role="status" className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
+                <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+                {tt("Loading verse explanations…")}
+              </div>
+            )}
           </div>
         )}
       </AdminPageContent>

@@ -88,22 +88,6 @@ export interface Translation {
 }
 
 export type ActivityType = "all" | "highlights" | "notes" | "favorites" | "history";
-/** Every study section the Verse Resources page can be routed to. */
-export type ResourceSectionKey =
-  | "explanation"
-  | "commentaries"
-  | "crossReferences"
-  | "wordStudies"
-  | "dictionary"
-  | "translations"
-  | "interlinear"
-  | "topics"
-  | "verseReferences"
-  | "studyTools"
-  | "prologue";
-
-export type TabKey = ResourceSectionKey;
-
 export type VerseActionTarget = {
   book: string;
   chapter: number;
@@ -221,16 +205,6 @@ export interface LabStageItemProps {
   onClick: () => void;
 }
 
-export interface VerseResourceAction {
-  section: ResourceSectionKey;
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  count: number | null;
-  tone: VerseActionTone;
-  onClick: () => void;
-}
-
 export interface VerseActionSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -239,11 +213,8 @@ export interface VerseActionSheetProps {
   labels: Record<string, string>;
   onExplain: () => void;
   onStartLab: (stage: LabStage) => void;
-  onOpenResources: (tab: ResourceSectionKey) => void;
   onDevotional: () => void;
-  onStudyTools: () => void;
   onStrongs: () => void;
-  onTrivia: () => void;
   onListen: () => void;
   onHighlight: () => void;
   onNote: () => void;

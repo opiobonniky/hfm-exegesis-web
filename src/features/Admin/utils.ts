@@ -27,6 +27,8 @@ export interface VerseExplanationDetailLocationState {
   verseEnd?: number | null;
   /** Position in the list the reader came from, used to restore it on Back. */
   index?: number;
+  previewText?: string;
+  returnToList?: boolean;
 }
 
 export const verseExplanationDetailState = (

@@ -23,7 +23,6 @@ import { hasSeenBookOverview } from "../services/bookOverviewSeen";
 import { getVerseExplanation } from "../services/verseExplanation";
 import type {
   LabStage,
-  ResourceSectionKey,
   VerseExplanationData,
   VerseActionTarget,
 } from "../types";
@@ -487,13 +486,6 @@ export function useBibleReaderPage() {
       );
     },
     [actionUrl, navigate, verseActionTarget],
-  );
-
-  const handleActionResources = useCallback(
-    (tab: ResourceSectionKey) => {
-      navigate(actionUrl("/verse-resources", { tab }));
-    },
-    [actionUrl, navigate],
   );
 
   const handleActionListen = useCallback(() => {
@@ -1031,11 +1023,8 @@ export function useBibleReaderPage() {
       setVerseActionsOpen,
       handleActionExplain: protect(handleActionExplain, "Sign in to see verse explanations."),
       handleActionLab: protect(handleActionLab, "Sign in to start an Exegesis Lab study."),
-      handleActionResources: protect(handleActionResources),
       openDevotional: protect(() => navigate(actionUrl("/daily-devotions"))),
-      openStudyTools: protect(() => navigate(actionUrl("/verse-resources", { tab: "studyTools" }))),
       openStrongs: protect(() => navigate(actionUrl("/strongs-dictionary"))),
-      openTrivia: protect(() => navigate(actionUrl("/trivia"))),
       handleActionListen: protect(handleActionListen, "Audio narration requires an account."),
       handleActionHighlight: protect(handleActionHighlight, "Highlights require an account."),
       handleActionNote: protect(handleActionNote, "Notes require an account."),

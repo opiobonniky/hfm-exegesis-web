@@ -128,11 +128,8 @@ export default function BibleReader() {
         labels={data.verseActionLabels}
         onExplain={actions.handleActionExplain}
         onStartLab={actions.handleActionLab}
-        onOpenResources={actions.handleActionResources}
         onDevotional={actions.openDevotional}
-        onStudyTools={actions.openStudyTools}
         onStrongs={actions.openStrongs}
-        onTrivia={actions.openTrivia}
         onListen={actions.handleActionListen}
         onHighlight={actions.handleActionHighlight}
         onNote={actions.handleActionNote}

@@ -3,11 +3,6 @@
     "light-surface:bg-emerald-300",
     "light-surface:bg-amber-300"
   ],
-  "src/features/AdminTriviaUserDetail/components/AnswerHistoryTable.tsx": [
-    "light-surface:bg-emerald-100",
-    "light-surface:border-emerald-200",
-    "accent-tint:text-emerald-700"
-  ],
   "src/features/Auth/components/AuthSlideButton.tsx": [
     "dark-text:text-gray-900"
   ],
@@ -254,10 +249,6 @@
   ],
   "src/features/Subscription/components/SowerTierCards.tsx": [
     "light-surface:to-slate-100"
-  ],
-  "src/features/Trivia/components/TriviaPerformanceContent.tsx": [
-    "accent-tint:text-emerald-600",
-    "accent-tint:text-rose-600"
   ],
   "src/features/VoiceSettings/components/VoiceSettingsLayout.tsx": [
     "light-surface:bg-white"

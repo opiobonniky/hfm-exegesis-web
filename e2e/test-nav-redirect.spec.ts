@@ -61,7 +61,6 @@ const TEST_PAGES = [
   { path: "/my-activity",    label: "My Activity" },
   { path: "/my-reading-plans", label: "My Reading Plans" },
   { path: "/lab-home",       label: "Lab Home" },
-  { path: "/trivia",         label: "Trivia" },
   { path: "/user-devotions", label: "User Devotions" },
 ];
 

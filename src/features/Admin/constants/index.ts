@@ -3,7 +3,6 @@
 // Each feature area has its own file for maintainability.
 
 export * from "./dashboard";
-export * from "./trivia";
 export * from "./subscriptions";
 export * from "./dailyContent";
 export * from "./users";

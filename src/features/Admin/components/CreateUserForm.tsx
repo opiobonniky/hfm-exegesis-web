@@ -142,7 +142,7 @@ export function CreateUserForm({
         </CardHeader>
         <CardContent className="space-y-4">
           <RadioGroup value={String(form.userRole)} onValueChange={(v) => updateField("userRole", Number(v))} className="space-y-3">
-            <RoleOption value="2" icon={<User className="w-5 h-5" />} title={tt("Regular User")} description={tt("Can read the Bible, journal, take trivia, and access standard features")} selected={form.userRole === 2} />
+            <RoleOption value="2" icon={<User className="w-5 h-5" />} title={tt("Regular User")} description={tt("Can read the Bible, journal, and access standard features")} selected={form.userRole === 2} />
             <RoleOption value="1" icon={<Shield className="w-5 h-5" />} title={tt("Administrator")} description={tt("Full access to admin dashboard, content management, and user administration")} selected={form.userRole === 1} />
           </RadioGroup>
           <div className="flex items-start gap-2.5 p-3 rounded-lg bg-muted/50 border">

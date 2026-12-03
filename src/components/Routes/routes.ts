@@ -44,9 +44,6 @@ const JournalEntry = lazy(() => import("@/features/Journal/pages/JournalEntry"))
 const JournalDetail = lazy(() => import("@/features/Journal/pages/JournalDetail"));
 const UserDevotions = lazy(() => import("@/features/DailyContent/pages/UserDevotions"));
 const Search = lazy(() => import("@/features/Bible/pages/Search"));
-const TriviaHome = lazy(() => import("@/features/Trivia/pages/TriviaHome"));
-const TriviaQuestions = lazy(() => import("@/features/Trivia/pages/TriviaQuestions"));
-const TriviaPerformance = lazy(() => import("@/features/Trivia/pages/TriviaPerformance"));
 const StudyBible = lazy(() => import("@/features/Lab/pages/LabDictionary"));
 const BibleStudyFlow = lazy(() => import("@/features/Lab/pages/LabFlow"));
 const LabHome = lazy(() => import("@/features/Lab/pages/LabHome"));
@@ -54,7 +51,6 @@ const LabReview = lazy(() => import("@/features/Lab/pages/LabReview"));
 const AdminDashboard = lazy(() => import("@/features/Admin/pages/AdminDashboard"));
 const AdminStudyTools = lazy(() => import("@/features/Admin/pages/AdminStudyTools"));
 const AddStudyWord = lazy(() => import("@/features/Admin/pages/AddStudyWord"));
-const AdminTrivia = lazy(() => import("@/features/Admin/pages/AdminTrivia"));
 const LegacyDailyContentRedirect = lazy(() => import("./LegacyDailyContentRedirect"));
 const DailyVerses = lazy(() => import("@/features/DailyContent/pages/DailyVerses"));
 const AdminSubscriptions = lazy(() => import("@/features/Admin/pages/AdminSubscriptions"));
@@ -63,14 +59,10 @@ const AdminBookPrologues = lazy(() => import("@/features/Admin/pages/AdminBookPr
 const AddBookPrologue = lazy(() => import("@/features/Admin/pages/AddBookPrologue"));
 const BookPrologueEditorRedirect = lazy(() => import("@/features/Admin/pages/BookPrologueEditorRedirect"));
 const AdminVerseExplanations = lazy(() => import("@/features/Admin/pages/AdminVerseExplanations"));
-const AdminTriviaPerformance = lazy(() => import("@/features/Admin/pages/AdminTriviaPerformance"));
 const DailyVerseDetail = lazy(() => import("@/features/DailyContent/pages/DailyVerseDetail"));
 const DailyDevotionDetail = lazy(() => import("@/features/DailyContent/pages/DailyDevotionDetail"));
 const DailyExegesisDetail = lazy(() => import("@/features/DailyContent/pages/DailyExegesisDetail"));
 const AdminDailyExegesis = lazy(() => import("@/features/Admin/pages/AdminDailyExegesis"));
-const AdminTriviaUserDetail = lazy(() => import("@/features/AdminTriviaUserDetail/pages/AdminTriviaUserDetail"));
-const AdminAddTriviaQuestion = lazy(() => import("@/features/AdminAddTriviaQuestion/pages/AdminAddTriviaQuestion"));
-const TriviaDetail = lazy(() => import("@/features/Admin/pages/TriviaDetail"));
 const AdminJournalModeration = lazy(() => import("@/features/Admin/pages/AdminJournalModeration"));
 const AdminUsersPage = lazy(() => import("@/features/Admin/pages/AdminUsersPage"));
 const AdminUserDetail = lazy(() => import("@/features/Admin/pages/AdminUserDetail"));
@@ -93,7 +85,6 @@ const SowerPage = lazy(() => import("@/features/Subscription/pages/SowerPage"));
 const Support = lazy(() => import("@/features/support/pages/Support"));
 const AdminSupport = lazy(() => import("@/features/support/pages/AdminSupport"));
 const PlansPage = lazy(() => import("@/features/Subscription/pages/PlansPage"));
-const VerseResources = lazy(() => import("@/features/Bible/pages/VerseResources"));
 const WhoWeAre = lazy(() => import("@/features/HimFirstMedia/pages/WhoWeAre"));
 const LegalTerms = lazy(() => import("@/features/Legal/pages/Terms"));
 const PaymentAgreement = lazy(() => import("@/features/Legal/pages/AdditionalPolicies").then(({ PaymentAgreement }) => ({ default: PaymentAgreement })));
@@ -447,27 +438,6 @@ const routeConfigs = {
     requiresLayout: true,
     title: tt("Search the Word"),
   },
-  trivia: {
-    path: "/trivia",
-    component: TriviaHome,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Bible Trivia"),
-  },
-  triviaQuestions: {
-    path: "/trivia/questions",
-    component: TriviaQuestions,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Trivia Questions"),
-  },
-  triviaPerformance: {
-    path: "/trivia/performance",
-    component: TriviaPerformance,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Trivia Performance"),
-  },
   dictionary: {
     path: "/study-bible",
     component: StudyBible,
@@ -542,13 +512,6 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: true,
     title: tt("Edit Study Word"),
-  },
-  adminTrivia: {
-    path: "/admin/trivia",
-    component: AdminTrivia,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Trivia Management"),
   },
   adminDailyContent: {
     path: "/admin/daily-content",
@@ -650,41 +613,6 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: true,
     title: tt("Daily Exegesis Manager"),
-  },
-  adminTriviaUserDetail: {
-    path: "/admin/trivia/user/:userId",
-    component: AdminTriviaUserDetail,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Trivia User Detail"),
-  },
-  adminAddTriviaQuestion: {
-    path: "/admin/trivia/add",
-    component: AdminAddTriviaQuestion,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Add Trivia Question"),
-  },
-  adminEditTriviaQuestion: {
-    path: "/admin/trivia/edit/:questionId",
-    component: AdminAddTriviaQuestion,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Edit Trivia Question"),
-  },
-  triviaDetail: {
-    path: "/admin/trivia/:questionId",
-    component: TriviaDetail,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Trivia Question Detail"),
-  },
-  adminTriviaPerformance: {
-    path: "/admin/trivia/performance",
-    component: AdminTriviaPerformance,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Trivia Performance"),
   },
   dailyVerseDetail: {
     path: "/daily-verse-detail",
@@ -819,13 +747,6 @@ const routeConfigs = {
     isProtected: false,
     requiresLayout: false,
     title: tt("Compare Plans"),
-  },
-  verseResources: {
-    path: "/verse-resources",
-    component: VerseResources,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Verse Resources"),
   },
 
   // ==================== SUPPORT (complaints / messages to the team) ====================

@@ -302,7 +302,7 @@ test.describe("Feature Verification", () => {
 
     // Check for conditional (premium) sections that may appear if backend has data
     // "Continue Reading" appears in the always-present motivation button too
-    const premiumSections = ["Lordsbook", "Devotional", "Trivia", "Continue Reading", "Latest Journal"];
+    const premiumSections = ["Lordsbook", "Devotional", "Continue Reading", "Latest Journal"];
     let premiumFound = 0;
     for (const s of premiumSections) {
       if (bodyText?.includes(s)) { console.log(`✅ Premium: "${s}"`); premiumFound++; }

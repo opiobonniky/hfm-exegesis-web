@@ -9,7 +9,6 @@ import {
   Microscope,
   NotebookPen,
   Sparkles,
-  Trophy,
 } from "lucide-react";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import type { LandingFeatureItem, LandingPlanColumn, LandingPlanItem, LandingStepItem } from "../types";
@@ -105,11 +104,6 @@ export const LANDING_FEATURES: LandingFeatureItem[] = [
     icon: NotebookPen,
     title: tt("Journaling and Reflection"),
     description: tt("Record study notes, prayers, questions, and personal reflections as you engage with the Bible."),
-  },
-  {
-    icon: Trophy,
-    title: tt("Bible Trivia"),
-    description: tt("Review your biblical knowledge with questions covering people, events, books, and themes across Scripture."),
   },
 ];
 

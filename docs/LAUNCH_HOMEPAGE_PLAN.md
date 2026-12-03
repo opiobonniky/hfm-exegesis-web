@@ -40,7 +40,6 @@ Read a passage, explore its meaning, and record what you’re learning as you re
 | Bible Reading Plans | Follow a plan focused on a book of the Bible, a person, or a theme. |
 | Daily Verses & Devotionals | Pause with a daily verse or devotional and consider how it applies to your life. |
 | Journaling & Reflection | Save study notes, prayers, and questions as you reflect on what you’re reading. |
-| Bible Trivia | Test your knowledge of Bible people, events, books, and themes. |
 
 ### The Exegesis study approach
 

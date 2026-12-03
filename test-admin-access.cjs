@@ -38,14 +38,6 @@ const { chromium } = require('playwright');
     }
   }
 
-  // Test AdminTriviaPerformance
-  console.log('\n2. Testing /admin/trivia/performance...');
-  await page.goto('http://localhost:5173/admin/trivia/performance', { waitUntil: 'networkidle', timeout: 30000 });
-  await page.waitForTimeout(3000);
-  console.log('   URL:', page.url());
-  await page.screenshot({ path: '/tmp/admin-04-trivia-perf.png', fullPage: false });
-  const onTriviaPerf = page.url().includes('trivia/performance');
-  console.log('   On Trivia Performance:', onTriviaPerf);
 
   // Test non-admin access (should redirect)
   console.log('\n3. Testing non-admin access to /daily-verse...');

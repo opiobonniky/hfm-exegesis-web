@@ -172,14 +172,12 @@ export interface Translations {
     navExegesisDaily: string;
     navPrayerWall: string;
     navTestify: string;
-    navBibleTrivia: string;
     navAbout: string;
     navContact: string;
     navHomeDesc: string;
     navExegesisDailyDesc: string;
     navPrayerWallDesc: string;
     navTestifyDesc: string;
-    navBibleTriviaDesc: string;
     navAboutDesc: string;
     navContactDesc: string;
     menu: string;
@@ -207,8 +205,6 @@ export interface Translations {
     featureKingdomDesc: string;
     featurePrayerTitle: string;
     featurePrayerDesc: string;
-    featureTriviaTitle: string;
-    featureTriviaDesc: string;
     featureGrowthTitle: string;
     featureGrowthDesc: string;
     featureAppTitle: string;
@@ -250,20 +246,6 @@ export interface Translations {
     testyCard2Story: string;
     testyCard3Title: string;
     testyCard3Story: string;
-    // ── Trivia section ──
-    triviaBadge: string;
-    triviaTitle: string;
-    triviaTitleHighlight: string;
-    triviaDesc: string;
-    questionOf: string;
-    score: string;
-    nextChallenge: string;
-    wellDoneMsg: string;
-    keepStudyingMsg: string;
-    // ── Trivia sample content ──
-    triviaQ1: string;
-    triviaQ2: string;
-    triviaQ3: string;
     // ── About section ──
     aboutBadge: string;
     aboutTitle: string;
@@ -342,7 +324,6 @@ export interface Translations {
     featureJournalingTitle: string;
     featureJournalingDesc: string;
     featureChallengesTitle: string;
-    featureChallengesDesc: string;
     // ── Exegesis Daily cards ──
     exegesisVVTeachingTitle: string;
     exegesisVVTeachingDesc: string;
@@ -624,7 +605,6 @@ export interface Translations {
     prayerWall: string;
     testify: string;
     myJournal: string;
-    bibleTrivia: string;
     justNow: string;
     minutesAgo: string;
     hoursAgo: string;
@@ -769,7 +749,6 @@ export interface Translations {
     devotional: string;
     studyTools: string;
     strongs: string;
-    trivia: string;
     listenHighlightSave: string;
     shareExport: string;
   };
@@ -2005,7 +1984,6 @@ export interface Translations {
     search: string;
     dailyExegesis: string;
     exegesisLab: string;
-    trivia: string;
   };
 
   /** Him First Media pages (Who We Are, Our Vision, etc.) */
@@ -2067,7 +2045,6 @@ export interface Translations {
     ourGoalsCard3Title: string;
     ourGoalsCard3Desc: string;
     ourGoalsCard4Title: string;
-    ourGoalsCard4Desc: string;
     ourGoalsCta: string;
     // ── Leadership ──
     leadershipBadge: string;

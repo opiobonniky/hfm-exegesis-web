@@ -89,6 +89,7 @@ export function SupportThread({
       >
         {ticket.messages.map(message => {
           const mine = message.senderRole === viewerRole;
+          const pending = message.id < 0;
           return (
             <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
               <div
@@ -129,6 +130,9 @@ export function SupportThread({
                 {!!message.body && (
                   <p className="whitespace-pre-wrap leading-relaxed">{message.body}</p>
                 )}
+                {pending && message.attachmentName && (
+                  <p className="text-xs text-muted-foreground">{message.attachmentName}</p>
+                )}
                 <div className="mt-1.5 flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
                   <time
                     dateTime={message.createdOn}
@@ -138,10 +142,12 @@ export function SupportThread({
                   </time>
                   {mine && (
                     <span
-                      title={message.readAt ? tt("Read") : message.deliveredAt ? tt("Delivered") : tt("Sent")}
+                      title={pending ? tt("Sending…") : message.readAt ? tt("Read") : message.deliveredAt ? tt("Delivered") : tt("Sent")}
                       className={cn(message.readAt && "text-emerald-500")}
                     >
-                      {message.deliveredAt ? (
+                      {pending ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : message.deliveredAt ? (
                         <CheckCheck className="h-3.5 w-3.5" />
                       ) : (
                         <Check className="h-3.5 w-3.5" />

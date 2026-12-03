@@ -1,4 +1,3 @@
-// TriviaStatCard — stat card for trivia overview
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -10,7 +9,7 @@ interface Props {
   color: string;
 }
 
-export function TriviaStatCard({ label, value, icon: Icon, color }: Props) {
+export function AdminStatCard({ label, value, icon: Icon, color }: Props) {
   return (
     <Card className="border-border/50">
       <CardContent className="p-4 sm:p-5">

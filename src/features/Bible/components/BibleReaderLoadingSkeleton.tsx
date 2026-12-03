@@ -1,7 +1,7 @@
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function LoadingSkeleton() {
+export function BibleReaderLoadingSkeleton() {
   return (
     <div className="p-4 space-y-4">
       {/* Hero skeleton */}

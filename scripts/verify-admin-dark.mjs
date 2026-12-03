@@ -41,7 +41,6 @@ const PAGES = [
   "/admin/book-prologues",
   "/admin/verse-explanations",
   "/admin/study-tools",
-  "/admin/trivia",
   "/admin/subscriptions",
 ];
 

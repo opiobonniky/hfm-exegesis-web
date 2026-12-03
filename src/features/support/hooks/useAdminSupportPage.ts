@@ -19,6 +19,7 @@ import {
   mergeTicketSummary,
   mergeTicketSummaryIntoDetail,
   mergeThreadSnapshot,
+  pendingSupportReply,
 } from "../utils";
 import type {
   SupportCategory,
@@ -37,7 +38,7 @@ import {
 export function useAdminSupportPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { refreshUnread, subscribe, connected, syncThread } =
+  const { subscribe, connected, syncThread } =
     useSupportRealtime();
   const [peerOnline, setPeerOnline] = useState(false);
   const attachmentPicker = useSupportAttachment();
@@ -70,6 +71,7 @@ export function useAdminSupportPage() {
   activeUserId.current = activeTicket?.userId;
   const sendingRef = useRef(sending);
   sendingRef.current = sending;
+  const pendingSend = useRef<{ id: string; confirmed: boolean }>();
 
   const load = useCallback(
     async (
@@ -125,8 +127,7 @@ export function useAdminSupportPage() {
     [filter, category, search],
   );
 
-  // Socket.IO does not replay missed events. Reconcile on reconnect/foreground
-  // and periodically; use REST only when the socket/older server is unavailable.
+  // Recover snapshots on reconnect or foreground; live events update them in between.
   useEffect(() => {
     let disposed = false;
     let busy = false;
@@ -134,20 +135,21 @@ export function useAdminSupportPage() {
       if (busy || document.visibilityState !== "visible") return;
       busy = true;
       const id = activeId.current;
+      const sequence = threadRequestSequence.current;
       try {
         if (id && !sendingRef.current) {
           let ticket: SupportTicketDetail | undefined;
           try {
             const snapshot = await syncThread(id, false);
             ticket = snapshot.ticket;
-            if (!disposed)
+            if (!disposed && sequence === threadRequestSequence.current)
               setPeerOnline(snapshot.presence?.userOnline === true);
           } catch {
-            const response = await getAdminSupportTicket(id, false);
-            if (response.returnCode === 200) ticket = response.returnData;
-            if (!disposed) setPeerOnline(false);
+            const response = await getAdminSupportTicket(id, false).catch(() => null);
+            if (response?.returnCode === 200) ticket = response.returnData;
+            if (!disposed && sequence === threadRequestSequence.current) setPeerOnline(false);
           }
-          if (!disposed && activeId.current === id && ticket) {
+          if (!disposed && activeId.current === id && sequence === threadRequestSequence.current && ticket) {
             const snapshot = ticket;
             setActiveTicket((current) =>
               mergeThreadSnapshot(current, snapshot),
@@ -159,17 +161,14 @@ export function useAdminSupportPage() {
         busy = false;
       }
     };
-    void recover();
-    const timer = setInterval(() => {
-      void recover();
-    }, 10000);
-    document.addEventListener("visibilitychange", recover);
+    const unsubscribe = subscribe(event => {
+      if (event.event === "support:resync") void recover();
+    });
     return () => {
       disposed = true;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", recover);
+      unsubscribe();
     };
-  }, [connected, activeTicket?.id, syncThread, load]);
+  }, [subscribe, syncThread, load]);
 
   useEffect(() => {
     load(undefined, true).catch(() => {});
@@ -275,11 +274,10 @@ export function useAdminSupportPage() {
         ),
       );
       load().catch(() => {});
-      refreshUnread().catch(() => {});
     } catch {
       // A later realtime refresh retries the read acknowledgement.
     }
-  }, [activeTicket, load, refreshUnread, syncThread]);
+  }, [activeTicket, load, syncThread]);
 
   const applyTicketDelta = useCallback(
     (incoming: SupportTicketSummary) => {
@@ -344,7 +342,17 @@ export function useAdminSupportPage() {
         }
         if (event.ticket) {
           applyTicketDelta(event.ticket as SupportTicketSummary);
-          if (event.message) applyMessageDelta(event.message as SupportMessage);
+          if (event.message) {
+            const message = event.message as SupportMessage;
+            const pending = pendingSend.current;
+            if (pending && message.clientMessageId === pending.id) pending.confirmed = true;
+            applyMessageDelta(message);
+          }
+          if (category !== "all" || search.trim()) {
+            // A pushed ticket alone cannot tell us its place in a filtered page.
+            void load();
+            return;
+          }
           getSupportStats()
             .then((res) => {
               if (res.returnCode === 200 && res.returnData)
@@ -353,7 +361,7 @@ export function useAdminSupportPage() {
             .catch(() => {});
         }
       }),
-    [subscribe, applyTicketDelta, applyMessageDelta],
+    [subscribe, applyTicketDelta, applyMessageDelta, category, search, load],
   );
 
   const closeThread = useCallback(() => {
@@ -364,19 +372,30 @@ export function useAdminSupportPage() {
 
   const sendReply = useCallback(async () => {
     const body = reply.trim();
-    if ((!body && !pickedAttachment) || !activeTicket) return;
+    if ((!body && !pickedAttachment) || !activeTicket || pendingSend.current) return;
+    const optimistic = pendingSupportReply(activeTicket.id, "admin", body, pickedAttachment?.name);
+    const pending = { id: optimistic.clientMessageId, confirmed: false };
+    pendingSend.current = pending;
+    const removePending = (current: SupportTicketDetail) => ({
+      ...current,
+      messages: current.messages.filter(message => message.id !== optimistic.id),
+    });
     setSending(true);
+    applyMessageDelta(optimistic);
+    let saved = false;
     try {
       const res = await adminReplyToTicket(
         activeTicket.id,
         body,
         pickedAttachment,
+        pending.id,
       );
       if (res.returnCode === 200 && res.returnData) {
+        saved = true;
         const snapshot = res.returnData;
-        setActiveTicket((current) => mergeThreadSnapshot(current, snapshot));
-        setReply("");
-        clearAttachment();
+        setActiveTicket(current => current?.id === snapshot.id
+          ? mergeThreadSnapshot(removePending(current), snapshot)
+          : current);
         const delivery = res.returnData.pushDelivery;
         if (delivery && delivery.status !== "accepted") {
           toast({
@@ -402,20 +421,24 @@ export function useAdminSupportPage() {
         }
         load().catch(() => {});
       } else {
-        toast({
-          title: tt("Could not send reply"),
-          description: res.returnMessage,
-        });
+        throw new Error(res.returnMessage);
       }
     } catch (err) {
+      if (pending.confirmed) return;
+      setActiveTicket(current => current?.id === optimistic.ticketId ? removePending(current) : current);
       toast({
         title: tt("Could not send reply"),
         description: (err as Error)?.message,
       });
     } finally {
+      if ((saved || pending.confirmed) && activeId.current === optimistic.ticketId) {
+        setReply("");
+        clearAttachment();
+      }
+      pendingSend.current = undefined;
       setSending(false);
     }
-  }, [reply, activeTicket, toast, load, pickedAttachment, clearAttachment]);
+  }, [reply, activeTicket, toast, load, pickedAttachment, clearAttachment, applyMessageDelta]);
 
   const changeStatus = useCallback(
     async (status: SupportStatus) => {

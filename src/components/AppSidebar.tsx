@@ -14,7 +14,6 @@ import {
   Search as SearchIcon,
   Sparkles,
   Microscope,
-  HelpCircle,
   CalendarDays,
   CreditCard,
   FileText,
@@ -133,11 +132,6 @@ const adminNavItems: NavItem[] = [
     icon: BookText,
   },
   {
-    title: "Trivia Management",
-    url: routes.adminTrivia.path,
-    icon: HelpCircle,
-  },
-  {
     title: "Subscriptions",
     url: routes.adminSubscriptions.path,
     icon: CreditCard,
@@ -184,7 +178,6 @@ const userNavItems: NavItem[] = [
     icon: Microscope,
   },
   { title: "Study Bible", url: routes.studyBible.path, icon: BookText },
-  { title: "Bible Trivia", url: routes.trivia.path, icon: Sparkles },
   { title: "Support", url: routes.support.path, icon: LifeBuoy },
 ];
 

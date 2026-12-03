@@ -8,6 +8,7 @@ import { Edit2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { displayDate } from "@/services/numberLocale/format";
+import { strongsTokens, studyStrongsText } from "@/features/DailyContent/helpers/editorContent";
 import type { VerseExplanationDetail } from "../types";
 import { bibleVersionFullName } from "../utils";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -73,19 +74,22 @@ function formatWordStudyLabel(surfaceText?: string | null) {
   return surfaceText?.split(' - ', 1)[0]?.replace(/ \/ /g, ' -- ');
 }
 
-function formatWordStudyExplanation({ surfaceText, strongsId, customDefinition }: VerseExplanationDetail['wordStudies'][number]) {
+function formatWordStudyExplanation(
+  { surfaceText, customDefinition }: VerseExplanationDetail['wordStudies'][number],
+  strongsIds: string[],
+) {
   const definition = customDefinition?.trim();
   if (/^[ \t]*(?:Greek|Hebrew):/im.test(definition ?? '')) return definition;
 
   const transliteration = surfaceText?.match(/ - (.+)$/)?.[1].trim();
   if (!transliteration) return definition;
 
-  const prefix = strongsId?.trim().match(/^([GH])\d+[a-z]?(?:\s*\/\s*\1\d+[a-z]?)*$/i)?.[1];
-  if (!prefix) {
+  const prefix = strongsIds[0]?.[0];
+  if (!prefix || !strongsIds.every(id => id.startsWith(prefix))) {
     return [`${tt('Transliteration')}: ${transliteration}`, definition].filter(Boolean).join('\n');
   }
 
-  const language = prefix.toUpperCase() === 'G' ? tt('Greek') : tt('Hebrew');
+  const language = prefix === 'G' ? tt('Greek') : tt('Hebrew');
   return [`${language}: ${transliteration}`, definition].filter(Boolean).join('\n');
 }
 
@@ -179,10 +183,18 @@ export function VerseExplanationDetailContent({ item }: Props) {
               <Note title={`${tt("Strong's Word Studies")} (${wordStudies.length})`} wide>
                 <div className="prologue-card-grid">
                   {wordStudies.map((study, index) => {
-                    const explanation = formatWordStudyExplanation(study);
+                    const strongsIds = strongsTokens(studyStrongsText(study));
+                    const explanation = formatWordStudyExplanation(study, strongsIds);
                     return (
                       <div key={index} className="prologue-note">
-                        <p className="prologue-prose"><strong>{formatWordStudyLabel(study.surfaceText)}</strong></p>
+                        <p className="prologue-prose flex flex-wrap items-center gap-2">
+                          <strong>{formatWordStudyLabel(study.surfaceText)}</strong>
+                          {strongsIds.map(id => (
+                            <span key={id} dir="ltr" translate="no" className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                              {id}
+                            </span>
+                          ))}
+                        </p>
                         {explanation && <p className="prologue-prose whitespace-pre-line">{explanation}</p>}
                       </div>
                     );

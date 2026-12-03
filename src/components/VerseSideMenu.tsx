@@ -3,7 +3,7 @@
 // Contains all verse-level actions from the spec (Screen 7):
 //   Study This Verse | Open Strong's | Add Note | Highlight
 //   Save to Journal | Cross References | Compare Translations
-//   Devotional on This Verse | Trivia from This Verse
+//   Devotional on This Verse
 //   Search This Word/Phrase | Share Verse
 
 import { useNavigate } from "react-router-dom";
@@ -16,7 +16,6 @@ import {
   Crosshair,
   Languages,
   Heart,
-  Brain,
   Search,
   Share2,
   X,
@@ -59,7 +58,7 @@ interface ActionItem {
   color: string;
   bgColor: string;
   borderColor: string;
-  action: "study" | "strongs" | "note" | "highlight" | "journal" | "crossrefs" | "compare" | "devotional" | "trivia" | "search" | "share";
+  action: "study" | "strongs" | "note" | "highlight" | "journal" | "crossrefs" | "compare" | "devotional" | "search" | "share";
   /** If true, this requires navigation rather than inline action */
   navigates?: boolean;
   path?: string;
@@ -139,16 +138,6 @@ const ACTIONS: ActionItem[] = [
     bgColor: "bg-pink-50 dark:bg-pink-950/30",
     borderColor: "border-pink-200/50 dark:border-pink-800/30",
     action: "devotional",
-    navigates: true,
-  },
-  {
-    icon: Brain,
-    label: tt("Trivia from This Verse"),
-    description: tt("Answer a question from this passage"),
-    color: "text-orange-600 dark:text-orange-400",
-    bgColor: "bg-orange-50 dark:bg-orange-950/30",
-    borderColor: "border-orange-200/50 dark:border-orange-800/30",
-    action: "trivia",
     navigates: true,
   },
   {
@@ -239,10 +228,6 @@ export default function VerseSideMenu({
         break;
       case "devotional":
         navigate(routes.userDevotions.path);
-        onClose();
-        break;
-      case "trivia":
-        navigate(routes.trivia.path);
         onClose();
         break;
       case "search":

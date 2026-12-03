@@ -91,42 +91,6 @@ export interface ToolCard {
   color: string;
 }
 
-export interface TriviaQuestion {
-  id: number;
-  question: string;
-  optionsJson: string;
-  correctAnswer: number;
-  explanation: string | null;
-  bookName: string | null;
-  chapter: number | null;
-  verseNumber: number | null;
-  category: string;
-  difficulty: string;
-  isActive: boolean;
-  createdOn: string;
-}
-
-export interface TriviaOverviewStats {
-  totalParticipants: number;
-  totalAnswers: number;
-  averageScore: number;
-  dailyActiveParticipants: number;
-  todayAnswers: number;
-  difficultyBreakdown: Record<string, { total: number; correct: number }>;
-}
-
-export interface TriviaUserPerformance {
-  userId: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  totalAnswered: number;
-  correct: number;
-  incorrect: number;
-  percentage: number;
-  lastAnsweredDate: string | null;
-}
-
 export interface SubscriptionTier {
   id: string;
   name: string;
@@ -503,27 +467,6 @@ export interface AdminVerseExplanation {
   updatedOn: string | null;
 }
 
-export interface TriviaPerformanceOverview {
-  totalUsers: number;
-  totalQuestions: number;
-  avgScore: number;
-}
-
-export interface TriviaPerformanceUser {
-  id: number;
-  username: string;
-  email: string;
-  score: number;
-  questionsAnswered: number;
-}
-
-export interface TriviaPerformanceQuestion {
-  id: number;
-  question: string;
-  correctAnswers: number;
-  totalAnswers: number;
-}
-
 export interface DailyExegesisEditForm {
   title: string;
   bookName: string;
@@ -561,23 +504,6 @@ export interface JournalAdminDetail {
   updatedOn?: string;
 }
 
-export interface TriviaQuestionDetail {
-  id: number;
-  question: string;
-  options?: string[];
-  optionsJson?: string;
-  correctAnswer: number;
-  explanation: string;
-  difficulty: string;
-  category: string;
-  isActive: boolean;
-  bookName?: string;
-  chapter?: number;
-  verseNumber?: number;
-  createdOn: string;
-  updatedOn: string;
-}
-
 export interface VerseExplanationDetail {
   id: number;
   bookName: string;
@@ -597,7 +523,14 @@ export interface VerseExplanationDetail {
     finalThoughts: string;
     takeaways?: string[] | string | null;
   } | null;
-  wordStudies: { strongsId: string; surfaceText: string; customDefinition: string; sortOrder: number }[];
+  wordStudies: {
+    strongsId: string | null;
+    strongsIds?: string[] | null;
+    strongs?: { strongsId?: string | null } | null;
+    surfaceText: string;
+    customDefinition: string;
+    sortOrder: number;
+  }[];
   practicalApps: { applicationText: string; sortOrder: number }[];
   crossReferences: { bookName: string; chapter: number; verseNumber: number; verseEnd?: number | null; referenceText: string; commentary: string; sortOrder: number }[];
   themes: { themeName: string; sortOrder: number }[];

@@ -2,11 +2,11 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useVerseExplanationList } from "./useVerseExplanationList";
 
-const mocks = vi.hoisted(() => ({ request: vi.fn(), navigate: vi.fn(), toast: vi.fn(), state: null as any }));
+const mocks = vi.hoisted(() => ({ request: vi.fn(), navigate: vi.fn(), toast: vi.fn(), state: null as any, key: "list-entry" }));
 vi.mock("@/features/Admin/services/adminApi", () => ({ adminApi: { request: mocks.request } }));
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mocks.navigate,
-  useLocation: () => ({ state: mocks.state }),
+  useLocation: () => ({ state: mocks.state, key: mocks.key }),
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock("@/components/languages/hardcodedTranslate", () => ({ tt: (text: string) => text }));
@@ -14,6 +14,7 @@ vi.mock("@/components/languages/hardcodedTranslate", () => ({ tt: (text: string)
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.state = null;
+  mocks.key = "list-entry";
   mocks.request.mockResolvedValue({
     returnCode: 200,
     returnData: { explanations: [], totalCount: 0, totalPages: 0 },
@@ -79,7 +80,7 @@ it("includes the debounced text search alongside the filters", async () => {
   );
 });
 
-it("waits for load more, appends nine rows at a time, and stops at the last page", async () => {
+it("appends nine rows at a time, ignores repeated load triggers, and stops at the last page", async () => {
   mocks.request.mockImplementation(async (_route, _action, { page, pageSize }) => ({
     returnCode: 200,
     returnData: {
@@ -217,4 +218,43 @@ it("exposes the row to restore when returning from a detail page", async () => {
 
   expect(result.current.data.restoreId).toBe(7);
   expect(result.current.data.restoreIndex).toBe(4);
+});
+
+it("restores the loaded pages and active filters for the same browser history entry", async () => {
+  localStorage.setItem("auth_token", "restore-list-admin");
+  mocks.key = "restorable-entry";
+  mocks.request.mockImplementation(async (_route, action, { page, bookName }) => {
+    if (action !== "get-all-verses-explanation") return { returnCode: 404 };
+    return {
+      returnCode: 200,
+      returnData: {
+        explanations: bookName ? [{ id: page, bookName, chapter: 1, verseNumber: page, explanation: "Saved preview" }] : [],
+        totalCount: 18,
+        totalPages: 2,
+        listRevision: "before",
+      },
+    };
+  });
+  try {
+    const first = renderHook(useVerseExplanationList);
+    act(() => first.result.current.actions.setBookName("Ruth"));
+    await waitFor(() => expect(first.result.current.data.data.items).toHaveLength(1));
+    act(() => first.result.current.actions.loadMore());
+    await waitFor(() => expect(first.result.current.data.data.items).toHaveLength(2));
+    act(() => first.result.current.actions.viewItem(first.result.current.data.data.items[1], 1));
+    expect(mocks.navigate).toHaveBeenLastCalledWith("/admin/verse-explanations/detail", {
+      state: expect.objectContaining({ previewText: "Saved preview", returnToList: true }),
+    });
+    first.unmount();
+    const listRequests = () => mocks.request.mock.calls.filter(([, action]) => action === "get-all-verses-explanation");
+    const count = listRequests().length;
+    const restored = renderHook(useVerseExplanationList);
+    expect(restored.result.current.data).toMatchObject({
+      loading: false, bookName: "Ruth", page: 2, restoreScrollTop: 0,
+    });
+    expect(restored.result.current.data.data.items.map(({ id }) => id)).toEqual([1, 2]);
+    expect(listRequests()).toHaveLength(count);
+  } finally {
+    localStorage.removeItem("auth_token");
+  }
 });

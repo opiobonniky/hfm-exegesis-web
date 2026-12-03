@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
+import { loadVerseExplanationDetail } from "../services/verseExplanationDetail";
 import type { VerseExplanationDetail } from "../types";
 import type { VerseExplanationDetailLocationState } from "../utils";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -29,16 +30,21 @@ export function useVerseExplanationDetail() {
   const chapter = Number(state?.chapter);
   const verseNumber = Number(state?.verseNumber);
   const index = typeof state?.index === 'number' ? state.index : null;
+  const returnToList = state?.returnToList === true;
   const hasReference = !!bookName && Number.isFinite(chapter) && Number.isFinite(verseNumber)
     && chapter > 0 && verseNumber > 0;
 
   const backToList = useCallback(() => {
+    if (returnToList) {
+      navigate(-1);
+      return;
+    }
     navigate("/admin/verse-explanations", {
       state: item?.id == null && id == null
         ? null
         : { restoreId: item?.id ?? id, restoreIndex: index ?? undefined },
     });
-  }, [navigate, item?.id, id, index]);
+  }, [navigate, item?.id, id, index, returnToList]);
 
   useEffect(() => {
     if (id == null && !hasReference) {
@@ -48,6 +54,7 @@ export function useVerseExplanationDetail() {
       return;
     }
     let active = true;
+    setItem(null);
     setLoading(true);
 
     const loadByReference = () => adminApi.request("bible", "get-verse-explanation", {
@@ -58,7 +65,7 @@ export function useVerseExplanationDetail() {
 
     const load = async () => {
       let res = id != null
-        ? await adminApi.request("bible", "get-verse-explanation-for-edit", { id }, { includeLanguage: false })
+        ? await loadVerseExplanationDetail(id)
         : null;
       const byIdFailed = !res || (res.returnCode ?? res.status) !== 200 || !res.returnData;
       if (byIdFailed) {
@@ -69,20 +76,23 @@ export function useVerseExplanationDetail() {
     };
 
     load()
-      .then(async (res) => {
+      .then((res) => {
         if (!active) return;
         if (res && (res.returnCode === 200 || res.status === 200) && res.returnData) {
           const d = res.returnData as VerseExplanationDetail;
           setItem(d);
 
-          // attempt to fetch the verse text for a richer UI — fall back silently on failure
-          try {
-            const version = d.bibleVersion || "BSB";
-            const verse = await adminApi.getVerse(version, d.bookName, d.chapter, d.verseNumber);
-            if (!active) return;
-            setItem((prev) => (prev ? { ...prev, verseText: verse?.text || "" } : prev));
-          } catch {
-            // ignore verse fetch errors
+          if (!d.verseText) {
+            // The quote is optional. Never hold the explanation behind it.
+            const storedVersion = d.bibleVersion?.trim();
+            const version = !storedVersion || storedVersion.toUpperCase() === "BEREAN" ? "BSB" : storedVersion;
+            void adminApi.getVerse(version, d.bookName, d.chapter, d.verseNumber)
+              .then(verse => {
+                if (active && verse?.text) {
+                  setItem(previous => previous?.id === d.id ? { ...previous, verseText: verse.text } : previous);
+                }
+              })
+              .catch(() => {});
           }
         } else {
           toast({ title: tt("Not found"), variant: "destructive" });
@@ -117,5 +127,10 @@ export function useVerseExplanationDetail() {
     }
   }, [item, toast, navigate]);
 
-  return { data: { item, loading }, actions: { navigate, deleteItem, backToList } };
+  const passage = item ?? (hasReference ? { bookName, chapter, verseNumber, verseEnd: state?.verseEnd } : null);
+  const reference = passage
+    ? `${passage.bookName} ${passage.chapter}:${passage.verseNumber}${passage.verseEnd ? `–${passage.verseEnd}` : ""}`
+    : "";
+  const previewText = typeof state?.previewText === "string" ? state.previewText : "";
+  return { data: { item, loading, reference, previewText }, actions: { navigate, deleteItem, backToList } };
 }

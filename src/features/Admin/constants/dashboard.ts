@@ -11,13 +11,6 @@ export interface AdminTool {
 
 export const ADMIN_TOOLS: AdminTool[] = [
   {
-    title: tt("Trivia Management"),
-    description: tt("Create and manage Bible trivia questions and stats"),
-    icon: "Sparkles",
-    path: "/admin/trivia",
-    color: "bg-amber-500/10 text-amber-600 dark:bg-amber-500/15",
-  },
-  {
     title: tt("Daily Verses"),
     description: tt("Manage daily verses, devotions, and exegesis"),
     icon: "CalendarDays",

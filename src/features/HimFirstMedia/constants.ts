@@ -33,7 +33,7 @@ export const GOALS_DATA = [
   { icon: BookOpen, title: tt("Deepen Scriptural Engagement"), description: tt("Help users read, understand, and apply the Bible daily.") },
   { icon: Users, title: tt("Build a Global Prayer Community"), description: tt("Connect believers from every nation to pray for one another.") },
   { icon: Globe, title: tt("Expand Language Reach"), description: tt("Make the platform accessible in 23+ languages.") },
-  { icon: Trophy, title: tt("Equip the Next Generation"), description: tt("Provide tools like journaling, reading challenges, and trivia.") },
+  { icon: Trophy, title: tt("Equip the Next Generation"), description: tt("Provide tools like journaling and reading challenges.") },
 ];
 
 export const MISSION_DATA = [

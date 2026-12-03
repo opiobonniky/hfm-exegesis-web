@@ -162,30 +162,6 @@ export interface TranslationComparisonEntry {
   languageName?: string;
 }
 
-/**
- * Entry counts per section for a verse — lets the reader's verse menu show
- * what study content exists before the reader opens anything.
- */
-export const getResourceSectionCounts = async (
-  bookName: string,
-  chapter: number,
-  verseNumber: number,
-): Promise<ResourceSectionCounts | null> => {
-  try {
-    const res = await sendPostRequest<{ sections?: ResourceSectionCounts }>(
-      "verse-resources",
-      "section-counts",
-      { bookName, chapter, verseNumber },
-    );
-    if (res.returnCode === 200 && res.returnData) {
-      return res.returnData.sections ?? null;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-};
-
 export const getTranslationComparison = async (
   bookName: string,
   chapter: number,

@@ -1,7 +1,6 @@
 import {
-  BookMarked, BookOpen, BookText, Copy, Hash, Headphones, Highlighter,
-  Landmark, Library, Lightbulb, Link2, ListOrdered, NotebookPen, Play,
-  Repeat2, ScrollText, Search, Share2, Star, StickyNote, Sun, Tags, Trophy,
+  BookOpen, Copy, Hash, Headphones, Highlighter, Lightbulb, NotebookPen,
+  Play, Search, Share2, Star, StickyNote, Sun,
 } from "lucide-react";
 
 import {
@@ -10,7 +9,6 @@ import {
 import type {
   LabStage,
   VerseActionSheetProps,
-  VerseResourceAction,
 } from "../types";
 import { LAB_STAGE_CONFIG } from "../constants";
 import { ActionButton } from "./ActionButton";
@@ -19,8 +17,6 @@ import { ActionSection } from "./ActionSection";
 import {
   getReaderLabel,
 } from "../utils/readerPresentation";
-import { useResourceSectionCounts } from "../hooks/useResourceSectionCounts";
-import { sectionHasContent } from "@/components/verseResources";
 
 export default function VerseActionSheet({
   open,
@@ -30,11 +26,8 @@ export default function VerseActionSheet({
   labels,
   onExplain,
   onStartLab,
-  onOpenResources,
   onDevotional,
-  onStudyTools,
   onStrongs,
-  onTrivia,
   onListen,
   onHighlight,
   onNote,
@@ -47,121 +40,6 @@ export default function VerseActionSheet({
   const reference = target
     ? `${target.book} ${target.chapter}:${target.verse}${target.verseEnd && target.verseEnd !== target.verse ? `-${target.verseEnd}` : ''}`
     : "";
-
-  // "3 commentaries", "2 cross references", … shown beside each resource
-  // action, and actions whose count comes back 0 are removed entirely — the
-  // reader only sees the studies this verse actually has. `null` counts
-  // (still loading, or not counted) keep the action visible so buttons never
-  // pop out from under the reader's finger.
-  const { countOf } = useResourceSectionCounts({
-    enabled: open,
-    bookName: target?.book,
-    chapter: target?.chapter,
-    verse: target?.verse,
-  });
-
-  /** Resource action config: rendered only when the section has content. */
-  const resourceActions: VerseResourceAction[] = [
-    {
-      section: "explanation",
-      icon: Lightbulb,
-      title: getReaderLabel(labels, "explanation", "Explanation"),
-      description: getReaderLabel(labels, "explanationDescription", "Understand this verse in context."),
-      count: countOf("explanation"),
-      tone: "primary",
-      onClick: () => { onOpenChange(false); onExplain(); },
-    },
-    {
-      section: "commentaries",
-      icon: Library,
-      title: getReaderLabel(labels, "commentaries", "Commentaries"),
-      description: getReaderLabel(labels, "commentariesDescription", "Read insights from trusted commentaries."),
-      count: countOf("commentaries"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("commentaries"); },
-    },
-    {
-      section: "crossReferences",
-      icon: Link2,
-      title: getReaderLabel(labels, "crossReferences", "Cross References"),
-      description: getReaderLabel(labels, "crossReferencesDescription", "See related verses and passages."),
-      count: countOf("crossReferences"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("crossReferences"); },
-    },
-    {
-      section: "wordStudies",
-      icon: BookMarked,
-      title: getReaderLabel(labels, "wordStudies", "Word Studies"),
-      description: getReaderLabel(labels, "wordStudiesDescription", "Explore important words and their meaning."),
-      count: countOf("wordStudies"),
-      tone: "primary",
-      onClick: () => { onOpenChange(false); onOpenResources("wordStudies"); },
-    },
-    {
-      section: "dictionary",
-      icon: BookText,
-      title: getReaderLabel(labels, "dictionary", "Bible Dictionary"),
-      description: getReaderLabel(labels, "dictionaryDescription", "Look up people, places, and key terms."),
-      count: countOf("dictionary"),
-      tone: "primary",
-      onClick: () => { onOpenChange(false); onOpenResources("dictionary"); },
-    },
-    {
-      section: "interlinear",
-      icon: ListOrdered,
-      title: getReaderLabel(labels, "interlinear", "Interlinear"),
-      description: getReaderLabel(labels, "interlinearDescription", "Follow the original-language word order."),
-      count: countOf("interlinear"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("interlinear"); },
-    },
-    {
-      section: "topics",
-      icon: Tags,
-      title: getReaderLabel(labels, "themes", "Themes & Topics"),
-      description: getReaderLabel(labels, "themesDescription", "Discover themes connected to this verse."),
-      count: countOf("topics"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("topics"); },
-    },
-    {
-      section: "verseReferences",
-      icon: ScrollText,
-      title: getReaderLabel(labels, "verseReferences", "Where Else It Appears"),
-      description: getReaderLabel(labels, "verseReferencesDescription", "Find other places this verse is referenced."),
-      count: countOf("verseReferences"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("verseReferences"); },
-    },
-    {
-      section: "translations",
-      icon: Repeat2,
-      title: getReaderLabel(labels, "compareTranslations", "Compare Translations"),
-      description: getReaderLabel(labels, "translationsDescription", "See this verse in other versions."),
-      count: countOf("translations"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("translations"); },
-    },
-    {
-      section: "prologue",
-      icon: Landmark,
-      title: getReaderLabel(labels, "bookContext", "Background & Context"),
-      description: getReaderLabel(labels, "bookContextDescription", "Explore historical and cultural insights."),
-      count: countOf("prologue"),
-      tone: "info",
-      onClick: () => { onOpenChange(false); onOpenResources("prologue"); },
-    },
-    {
-      section: "studyTools",
-      icon: BookMarked,
-      title: getReaderLabel(labels, "studyToolsForVerse", "Study Tools for Verse"),
-      description: getReaderLabel(labels, "studyToolsDescription", "Open in-depth tools and commentaries."),
-      count: countOf("studyTools"),
-      tone: "primary",
-      onClick: () => { onOpenChange(false); onStudyTools(); },
-    },
-  ];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -239,22 +117,14 @@ export default function VerseActionSheet({
               )}
             </ActionSection>
 
-            {/* Every visible entry opens the matching Verse Resources section.
-                Sections confirmed empty for this verse remain hidden. */}
-            <ActionSection title={getReaderLabel(labels, "resources", "Resources")}>
-              {resourceActions
-                .filter((action) => sectionHasContent(action.count))
-                .map((action) => (
-                  <ActionButton
-                    key={action.section}
-                    icon={action.icon}
-                    title={action.title}
-                    description={action.description}
-                    count={action.count}
-                    tone={action.tone}
-                    onClick={action.onClick}
-                  />
-                ))}
+            <ActionSection title={getReaderLabel(labels, "studyTools", "Study tools")}>
+              <ActionButton
+                icon={Lightbulb}
+                title={getReaderLabel(labels, "explanation", "Explanation")}
+                description={getReaderLabel(labels, "explanationDescription", "Understand this verse in context.")}
+                tone="primary"
+                onClick={() => { onOpenChange(false); onExplain(); }}
+              />
               <ActionButton
                 icon={Sun}
                 title={getReaderLabel(labels, "devotionalOnVerse", "Devotional on This Verse")}
@@ -268,13 +138,6 @@ export default function VerseActionSheet({
                 description={getReaderLabel(labels, "strongsDescription", "Explore original language and references.")}
                 tone="primary"
                 onClick={() => { onOpenChange(false); onStrongs(); }}
-              />
-              <ActionButton
-                icon={Trophy}
-                title={getReaderLabel(labels, "triviaFromVerse", "Trivia from This Verse")}
-                description={getReaderLabel(labels, "triviaDescription", "Test your knowledge.")}
-                tone="info"
-                onClick={() => { onOpenChange(false); onTrivia(); }}
               />
             </ActionSection>
 

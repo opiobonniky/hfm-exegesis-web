@@ -13,6 +13,18 @@
 .consumer-book-overview .book-overview-bar { max-width: 1040px; margin-inline: auto; padding-inline: 24px; }
 .consumer-book-overview .prologue-page-shell { padding-top: 28px; padding-bottom: 28px; }
 .consumer-book-overview .book-overview-toolbar button { color: var(--prologue-ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .verse-explanation-loading-bar {
+    animation: verse-explanation-loading 1.3s ease-in-out infinite;
+  }
+
+  @keyframes verse-explanation-loading {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
+}
+
 @media (max-width: 639px) {
   .consumer-book-overview .book-overview-bar { padding-inline: 14px; }
   .consumer-book-overview .prologue-page-shell { padding-top: 22px; }

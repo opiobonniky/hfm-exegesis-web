@@ -55,7 +55,6 @@ Route families include:
 | Plans | `/reading-plans`, `/reading-plan-detail/:planId`, `/my-reading-plans`, `/daily-reading/:planId/:day` |
 | Journal | `/journal`, `/journal/new`, `/journal/entry/:entryId`, `/journal/view/:entryId` |
 | Study | `/search`, `/study-bible`, `/bible-study`, `/lab-home`, Lab flow/review routes |
-| Trivia | `/trivia`, `/trivia/questions`, `/trivia/performance` |
 | Settings and operations | Settings/profile, subscription, support and admin route definitions |
 
 Paths are navigation references, not promises of public access. Actual route
@@ -234,7 +233,7 @@ is the appropriate basis for editing. Export-one/export-all and Lab-session PDF
 routes depend on backend processing and connectivity. An exported PDF is a
 snapshot, not a live synchronized journal.
 
-# Plans, trivia and narration
+# Plans and narration
 
 ## Reading plans
 
@@ -242,13 +241,6 @@ Browse plans, inspect details, start a plan, open daily readings, answer quizzes
 review reflections and track completed days. My Plans and daily-reading routes
 represent the user's progress rather than editing the shared plan definition.
 Only populated assignment days and quiz records can be shown.
-
-## Trivia
-
-The browser offers question and performance experiences, submission feedback and
-personal statistics. Administrators have question CRUD and aggregate/per-user
-analytics. The mobile offline-pack implementation is not a general offline
-browser trivia promise.
 
 ## Audio
 
@@ -479,8 +471,6 @@ existing administrator's Create User page by explicitly selecting ADMIN.
 | Users | `/admin/users`, `/admin/users/create`, `/admin/users/:userId` | Search, create/edit roles/profile, status/verification, delete, sessions |
 | Plans | `/reading-plans`, `/add-reading-plan`, `/edit-reading-plan/:planId` | Plan builders, edit metadata/days/questions, delete |
 | Plan analytics | `/admin/reading-plans/:planId` | Enrollments, completion, quizzes, participants and trends |
-| Trivia | `/admin/trivia`, `/admin/trivia/add`, `/admin/trivia/edit/:questionId` | Question CRUD/filtering and active state |
-| Trivia analytics | `/admin/trivia/performance`, `/admin/trivia/user/:userId` | Aggregate, user and question performance |
 | Daily content | `/admin/daily-content`, `/admin/daily-exegesis` | Verse/devotion/exegesis list, create/edit, scheduling/publication and delete |
 | Explanations | `/admin/verse-explanations` and add/edit/detail routes | Structured explanation content |
 | Study tools | `/admin/study-tools`, `/admin/study-tools/add` | Chapter resources and word/reference data |
@@ -548,7 +538,7 @@ matter to the requested account action.
 3. **Days:** select chapter references and reflection questions; the web builder
    considers a day complete when it has a selected book and non-empty reflection.
 4. **Quizzes:** add day-specific questions, four options, correct answer and
-   explanation. These are not the global Trivia bank.
+   explanation.
 5. Review and submit. The plan is created first, followed by assignments and
    quizzes in separate calls.
 6. Reopen the plan and verify saved day/question counts and active state.
@@ -580,20 +570,6 @@ deletion cascades to assignments, quizzes and enrollment progress.
 The admin detail displays structure, enrollment/completion counts and trends,
 participant progress/streaks, quiz correctness and difficult questions. Recheck
 saved content before interpreting analytics for an incomplete plan.
-
-## Trivia question management and analysis
-
-Open the Questions tab in `/admin/trivia`. Search/filter, inspect question
-detail, or use Add/Edit routes. Enter question, at least two non-empty options,
-correct-answer index, explanation, category, easy/medium/hard difficulty and
-optional Scripture reference. Save and reload the list/detail. For edit, existing
-values are prefilled. Deactivate by update or confirm Delete to remove a question.
-
-Correct answers are zero-based positions in `optionsJson`; do not leave gaps
-that change indexing when blank options are removed. The backend create handler
-uses default active state, rather than honoring a false `isActive` input on
-creation. Performance tabs include aggregate overview, sortable/paginated user
-performance, individual answer history and question-level accuracy/usage.
 
 ## Daily content operations
 

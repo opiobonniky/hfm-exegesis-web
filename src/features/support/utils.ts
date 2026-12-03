@@ -71,7 +71,7 @@ export const formatSupportDateTime = formatSupportTime;
 // ─── Realtime merge helpers ──────────────────────────────────────────────────
 export function mergeThreadSnapshot<T extends SupportTicketSummary & { messages: SupportMessage[] }>(current: T | null, incoming: T): T {
   if (!current || String(current.id) !== String(incoming.id)) return incoming;
-  const messages = new Map(current.messages.filter(message => message.id > 0).map(message => [String(message.id), message]));
+  const messages = new Map(current.messages.map(message => [String(message.id), message]));
   for (const message of incoming.messages) {
     const previous = messages.get(String(message.id));
     messages.set(String(message.id), { ...message,
@@ -79,7 +79,29 @@ export function mergeThreadSnapshot<T extends SupportTicketSummary & { messages:
       readAt: message.readAt ?? previous?.readAt,
     });
   }
-  return { ...incoming, messages: [...messages.values()].sort((a, b) => Number(a.id) - Number(b.id)) };
+  const ordered = [...messages.values()].sort((a, b) => Number(a.id) - Number(b.id));
+  return { ...incoming, messages: [
+    ...ordered.filter(message => message.id >= 0),
+    ...ordered.filter(message => message.id < 0),
+  ] };
+}
+
+export function pendingSupportReply(
+  ticketId: number,
+  senderRole: SupportMessage["senderRole"],
+  body: string,
+  attachmentName?: string,
+): SupportMessage & { clientMessageId: string } {
+  return {
+    id: -Date.now(),
+    ticketId,
+    clientMessageId: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    senderId: "me",
+    senderRole,
+    body,
+    attachmentName,
+    createdOn: new Date().toISOString(),
+  };
 }
 // Pure functions for applying socket-pushed support updates to in-memory state
 // so the inbox/thread update without refetching the list.
@@ -116,10 +138,14 @@ export function appendThreadMessage(
   messages: SupportMessage[],
   incoming: SupportMessage,
 ): SupportMessage[] {
-  if (messages.some(item => String(item.id) === String(incoming.id))) {
-    return messages;
+  const confirmed = messages.some(item => String(item.id) === String(incoming.id));
+  const remaining = incoming.clientMessageId
+    ? messages.filter(item => !(item.id < 0 && item.clientMessageId === incoming.clientMessageId))
+    : messages;
+  if (confirmed) {
+    return remaining;
   }
-  return [...messages, incoming];
+  return [...remaining, incoming];
 }
 
 /**

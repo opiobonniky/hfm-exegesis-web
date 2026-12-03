@@ -19,8 +19,6 @@ export { default as BottomActionBar } from "./BottomActionBar";
 export { default as ReaderDock } from "./ReaderDock";
 export { BiblePageLayout, BiblePageInner, BiblePageStickyHeader } from "./BiblePageLayout";
 export { DeletePreview } from "./DeletePreview";
-export { VerseResourcesErrorState } from "./VerseResourcesErrorState";
-export { VerseResourcesHero } from "./VerseResourcesHero";
 export { SearchHeader } from "./SearchHeader";
 export { SearchResultsList, SearchNoQuery, SearchNoResults, SearchError } from "./SearchResultItems";
 export { SearchLockedBadge } from "./SearchLockedBadge";

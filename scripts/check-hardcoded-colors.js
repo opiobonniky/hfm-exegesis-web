@@ -38,7 +38,6 @@ const EXCLUDE_PATHS = [
   "pages/Landing.tsx",
   "pages/HimFirstMedia/",
   "components/PublicLayout.tsx",
-  "components/trivia/",
 ];
 
 // Structural hardcoded patterns that SHOULD use CSS variables.

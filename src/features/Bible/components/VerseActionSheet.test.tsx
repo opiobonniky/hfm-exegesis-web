@@ -3,10 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import VerseActionSheet from "./VerseActionSheet";
 
-vi.mock("../hooks/useResourceSectionCounts", () => ({
-  useResourceSectionCounts: () => ({ countOf: () => null }),
-}));
-
 const renderSheet = () => {
   const onOpenChange = vi.fn();
   const onStartLab = vi.fn();
@@ -21,11 +17,8 @@ const renderSheet = () => {
       labels={{}}
       onExplain={noop}
       onStartLab={onStartLab}
-      onOpenResources={noop}
       onDevotional={noop}
-      onStudyTools={noop}
       onStrongs={noop}
-      onTrivia={noop}
       onListen={noop}
       onHighlight={noop}
       onNote={noop}
@@ -50,6 +43,8 @@ describe("VerseActionSheet Lab steps", () => {
     expect(screen.getByText("05")).toBeInTheDocument();
     expect(screen.getByText("Hear this verse read aloud.")).toBeInTheDocument();
     expect(screen.getByText("Copy the verse text and reference.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Explanation/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Compare Translations|Commentaries|Bible Trivia/ })).not.toBeInTheDocument();
   });
 
   it("starts Look directly", async () => {

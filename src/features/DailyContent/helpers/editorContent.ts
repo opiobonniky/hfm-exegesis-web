@@ -73,7 +73,7 @@ export interface StudyEntry { surfaceText: string; strongsId: string; customDefi
  *  `/ , ; & +` or a dash, and IDs embedded in extra text. Only input with no
  *  recognizable Strong's token at all is treated as invalid. */
 export const STRONGS_ID_TOKEN = /\b[HG]0*\d+[a-z]?\b/gi;
-const strongsTokens = (value: string) =>
+export const strongsTokens = (value: string) =>
   [...new Set(value.match(STRONGS_ID_TOKEN)?.map(id => id.toUpperCase()) || [])];
 const canonicalStrongsIds = (value: unknown) => Array.isArray(value)
   ? strongsTokens(value.filter((id): id is string => typeof id === 'string').join('/'))

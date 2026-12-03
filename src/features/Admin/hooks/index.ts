@@ -1,6 +1,5 @@
 export { useAdminDashboard } from "./useAdminDashboard";
 export { useAdminCrud } from "./useAdminCrud";
-export { useAdminTrivia } from "./useAdminTrivia";
 export { useAdminSubscriptions } from "./useAdminSubscriptions";
 export { useAdminDailyExegesis } from "./useAdminDailyExegesis";
 export { useAdminUsers } from "./useAdminUsers";

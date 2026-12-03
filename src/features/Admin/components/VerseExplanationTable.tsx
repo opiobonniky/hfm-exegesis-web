@@ -7,6 +7,7 @@ import { useLanguage } from '@/components/languages/languageProvider';
 import { displayDate } from '@/services/numberLocale/format';
 import { bibleVersionFullName } from "../utils";
 import type { VerseExplanationListItem } from "../types";
+import { prefetchVerseExplanationDetail } from "../services/verseExplanationDetail";
 
 interface VerseExplanationTableProps {
   items: VerseExplanationListItem[];
@@ -61,10 +62,12 @@ function VerseExplanationMetadata({
 }
 
 function VerseExplanationActions({
+  id,
   onView,
   onEdit,
   onDelete,
 }: {
+  id: number;
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -76,6 +79,8 @@ function VerseExplanationActions({
         size="icon"
         className="h-7 w-7 rounded-md p-0 text-muted-foreground hover:text-foreground"
         onClick={onView}
+        onPointerEnter={() => prefetchVerseExplanationDetail(String(id))}
+        onFocus={() => prefetchVerseExplanationDetail(String(id))}
         aria-label={tt("View")}
         title={tt("View")}
       >
@@ -159,6 +164,7 @@ export function VerseExplanationTable({
                 studyCreatedOn={item.studyCreatedOn}
               />
               <VerseExplanationActions
+                id={item.id}
                 onView={() => onView(item, index)}
                 onEdit={() => onEdit(item)}
                 onDelete={() => onDelete(item)}

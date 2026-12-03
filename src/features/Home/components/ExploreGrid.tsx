@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, CalendarDays, Microscope, PenLine, Sun, Trophy } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, Microscope, PenLine, Sun } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { routes } from "@/components/Routes/routes";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -8,7 +8,6 @@ const ITEMS = [
   { label: tt("Daily Verse"), sub: "Today's word", icon: Sun, route: routes.userDailyVerse.path },
   { label: tt("Reading Plans"), sub: "Guided journeys", icon: CalendarDays, route: routes.userPlans.path },
   { label: tt("Word Study"), sub: "Explore meaning", icon: Microscope, route: routes.dictionary.path },
-  { label: tt("Bible Trivia"), sub: "Test knowledge", icon: Trophy, route: routes.trivia.path },
   { label: tt("My Journal"), sub: "Reflect and write", icon: PenLine, route: routes.journal.path },
 ];
 

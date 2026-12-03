@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useVerseExplanationDetail } from './useVerseExplanationDetail';
+import { prefetchVerseExplanationDetail } from '../services/verseExplanationDetail';
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
@@ -36,6 +37,38 @@ beforeEach(() => {
   mocks.getVerse.mockResolvedValue({ text: 'He has made everything beautiful.' });
 });
 afterEach(cleanup);
+
+it('shows the explanation without waiting for the optional verse text', async () => {
+  let finishVerse!: (value: { text: string }) => void;
+  mocks.getVerse.mockReturnValueOnce(new Promise(resolve => { finishVerse = resolve; }));
+  const { result } = renderHook(useVerseExplanationDetail);
+
+  expect(result.current.data.reference).toBe('Ecclesiastes 3:11');
+  await waitFor(() => expect(result.current.data.loading).toBe(false));
+  expect(result.current.data.item).toMatchObject({ id: 42 });
+  expect(result.current.data.item?.verseText).toBeUndefined();
+
+  await act(async () => { finishVerse({ text: 'The verse loaded later.' }); });
+  expect(result.current.data.item?.verseText).toBe('The verse loaded later.');
+});
+
+it('reuses the selected row’s prefetched lookup for the same signed-in session', async () => {
+  localStorage.setItem('auth_token', 'test-admin-token');
+  try {
+    mocks.state = { id: 42, bookName: 'Ecclesiastes', chapter: 3, verseNumber: 11 };
+    prefetchVerseExplanationDetail('42');
+    const { result } = renderHook(useVerseExplanationDetail);
+    await waitFor(() => expect(result.current.data.item?.id).toBe(42));
+    expect(mocks.request).toHaveBeenCalledExactlyOnceWith(
+      'bible',
+      'get-verse-explanation-for-edit',
+      { id: '42' },
+      { includeLanguage: false, authorizationToken: 'test-admin-token' },
+    );
+  } finally {
+    localStorage.removeItem('auth_token');
+  }
+});
 
 it('loads the passage from router state, not the URL path', async () => {
   const { result } = renderHook(useVerseExplanationDetail);

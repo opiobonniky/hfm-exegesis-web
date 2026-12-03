@@ -11,8 +11,7 @@ import { io, type Socket } from "socket.io-client";
 import { useAuth } from "@/contexts/AuthContext";
 import { APP_NAME } from "@/lib/branding";
 import { API_BASE_URL } from "@/services/api";
-import { getSupportUnreadSummary } from "../services/support-service";
-import type { SupportTicketDetail } from '../types';
+import type { SupportTicketDetail, SupportUnreadSummary } from '../types';
 
 /** Raw envelope every support socket event carries. Message events include the
  *  new message; unread/ticket events carry only the ticket summary; receipt
@@ -96,27 +95,29 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
 
   const refreshUnread = useCallback(async () => {
     const token = userInfo?.token;
-    if (!isAuthenticated || !token) return;
+    const socket = socketRef.current;
+    if (!isAuthenticated || !token || !socket?.connected) return;
     const sequence = ++requestSequence.current;
-    const response = await getSupportUnreadSummary();
+    const response: { status: number; data?: SupportUnreadSummary } =
+      await socket.timeout(5000).emitWithAck("support:get-unread");
     if (
       sequence === requestSequence.current &&
       activeToken.current === token &&
-      response.returnCode === 200 &&
-      response.returnData
+      socketRef.current === socket &&
+      socket.connected &&
+      response?.status === 200 &&
+      response.data
     ) {
-      setUserUnreadCount(response.returnData.userUnreadCount ?? 0);
-      setAdminUnreadCount(response.returnData.adminUnreadCount ?? 0);
+      setUserUnreadCount(response.data.userUnreadCount ?? 0);
+      setAdminUnreadCount(response.data.adminUnreadCount ?? 0);
     }
   }, [isAuthenticated, userInfo?.token]);
 
   useEffect(() => {
-    if (!isAuthenticated || !userInfo?.token) {
-      requestSequence.current += 1;
-      setUserUnreadCount(0);
-      setAdminUnreadCount(0);
-      return;
-    }
+    requestSequence.current += 1;
+    setUserUnreadCount(0);
+    setAdminUnreadCount(0);
+    if (!isAuthenticated || !userInfo?.token) return;
 
     let socket: Socket | null = io(API_BASE_URL, {
       path: "/socket.io",
@@ -138,22 +139,28 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
 
     const handleConnect = () => {
       setConnected(true);
-      broadcast({ event: 'support:reconnect' });
+      broadcast({ event: 'support:resync' });
       refreshUnread().catch(() => {});
     };
-    const handleDisconnect = () => setConnected(false);
+    const handleDisconnect = () => {
+      requestSequence.current += 1;
+      setConnected(false);
+    };
     const handleError = (error: Error) => {
       setConnected(false);
       console.warn('[support] Socket connection failed:', error.message);
     };
 
     const handleSupportEvent = (payload?: SupportRealtimePayload) => {
+      if (payload?.event === "support:unread") {
+        invalidateSupport();
+        return;
+      }
       const message = payload?.message as { attachment?: string } | undefined;
       broadcast(message?.attachment ? {
         ...payload,
         message: { ...message, attachment: new URL(message.attachment, API_BASE_URL).href },
       } : payload ?? {});
-      invalidateSupport();
     };
 
     // Socket.IO is the fallback channel when browser push (FCM/VAPID) cannot
@@ -187,6 +194,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
     const handleVisibility = () => {
       if (document.visibilityState !== "visible") return;
       setSupportRevision(current => current + 1);
+      broadcast({ event: "support:resync" });
       refreshUnread().catch(() => {});
     };
     socket.on("connect", handleConnect);
@@ -198,8 +206,6 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
     socket.on("support:unread", handleSupportEvent);
     socket.on('support:presence', broadcast);
     document.addEventListener("visibilitychange", handleVisibility);
-    refreshUnread().catch(() => {});
-
     return () => {
       if (refreshTimer.current) {
         clearTimeout(refreshTimer.current);

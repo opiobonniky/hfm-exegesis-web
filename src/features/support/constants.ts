@@ -103,7 +103,7 @@ export const SUPPORT_HELP_TOPICS: SupportHelpTopic[] = [
   {
     id: "study",
     label: tt("Study tools"),
-    description: tt("Reading plans, journal, trivia, Lab and Strong's"),
+    description: tt("Reading plans, journal, Lab and Strong's"),
   },
   {
     id: "subscription",
@@ -276,17 +276,6 @@ export const SUPPORT_HELP_ITEMS: SupportHelpItem[] = [
     keywords: ["journal", "diary", "entry", "reflection", "write"],
     category: "content",
     link: { label: tt("Open Journal"), route: "journal" },
-  },
-  {
-    id: "trivia",
-    topic: "study",
-    question: tt("How does Bible Trivia work?"),
-    answer: tt(
-      "Pick a difficulty and answer questions to earn badges for milestones, streaks and exploration. Your best session and streak are kept on your account.",
-    ),
-    keywords: ["trivia", "quiz", "badges", "streak", "leaderboard", "score"],
-    category: "content",
-    link: { label: tt("Open Trivia"), route: "trivia" },
   },
   {
     id: "lab-strongs",
