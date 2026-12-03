@@ -69,6 +69,26 @@ function BulletList({ label, items }: { label: string; items?: string[] | null }
   );
 }
 
+function formatWordStudyLabel(surfaceText?: string | null) {
+  return surfaceText?.split(' - ', 1)[0]?.replace(/ \/ /g, ' -- ');
+}
+
+function formatWordStudyExplanation({ surfaceText, strongsId, customDefinition }: VerseExplanationDetail['wordStudies'][number]) {
+  const definition = customDefinition?.trim();
+  if (/^[ \t]*(?:Greek|Hebrew):/im.test(definition ?? '')) return definition;
+
+  const transliteration = surfaceText?.match(/ - (.+)$/)?.[1].trim();
+  if (!transliteration) return definition;
+
+  const prefix = strongsId?.trim().match(/^([GH])\d+[a-z]?(?:\s*\/\s*\1\d+[a-z]?)*$/i)?.[1];
+  if (!prefix) {
+    return [`${tt('Transliteration')}: ${transliteration}`, definition].filter(Boolean).join('\n');
+  }
+
+  const language = prefix.toUpperCase() === 'G' ? tt('Greek') : tt('Hebrew');
+  return [`${language}: ${transliteration}`, definition].filter(Boolean).join('\n');
+}
+
 export function VerseExplanationDetailContent({ item }: Props) {
   const navigate = useNavigate();
   const { lang } = useLanguage();
@@ -158,12 +178,15 @@ export function VerseExplanationDetailContent({ item }: Props) {
             {wordStudies?.length > 0 && (
               <Note title={`${tt("Strong's Word Studies")} (${wordStudies.length})`} wide>
                 <div className="prologue-card-grid">
-                  {wordStudies.map((study, index) => (
-                    <div key={index} className="prologue-note">
-                      <p className="prologue-prose"><strong>{study.surfaceText}</strong>{study.strongsId ? ` · ${study.strongsId}` : ''}</p>
-                      {study.customDefinition && <p className="prologue-prose">{study.customDefinition}</p>}
-                    </div>
-                  ))}
+                  {wordStudies.map((study, index) => {
+                    const explanation = formatWordStudyExplanation(study);
+                    return (
+                      <div key={index} className="prologue-note">
+                        <p className="prologue-prose"><strong>{formatWordStudyLabel(study.surfaceText)}</strong></p>
+                        {explanation && <p className="prologue-prose whitespace-pre-line">{explanation}</p>}
+                      </div>
+                    );
+                  })}
                 </div>
               </Note>
             )}
