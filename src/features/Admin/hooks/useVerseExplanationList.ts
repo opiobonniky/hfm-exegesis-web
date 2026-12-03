@@ -24,7 +24,7 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
   const restore = (location.state || null) as VerseExplanationListRestoreState | null;
   const [data, setData] = useState<PageData>({ items: [], totalCount: 0, page: 1, pageSize, totalPages: 0 });
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<"request" | "list-changed" | null>(null);
   const [revision, setRevision] = useState(0);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -38,7 +38,7 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setLoadError(false);
+    setLoadError(null);
     const load = async () => {
       try {
         const res = await adminApi.request("bible", "get-all-verses-explanation", {
@@ -61,8 +61,9 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
         const previousList = loadedList.current;
         if (page > 1 && previousList &&
           (previousList.totalCount !== totalCount || previousList.revision !== listRevision)) {
-          // Offsets from two different versions can overlap or skip cards.
-          setPage(1);
+          // Mixing versions can skip cards. Keep the current list visible
+          // until the reader explicitly refreshes it.
+          setLoadError("list-changed");
           return;
         }
         loadedList.current = { totalCount, revision: listRevision };
@@ -80,7 +81,7 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
         });
       } catch {
         if (!active) return;
-        setLoadError(true);
+        setLoadError("request");
       } finally {
         if (active) setLoading(false);
       }
@@ -93,7 +94,10 @@ export function useVerseExplanationList(pageSize = VERSE_EXPLANATION_PAGE_SIZE) 
     setPage(1);
     setRevision((current) => current + 1);
   }, []);
-  const retry = () => setRevision(current => current + 1);
+  const retry = () => {
+    if (loadError === "list-changed") refresh();
+    else setRevision(current => current + 1);
+  };
 
   const hasMore = data.page < data.totalPages;
   const loadMore = useCallback(() => {

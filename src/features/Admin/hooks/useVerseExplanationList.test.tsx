@@ -127,7 +127,7 @@ it("replaces the accumulated rows when a filter changes during a next-page reque
 it.each([
   { firstRevision: "before", nextRevision: "after", totalCount: 18 },
   { firstRevision: undefined, nextRevision: undefined, totalCount: 19 },
-])("reloads page one instead of joining different list snapshots (%j)", async ({ firstRevision, nextRevision, totalCount }) => {
+])("keeps the current cards when snapshots differ until an explicit refresh (%j)", async ({ firstRevision, nextRevision, totalCount }) => {
   const response = (ids: number[], count: number, listRevision?: string) => ({
     returnCode: 200,
     returnData: { explanations: ids.map(id => ({ id })), totalCount: count, totalPages: 2, listRevision },
@@ -140,11 +140,40 @@ it.each([
   const { result } = renderHook(useVerseExplanationList);
   await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([1, 2]));
   act(() => result.current.actions.loadMore());
+  await waitFor(() => expect(result.current.data.loadError).toBe("list-changed"));
+  expect(result.current.data.data.items.map(item => item.id)).toEqual([1, 2]);
+  expect(mocks.request.mock.calls.map(([, , body]) => body.page)).toEqual([1, 2]);
+  act(() => result.current.actions.retry());
   await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([4, 1]));
   expect(mocks.request.mock.calls.map(([, , body]) => body.page)).toEqual([1, 2, 1]);
   act(() => result.current.actions.loadMore());
   await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([4, 1, 2, 3]));
   expect(result.current.data.hasMore).toBe(false);
+});
+
+it("does not automatically reload or request more data after a snapshot mismatch", async () => {
+  mocks.request.mockImplementation(async (_route, _action, { page }) => ({
+    returnCode: 200,
+    returnData: {
+      explanations: [{ id: page }],
+      totalCount: 18,
+      totalPages: 2,
+      listRevision: `page-${page}`,
+    },
+  }));
+  const { result } = renderHook(useVerseExplanationList);
+  await waitFor(() => expect(result.current.data.loading).toBe(false));
+
+  act(() => result.current.actions.loadMore());
+  await waitFor(() => expect(result.current.data.loadError).toBe("list-changed"));
+
+  act(() => result.current.actions.loadMore());
+  expect(mocks.request.mock.calls.map(([, , body]) => body.page)).toEqual([1, 2]);
+  expect(result.current.data.data.items.map(item => item.id)).toEqual([1]);
+
+  act(() => result.current.actions.retry());
+  await waitFor(() => expect(result.current.data.loadError).toBeNull());
+  expect(mocks.request.mock.calls.at(-1)?.[2].page).toBe(1);
 });
 
 it("opens the detail by id and index in router state, not in the URL", async () => {

@@ -3,12 +3,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useScrollEnd } from "@/hooks/useScrollEnd";
 import { AdminCardGridSkeleton } from "./AdminCardGridSkeleton";
 import {
   useVerseExplanationList,
+  VERSE_EXPLANATION_PAGE_SIZE,
   type VerseExplanationListItem,
 } from "../hooks/useVerseExplanationList";
 import {
@@ -28,22 +28,29 @@ export function VerseExplanationsPageContent() {
   const h = { ...data, ...actions };
   const [deleteTarget, setDeleteTarget] =
     useState<VerseExplanationListItem | null>(null);
-  const watchEnd = h.hasMore && !h.loading && !h.loadError;
-  const endRef = useScrollEnd(watchEnd, h.loadMore);
-  // Coming back from a detail page: bring the record the admin opened back
-  // into view. If it lives on a later server page, load pages until it is in
-  // the list (the list stops itself when there is no more data).
-  const restoredRef = useRef(false);
+  // Restore nearby rows after returning from details. A record can move or
+  // disappear, so restoring it must not fetch the full list.
+  const restoration = useRef({ id: h.restoreId, found: false, requests: 0 });
   useEffect(() => {
-    if (restoredRef.current || h.restoreId == null) return;
+    if (restoration.current.id !== h.restoreId) {
+      restoration.current = { id: h.restoreId, found: false, requests: 0 };
+    }
+    if (restoration.current.found || h.restoreId == null || h.loading ||
+        h.search || h.bookName || h.chapter || h.creatorName) return;
     const target = document.getElementById(`verse-explanation-${h.restoreId}`);
     if (target) {
-      restoredRef.current = true;
+      restoration.current.found = true;
       target.scrollIntoView({ block: 'center' });
       return;
     }
-    if (h.hasMore && !h.loading && !h.loadError) h.loadMore();
-  }, [h.restoreId, h.data.items, h.hasMore, h.loading, h.loadError, h.loadMore]);
+    const maxRequests = h.restoreIndex == null ? 2
+      : Math.min(2, Math.floor(h.restoreIndex / VERSE_EXPLANATION_PAGE_SIZE));
+    if (h.hasMore && !h.loadError && restoration.current.requests < maxRequests) {
+      restoration.current.requests += 1;
+      h.loadMore();
+    }
+  }, [h.restoreId, h.restoreIndex, h.data.items, h.hasMore, h.loading, h.loadError, h.loadMore,
+    h.search, h.bookName, h.chapter, h.creatorName]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -80,9 +87,16 @@ export function VerseExplanationsPageContent() {
           />
         </div>
 
-        {h.page === 1 && h.loading ? (
+        {h.data.items.length > 0 ? (
+          <VerseExplanationTable
+            items={h.data.items}
+            onView={h.viewItem}
+            onEdit={h.editItem}
+            onDelete={setDeleteTarget}
+          />
+        ) : h.loading ? (
           <AdminCardGridSkeleton count={6} label={tt("Loading verse explanations…")} />
-        ) : h.page === 1 && h.loadError ? null : h.data.items.length === 0 ? (
+        ) : !h.loadError ? (
           <AdminEmptyState
             icon={<Lightbulb className="w-12 h-12" />}
             title={tt("No explanations found")}
@@ -93,24 +107,25 @@ export function VerseExplanationsPageContent() {
             }
             onAction={() => navigate("/admin/add-verse-explanation")}
           />
-        ) : (
-          <VerseExplanationTable
-            items={h.data.items}
-            onView={h.viewItem}
-            onEdit={h.editItem}
-            onDelete={setDeleteTarget}
-          />
-        )}
+        ) : null}
         {h.loadError && (
-          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
-            <p>{tt("Failed to load verse explanations")}</p>
-            <Button type="button" variant="outline" size="sm" onClick={h.retry}>{tt("Retry")}</Button>
+          <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
+            <p>{h.loadError === "list-changed"
+              ? tt("The list changed while loading. Refresh to see the latest explanations.")
+              : tt("Failed to load verse explanations")}</p>
+            <Button type="button" variant="outline" size="sm" onClick={h.retry}>
+              {h.loadError === "list-changed" ? tt("Refresh list") : tt("Retry")}
+            </Button>
           </div>
         )}
-        {h.page > 1 && h.loading && (
-          <AdminCardGridSkeleton count={3} label={tt("Loading more explanations…")} />
+        {h.hasMore && !h.loadError && (
+          <div className="mt-4 flex justify-center">
+            <Button type="button" variant="outline" disabled={h.loading} aria-busy={h.loading} onClick={h.loadMore}>
+              <LoaderCircle aria-hidden="true" className={h.loading ? "animate-spin" : "invisible"} />
+              {tt("Load more")}
+            </Button>
+          </div>
         )}
-        {watchEnd && <div ref={endRef} className="h-px" aria-hidden="true" />}
       </AdminPageContent>
 
       <VerseExplanationDeleteDialog
