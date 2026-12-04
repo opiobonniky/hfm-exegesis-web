@@ -26,6 +26,7 @@ type ListSnapshot = {
   data: PageData;
   filters: { search: string; bookName: string; chapter: string; creatorName: string };
   listRevision?: string;
+  nextCursor?: string | null;
   scrollTop: number;
 };
 let lastListVisit: ListSnapshot | null = null;
@@ -63,8 +64,8 @@ export function useVerseExplanationList(
   const [page, setPage] = useState(snapshot?.data.page ?? 1);
   const [deleting, setDeleting] = useState<number | null>(null);
   const filterKey = JSON.stringify([search, bookName, chapter, creatorName, pageSize]);
-  const loadedList = useRef<{ totalCount: number; revision?: string; filterKey: string } | null>(
-    snapshot ? { totalCount: snapshot.data.totalCount, revision: snapshot.listRevision, filterKey } : null,
+  const loadedList = useRef<{ totalCount: number; revision?: string; filterKey: string; nextCursor?: string | null } | null>(
+    snapshot ? { totalCount: snapshot.data.totalCount, revision: snapshot.listRevision, filterKey, nextCursor: snapshot.nextCursor } : null,
   );
   const requestKey = JSON.stringify([filterKey, page, revision]);
   const restoredRequest = useRef(snapshot ? requestKey : null);
@@ -78,6 +79,7 @@ export function useVerseExplanationList(
     setLoadError(null);
     const load = async () => {
       try {
+        const previousList = loadedList.current;
         const res = await adminApi.request(
           "bible",
           "get-all-verses-explanation",
@@ -85,6 +87,8 @@ export function useVerseExplanationList(
             page,
             pageSize,
             listPreview: true,
+            cursorPagination: true,
+            ...(page > 1 && previousList?.nextCursor && { cursor: previousList.nextCursor }),
             search: search || undefined,
             bookName: bookName || undefined,
             chapter: chapter || undefined,
@@ -103,19 +107,19 @@ export function useVerseExplanationList(
         const totalPages = rd?.totalPages ?? Math.ceil(totalCount / pageSize);
         const listRevision =
           typeof rd.listRevision === "string" ? rd.listRevision : undefined;
-        const previousList = loadedList.current;
+        const nextCursor = typeof rd.nextCursor === "string" || rd.nextCursor === null ? rd.nextCursor : undefined;
         if (
+          nextCursor === undefined &&
           page > 1 &&
           previousList &&
           (previousList.totalCount !== totalCount ||
             previousList.revision !== listRevision)
         ) {
-          // Mixing versions can skip cards. Keep the current list visible
-          // until the reader explicitly refreshes it.
+          // Older servers still use offsets during a rolling deployment.
           setLoadError("list-changed");
           return;
         }
-        loadedList.current = { totalCount, revision: listRevision, filterKey };
+        loadedList.current = { totalCount, revision: listRevision, filterKey, nextCursor };
         setData((previous) => {
           const seen = new Set(
             page === 1 ? [] : previous.items.map((item) => item.id),
@@ -160,7 +164,8 @@ export function useVerseExplanationList(
     else setRevision((current) => current + 1);
   };
 
-  const hasMore = data.page < data.totalPages;
+  const nextCursor = loadedList.current?.nextCursor;
+  const hasMore = nextCursor === undefined ? data.page < data.totalPages : nextCursor !== null;
   const loadMore = useCallback(() => {
     if (loading || loadError || !hasMore || searchInput.trim() !== search)
       return;
@@ -241,6 +246,7 @@ export function useVerseExplanationList(
           data,
           filters: { search, bookName, chapter, creatorName },
           listRevision: list.revision,
+          nextCursor: list.nextCursor,
           scrollTop: scrollRoot?.scrollTop ?? window.scrollY,
         };
       } else if (lastListVisit?.locationKey === location.key) {

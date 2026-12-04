@@ -177,6 +177,23 @@ it("does not automatically reload or request more data after a snapshot mismatch
   expect(mocks.request.mock.calls.at(-1)?.[2].page).toBe(1);
 });
 
+it("keeps appending with a cursor after the server count and revision change", async () => {
+  mocks.request
+    .mockResolvedValueOnce({ returnCode: 200, returnData: {
+      explanations: [{ id: 1 }], totalCount: 2, totalPages: 1, listRevision: "before", nextCursor: "page-two",
+    } })
+    .mockResolvedValueOnce({ returnCode: 200, returnData: {
+      explanations: [{ id: 1 }, { id: 2 }], totalCount: 3, totalPages: 1, listRevision: "after", nextCursor: null,
+    } });
+  const { result } = renderHook(useVerseExplanationList);
+  await waitFor(() => expect(result.current.data.hasMore).toBe(true));
+  act(() => result.current.actions.loadMore());
+  await waitFor(() => expect(result.current.data.data.items.map(item => item.id)).toEqual([1, 2]));
+  expect(mocks.request.mock.calls[1][2]).toMatchObject({ cursorPagination: true, cursor: "page-two" });
+  expect(result.current.data.loadError).toBeNull();
+  expect(result.current.data.hasMore).toBe(false);
+});
+
 it("opens the detail by id and index in router state, not in the URL", async () => {
   const { result } = renderHook(useVerseExplanationList);
   await waitFor(() => expect(result.current.data.loading).toBe(false));
