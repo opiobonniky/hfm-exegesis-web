@@ -20,10 +20,10 @@ const AdminDashboard = () => {
 
   return (
     <div
-      className="flex min-h-full flex-col bg-background p-3 sm:p-4 lg:px-6 lg:py-2 xl:py-4"
+      className="min-h-full bg-background px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 lg:flex-1 lg:gap-2 xl:gap-3">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 sm:gap-6">
         <AdminDashboardHeader name={userInfo?.firstName || userInfo?.username} />
         {data.loading && <span role="status" className="sr-only">{tt("Loading dashboard…")}</span>}
         {data.failed && (
@@ -33,12 +33,14 @@ const AdminDashboard = () => {
           </div>
         )}
         <AdminDashboardStats stats={data.stats} loading={data.loading} />
-        <div className="grid gap-3 lg:flex-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <AdminSignupRateCard stats={data.stats} loading={data.loading} />
           <AdminDashboardSummary stats={data.stats} loading={data.loading} />
         </div>
-        <AdminDashboardTools />
-        <AdminDashboardQuickActions />
+        <div className="grid gap-4 border-t pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+          <AdminDashboardTools />
+          <AdminDashboardQuickActions />
+        </div>
       </div>
     </div>
   );

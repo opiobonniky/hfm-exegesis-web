@@ -16,18 +16,18 @@ export function AdminDashboardSummary({ stats, loading }: { stats: AdminDashboar
   ];
 
   return (
-    <section aria-busy={loading} className="flex flex-col rounded-xl border bg-card p-3 sm:p-4">
-      <h2 className="flex items-center gap-2 font-sans text-sm font-bold">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
+    <section aria-busy={loading} className="flex flex-col rounded-xl border border-emerald-200/70 bg-card p-4 dark:border-emerald-500/25 sm:p-5">
+      <h2 className="flex items-center gap-2.5 font-sans text-base font-semibold">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
           <Layers className="h-4 w-4" aria-hidden="true" />
         </span>
         {tt("Quick Summary")}
       </h2>
-      <div className="mt-2 grid flex-1 divide-y">
+      <div className="mt-3 grid flex-1 auto-rows-fr divide-y">
         {items.map(({ label, count, icon: Icon, path }) => (
-          <Link key={path} to={path} className="flex min-h-11 min-w-0 items-center gap-2 px-1.5 py-1 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-            <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">{label}</span>
+          <Link key={path} to={path} className="flex min-h-12 min-w-0 items-center gap-2.5 px-1.5 py-2 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            <Icon className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+            <span className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">{label}</span>
             <div className="text-lg font-semibold leading-tight tabular-nums">
               {loading && !stats
                 ? <Skeleton aria-hidden="true" className="my-0.5 h-5 w-7 motion-reduce:animate-none" />

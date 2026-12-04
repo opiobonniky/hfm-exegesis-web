@@ -10,10 +10,10 @@ export function AdminDashboardHeader({ name }: { name?: string }) {
   const greeting = hour < 12 ? tt("Good morning") : hour < 18 ? tt("Good afternoon") : tt("Good evening");
 
   return (
-    <header className="flex flex-wrap items-end justify-between gap-2 border-b pb-3">
+    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
-        <h1 className="font-sans text-2xl font-semibold tracking-tight">{tt("Dashboard")}</h1>
-        <p className="mt-0.5 break-words text-sm text-muted-foreground">
+        <h1 className="font-sans text-2xl font-semibold tracking-tight sm:text-3xl">{tt("Dashboard")}</h1>
+        <p className="mt-1 break-words text-sm text-muted-foreground">
           <bdi>{greeting}{name ? <>, <bdi>{name}</bdi></> : null}</bdi>
         </p>
       </div>
