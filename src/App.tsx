@@ -13,7 +13,7 @@ import { SubscriptionExpiredHandler } from "@/components/SubscriptionExpiredHand
 import { RouteScrollManager } from "@/components/RouteScrollManager";
 import { PageSkeleton } from "@/components/ui/skeletons";
 import SplashScreen from "@/components/SplashScreen";
-import { Loader2 } from "lucide-react";
+import { AdminDashboardSkeleton } from "@/features/Admin/components/AdminDashboardSkeleton";
 import { useTheme } from "@/hooks/useTheme";
 import { PublicReadingPackCoordinator } from '@/components/PublicReadingPackCoordinator';
 import { preloadVersion } from "@/assets/bibleVersion/json/bibleVersions";
@@ -37,11 +37,7 @@ const AuthLoader = ({ children }: { children: React.ReactNode }) => {
   const { loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-      </div>
-    );
+    return <RouteLoader />;
   }
 
   return <>{children}</>;
@@ -83,7 +79,10 @@ const RoleAwareRoot = () => {
 
   return (
     <AppLayout>
-      <RouteSuspense featureName={userInfo?.userRole === 1 ? "Dashboard" : "My Dashboard"}>
+      <RouteSuspense
+        featureName={userInfo?.userRole === 1 ? "Dashboard" : "My Dashboard"}
+        loading={userInfo?.userRole === 1 ? <AdminDashboardSkeleton /> : undefined}
+      >
         <Dashboard />
       </RouteSuspense>
     </AppLayout>

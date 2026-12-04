@@ -12,6 +12,7 @@ import { routes } from './Routes/routes';
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useSupportRealtime } from '@/features/support/contexts/SupportRealtimeContext';
 import { APP_NAME } from '@/lib/branding';
+import { AdminDashboardSearch } from '@/features/Admin/components/AdminDashboardSearch';
 
 /**
  * Try to match the current pathname to a route config and return its title.
@@ -49,6 +50,8 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   const supportUnreadCount = userInfo?.userRole === 1
     ? adminUnreadCount
     : userUnreadCount;
+  const isAdminDashboard = userInfo?.userRole === 1 &&
+    (location.pathname === routes.landing.path || location.pathname === routes.adminDashboard.path);
 
   const pageTitle = useMemo(() => {
     if (location.pathname === routes.landing.path) {
@@ -91,16 +94,17 @@ export function AppLayout({ children }: { children?: ReactNode }) {
       <div className="h-dvh flex w-full overflow-hidden bg-background">
         <AppSidebar />
         <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
-          <header className="h-14 md:h-16 border-b border-border flex items-center px-4 lg:px-6 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+          <header className={`border-b border-border flex items-center px-4 lg:px-6 bg-background/80 backdrop-blur-sm sticky top-0 z-50 ${isAdminDashboard ? "h-12 shrink-0" : "h-14 md:h-16"}`}>
             <SidebarTrigger className="me-4">
               <Button variant="ghost" size="icon" className="h-8 w-8 md:h-10 md:w-10">
                 <Menu className="w-5 h-5 md:w-10 md:h-10" />
               </Button>
             </SidebarTrigger>
-            <h1 className="text-base md:text-lg font-semibold text-foreground">
-              {pageTitle}
-            </h1>
+            {!isAdminDashboard && (
+              <h1 className="text-base md:text-lg font-semibold text-foreground">{pageTitle}</h1>
+            )}
             <div className="ms-auto flex items-center gap-1">
+              {isAdminDashboard && <AdminDashboardSearch />}
               <button
                 onClick={() => navigate(userInfo?.userRole === 1 ? routes.adminSupport.path : routes.support.path)}
                 className="relative flex items-center justify-center w-8 h-8 rounded-lg hover:bg-muted transition-all active:scale-95"

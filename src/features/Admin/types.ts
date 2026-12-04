@@ -227,6 +227,20 @@ export interface VerseResource {
 
 // ─── Admin User Types ─────────────────────────────────────────────────────────
 
+export interface AdminDashboardMetrics {
+  totalUsers: number;
+  activeUsers: number;
+  verifiedUsers: number;
+  adminCount: number;
+  newUsersThisMonth: number;
+  newUsersToday: number;
+  totalPlans: number;
+  signupDailyAverage?: number;
+  dailySignups?: { date: string; count: number }[];
+  publishedDailyContent?: number;
+  activeSubscriptions?: number;
+}
+
 export interface AdminUser {
   id: string;
   username: string;

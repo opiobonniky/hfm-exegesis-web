@@ -1,29 +1,44 @@
 // AdminDashboard — thin page composing hook + components (no inline HTML)
 "use client";
 
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { tt } from "@/components/languages/hardcodedTranslate";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useAdminDashboardPage } from "../hooks/useAdminDashboardPage";
 import { AdminDashboardHeader } from "../components/AdminDashboardHeader";
 import { AdminDashboardStats } from "../components/AdminDashboardStats";
 import { AdminDashboardTools } from "../components/AdminDashboardTools";
 import { AdminDashboardQuickActions } from "../components/AdminDashboardQuickActions";
+import { AdminDashboardSummary } from "../components/AdminDashboardSummary";
+import { AdminSignupRateCard } from "../components/AdminSignupRateCard";
 
 const AdminDashboard = () => {
   const { data, actions } = useAdminDashboardPage();
-  const navigate = useNavigate();
+  const { userInfo } = useAuth();
   const { isRtl } = useLanguage();
 
   return (
     <div
-      className="relative min-h-full overflow-hidden bg-gray-100 p-4 sm:p-6 lg:p-8 dark:bg-background"
+      className="flex min-h-full flex-col bg-background p-3 sm:p-4 lg:px-6 lg:py-2 xl:py-4"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(58,91,117,0.12),transparent_34%),radial-gradient(circle_at_15%_35%,rgba(58,91,117,0.06),transparent_28%)] dark:bg-none" />
-      <div className="relative mx-auto max-w-[1600px] space-y-8">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 lg:flex-1 lg:gap-2 xl:gap-3">
+        <AdminDashboardHeader name={userInfo?.firstName || userInfo?.username} />
+        {data.loading && <span role="status" className="sr-only">{tt("Loading dashboard…")}</span>}
+        {data.failed && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-card p-3 text-sm">
+            {tt("Could not load dashboard statistics.")}
+            <Button type="button" variant="outline" size="sm" onClick={actions.loadStats}>{tt("Retry")}</Button>
+          </div>
+        )}
         <AdminDashboardStats stats={data.stats} loading={data.loading} />
-        <AdminDashboardTools onNavigate={navigate} />
-        <AdminDashboardQuickActions onNavigate={navigate} />
+        <div className="grid gap-3 lg:flex-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <AdminSignupRateCard stats={data.stats} loading={data.loading} />
+          <AdminDashboardSummary stats={data.stats} loading={data.loading} />
+        </div>
+        <AdminDashboardTools />
+        <AdminDashboardQuickActions />
       </div>
     </div>
   );
