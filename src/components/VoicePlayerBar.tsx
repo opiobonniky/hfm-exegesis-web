@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/languages/languageProvider";
 import type { TTSVoice } from "@/services/ttsService";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { localizeVoiceMetadata, localizeVoiceName } from "@/services/voiceLabels";
 
 interface SpeechItem {
   verseKey: string;
@@ -124,7 +125,7 @@ export default function VoicePlayerBar({
 }: VoicePlayerBarProps) {
   const [showVoicePicker, setShowVoicePicker] = useState(false);
   const [voiceSearch, setVoiceSearch] = useState("");
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4 pointer-events-none">
@@ -222,7 +223,7 @@ export default function VoicePlayerBar({
               }}
             >
               <PopoverTrigger asChild>
-                <ControlBtn title={selectedVoice?.name || tt("Voice")}>
+                <ControlBtn title={selectedVoice ? localizeVoiceName(selectedVoice.name, lang) : tt("Voice")}>
                   <Volume2 className="w-4 h-4" />
                 </ControlBtn>
               </PopoverTrigger>
@@ -238,15 +239,12 @@ export default function VoicePlayerBar({
                 </div>
                 <div className="max-h-48 overflow-y-auto">
                   {(() => {
-                    const filtered = voices.filter(
-                      (v) =>
-                        v.name
-                          .toLowerCase()
-                          .includes(voiceSearch.toLowerCase()) ||
-                        (v.category || "")
-                          .toLowerCase()
-                          .includes(voiceSearch.toLowerCase()),
-                    );
+                    const query = voiceSearch.trim().toLocaleLowerCase(lang);
+                    const filtered = voices.filter(voice => [
+                      voice.name, voice.voiceId, voice.category ?? "",
+                      localizeVoiceName(voice.name, lang),
+                      localizeVoiceMetadata(voice.category ?? "Neural", lang),
+                    ].some(value => value.toLocaleLowerCase(lang).includes(query)));
                     return filtered.length === 0 ? (
                       <p className="text-xs text-muted-foreground p-2 text-center">{tt("No voices found")}</p>
                     ) : (
@@ -260,14 +258,14 @@ export default function VoicePlayerBar({
                           }}
                           className={cn(
                             "w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors",
-                            selectedVoice?.name === v.name
+                            selectedVoice?.voiceId === v.voiceId
                               ? "bg-primary/10 text-primary font-medium"
                               : "text-foreground/80 hover:bg-muted",
                           )}
                         >
-                          <span className="block leading-tight">{v.name}</span>
+                          <span className="block leading-tight" translate="no">{localizeVoiceName(v.name, lang)}</span>
                           <span className="block text-[10px] text-muted-foreground">
-                            {v.category || tt("Neural")}{" "}
+                            <span translate="no">{localizeVoiceMetadata(v.category || "Neural", lang)}</span>{" "}
                             {v.source === "edge"
                               ? tt("(free)")
                               : v.source === "builtin"

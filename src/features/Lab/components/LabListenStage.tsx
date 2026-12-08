@@ -4,6 +4,8 @@ import { LISTEN_OPTIONS } from "../constants";
 import type { AudioPlayerState, AudioPlayerActions } from "@/hooks/useAudioPlayer";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayDigits } from '@/services/numberLocale/format';
+import { useLanguage } from "@/components/languages/languageProvider";
+import { localizeVoiceName } from "@/services/voiceLabels";
 
 interface Verse { verseNumber: number; text: string; }
 
@@ -28,6 +30,7 @@ export default function LabListenStage({
   passageRef, bookName, chapter, passageVerses, selectedRepeats, setSelectedRepeats,
   repeatCount, listenComplete, saving, audio, onStartListening, onAdvance, onReset, onSkip,
 }: Props) {
+  const { lang } = useLanguage();
   const selectedLabel = LISTEN_OPTIONS.find((o) => o.value === selectedRepeats)?.label || `${selectedRepeats}x`;
   const isPlaying = audio.isPlaying;
   const isPaused = audio.isPaused;
@@ -123,7 +126,9 @@ export default function LabListenStage({
                 <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Mic className="w-3 h-3" />
-                    {audio.selectedVoice?.name || tt("Default")}
+                    {audio.selectedVoice
+                      ? <span translate="no">{localizeVoiceName(audio.selectedVoice.name, lang)}</span>
+                      : tt("Default")}
                   </span>
                   <span className="flex items-center gap-1">
                     <Gauge className="w-3 h-3" />

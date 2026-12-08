@@ -1,6 +1,8 @@
 // VoiceSettings layout wrapper
 import { ReactNode } from "react";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { useLanguage } from "@/components/languages/languageProvider";
+import { localizeVoiceMetadata, localizeVoiceName } from "@/services/voiceLabels";
 
 interface VoiceSettingsLayoutProps {
   children: ReactNode;
@@ -152,6 +154,7 @@ interface VoiceGridCardProps {
 }
 
 export function VoiceGridCard({ voices, selectedId, onSelect }: VoiceGridCardProps) {
+  const { lang } = useLanguage();
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">{tt("Select Voice")}</p>
@@ -160,8 +163,8 @@ export function VoiceGridCard({ voices, selectedId, onSelect }: VoiceGridCardPro
           <button key={voice.id} onClick={() => onSelect(voice.id)}
             className={`flex items-center justify-between rounded-lg border p-3 text-left transition-colors ${selectedId === voice.id ? "border-primary bg-primary/5" : "hover:border-primary/50"}`}>
             <div>
-              <p className="font-medium text-sm">{voice.name}</p>
-              <p className="text-xs text-muted-foreground">{voice.gender} • {voice.accent}</p>
+              <p className="font-medium text-sm" translate="no">{localizeVoiceName(voice.name, lang)}</p>
+              <p className="text-xs text-muted-foreground" translate="no">{localizeVoiceMetadata(voice.gender, lang)} • {localizeVoiceMetadata(voice.accent, lang)}</p>
             </div>
             {selectedId === voice.id && (
               <svg className="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>

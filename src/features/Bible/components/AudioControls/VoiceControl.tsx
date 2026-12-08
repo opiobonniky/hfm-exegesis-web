@@ -6,6 +6,8 @@ import {
 import { cn } from "@/lib/utils";
 import type { TTSVoice } from "@/services/ttsService";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { useLanguage } from "@/components/languages/languageProvider";
+import { localizeVoiceName } from "@/services/voiceLabels";
 
 interface VoiceControlProps {
   voices: TTSVoice[];
@@ -15,6 +17,7 @@ interface VoiceControlProps {
 
 export function VoiceControl({ voices, selectedVoice, onVoiceChange }: VoiceControlProps) {
   const [open, setOpen] = useState(false);
+  const { lang } = useLanguage();
 
   return (
     <section className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/70 p-3">
@@ -30,7 +33,9 @@ export function VoiceControl({ voices, selectedVoice, onVoiceChange }: VoiceCont
               aria-label={tt("Select voice")}
               className="mt-0.5 flex max-w-full items-center gap-1 text-start text-xs font-semibold text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="truncate">{selectedVoice?.name || tt("Default")}</span>
+              <span className="truncate" translate={selectedVoice ? "no" : undefined}>
+                {selectedVoice ? localizeVoiceName(selectedVoice.name, lang) : tt("Default")}
+              </span>
               <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
             </button>
           </PopoverTrigger>
@@ -54,7 +59,7 @@ export function VoiceControl({ voices, selectedVoice, onVoiceChange }: VoiceCont
                       "bg-primary/10 font-semibold text-primary",
                   )}
                 >
-                  {voice.name}
+                  <span translate="no">{localizeVoiceName(voice.name, lang)}</span>
                 </button>
               ))}
             </div>

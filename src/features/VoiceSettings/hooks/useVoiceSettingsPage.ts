@@ -13,14 +13,14 @@ export interface VoiceSettingsData {
   pitch: number;
 }
 export const EDGE_VOICES = [
-  { id: "en-US-JennyNeural", name: "Jenny", gender: "Female", accent: "US" },
-  { id: "en-US-GuyNeural", name: "Guy", gender: "Male", accent: "US" },
-  { id: "en-US-AriaNeural", name: "Aria", gender: "Female", accent: "US" },
-  { id: "en-US-DavisNeural", name: "Davis", gender: "Male", accent: "US" },
-  { id: "en-GB-SoniaNeural", name: "Sonia", gender: "Female", accent: "British" },
-  { id: "en-GB-RyanNeural", name: "Ryan", gender: "Male", accent: "British" },
-  { id: "en-AU-NatashaNeural", name: "Natasha", gender: "Female", accent: "Australian" },
-  { id: "en-IE-EmilyNeural", name: "Emily", gender: "Female", accent: "Irish" },
+  { id: "en-US-JennyNeural", name: "Jenny", gender: "Female", accent: "American English" },
+  { id: "en-US-GuyNeural", name: "Guy", gender: "Male", accent: "American English" },
+  { id: "en-US-AriaNeural", name: "Aria", gender: "Female", accent: "American English" },
+  { id: "en-US-DavisNeural", name: "Davis", gender: "Male", accent: "American English" },
+  { id: "en-GB-SoniaNeural", name: "Sonia", gender: "Female", accent: "British English" },
+  { id: "en-GB-RyanNeural", name: "Ryan", gender: "Male", accent: "British English" },
+  { id: "en-AU-NatashaNeural", name: "Natasha", gender: "Female", accent: "Australian English" },
+  { id: "en-IE-EmilyNeural", name: "Emily", gender: "Female", accent: "Irish English" },
 ];
 export const EDGE_VOICE_OPTIONS = EDGE_VOICES.map((v) => ({ id: v.id, name: v.name, gender: v.gender, accent: v.accent }));
 export const RATE_SNAPS = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
