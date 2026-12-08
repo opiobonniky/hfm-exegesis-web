@@ -77,6 +77,7 @@ export interface MappedExplanationFields {
 
 /** Shape of the records nested inside a VerseExplanation returned by the API */
 interface VerseExplanationRecord {
+  takeaways?: unknown;
   exegesis?: { explanationText?: string; applicationText?: string };
   studyMetadata?: {
     introduction?: string;
@@ -234,7 +235,10 @@ export function useAddDailyVerse() {
         .filter(Boolean)
         .join("\n");
       const crossReferences = serializeReferences(parseReferences(d?.crossReferences));
-      const takeaways = JSON.stringify(parseTakeaways(d?.studyMetadata?.takeaways ?? study.takeaways));
+      const studyTakeaways = parseTakeaways(study.takeaways).filter(item => item.trim());
+      const takeaways = JSON.stringify(studyTakeaways.length
+        ? studyTakeaways
+        : parseTakeaways(d?.takeaways).filter(item => item.trim()));
 
       return {
         explanation: exegesis.explanationText || "",
@@ -262,8 +266,11 @@ export function useAddDailyVerse() {
       setExplanationSource(null);
       setExplanationApplied(false);
       setExplanationError(false);
+      setExplanationLoading(false);
       return;
     }
+    setExplanationSource(null);
+    setExplanationApplied(false);
     setExplanationLoading(true);
     setExplanationError(false);
     sendPostRequest("bible", "get-verse-explanation", {
@@ -301,25 +308,18 @@ export function useAddDailyVerse() {
 
   // Fill only fields the user hasn't typed into yet.
   const applyFieldsIfEmpty = (fields: MappedExplanationFields) => {
-    if (fields.explanation && !explanation) setExplanation(fields.explanation);
-    if (fields.application && !application) setApplication(fields.application);
-    if (fields.verseIntroduction && !verseIntroduction)
-      setVerseIntroduction(fields.verseIntroduction);
-    if (fields.backgroundAuthor && !backgroundAuthor)
-      setBackgroundAuthor(fields.backgroundAuthor);
-    if (fields.backgroundBook && !backgroundBook)
-      setBackgroundBook(fields.backgroundBook);
-    if (fields.backgroundContext && !backgroundContext)
-      setBackgroundContext(fields.backgroundContext);
-    if (fields.finalThoughts && !finalThoughts)
-      setFinalThoughts(fields.finalThoughts);
-    if (fields.wordStudies && !wordStudies) setWordStudies(fields.wordStudies);
-    if (fields.practicalApplications && !practicalApplications)
-      setPracticalApplications(fields.practicalApplications);
-    if (fields.keyThemes && !keyThemes) setKeyThemes(fields.keyThemes);
-    if (fields.crossReferences && !crossReferences)
-      setCrossReferences(fields.crossReferences);
-    if (fields.takeaways && !takeaways) setTakeaways(fields.takeaways);
+    setExplanation(current => current || fields.explanation);
+    setApplication(current => current || fields.application);
+    setVerseIntroduction(current => current || fields.verseIntroduction);
+    setBackgroundAuthor(current => current || fields.backgroundAuthor);
+    setBackgroundBook(current => current || fields.backgroundBook);
+    setBackgroundContext(current => current || fields.backgroundContext);
+    setFinalThoughts(current => current || fields.finalThoughts);
+    setWordStudies(current => current || fields.wordStudies);
+    setPracticalApplications(current => current || fields.practicalApplications);
+    setKeyThemes(current => current || fields.keyThemes);
+    setCrossReferences(current => current || fields.crossReferences);
+    setTakeaways(current => parseTakeaways(current).length ? current : fields.takeaways);
   };
 
   // Overwrite all mapped fields with the loaded explanation content.
@@ -587,12 +587,10 @@ export function useAddDailyVerse() {
   );
 
   const viewExisting = useCallback(() => {
-    const existing = conflictDialog.conflict?.existing;
+    const verseId = conflictDialog.conflict?.existing?.id;
     closeConflict();
-    if (existing) {
-      navigate(
-        `${routes.dailyVerseDetail.path}?verse=${encodeURIComponent(JSON.stringify(existing))}`,
-      );
+    if (verseId) {
+      navigate(routes.dailyVerseDetail.path, { state: { verseId } });
       return;
     }
     navigate(routes.adminDailyVerses.path);

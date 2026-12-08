@@ -69,6 +69,7 @@ export const getDeviceInfo = () => {
 };
 
 export const getClientIP = async (): Promise<string> => {
+  if (import.meta.env.VITE_SAME_ORIGIN_API === "true") return "";
   try {
     const response = await fetch("https://api.ipify.org?format=json");
     const data = await response.json();

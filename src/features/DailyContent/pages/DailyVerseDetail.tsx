@@ -1,93 +1,87 @@
 // DailyVerseDetail — read-only detail view for a daily verse
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Lightbulb, Tag, Layers, BookMarked } from "lucide-react";
-import {
-  DailyContentDetailHeader,
-  DailyContentDetailEmpty,
-  DailyContentDetailMeta,
-  TextBlock,
-  ListBlock,
-  WordStudiesBlock,
-  DetailSection,
-  VerseTextDisplay,
-  DetailTitleBlock,
-  DetailPageLayout,
-  DetailPageInner,
-} from "../components";
-import { parseList } from "../helpers/contentDetailHelpers";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { BookOpen } from "lucide-react";
+import { routes } from "@/components/Routes/routes";
+import VerseExplanationDetailHeader from "@/features/Admin/components/VerseExplanationDetailHeader";
+import { adminApi } from "@/features/Admin/services/adminApi";
+import BookOverviewLoading from "@/features/Bible/components/BookOverviewLoading";
+import { DailyContentDetailEmpty } from "../components/DailyContentDetailEmpty";
+import { DailyVerseStudy } from "../components/DailyVerseStudy";
+import { referenceLabel } from "../helpers/editorContent";
 import { tt } from '@/components/languages/hardcodedTranslate';
-import { referenceLabel } from '../helpers/editorContent';
-import { usePassagePreview } from '../hooks/usePassagePreview';
+import type { DailyVerseItem, DailyVerseResponse } from "../types";
+import "@/features/Bible/theme/bookOverview.css";
+
+function parseId(value: unknown): number | undefined {
+  if (typeof value !== "number" && (typeof value !== "string" || !/^\d+$/.test(value))) return;
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
 
 export default function DailyVerseDetail() {
+  const { key, state } = useLocation();
+  return <DailyVerseDetailRecord key={key} id={parseId(state?.verseId)} />;
+}
+
+type DetailState = { status: "loading" | "missing" | "failed" } | { status: "ready"; verse: DailyVerseItem };
+
+function DailyVerseDetailRecord({ id }: { id?: number }) {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [attempt, setAttempt] = useState(0);
+  const [detail, setDetail] = useState<DetailState>({ status: id ? "loading" : "missing" });
+  const goBack = () => {
+    if (id) navigate(-1);
+    else navigate(routes.adminDailyVerses.path);
+  };
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    void adminApi.request<DailyVerseResponse>(
+      "admin", "get-all-daily-verses", { id, size: 1 }, { includeLanguage: false },
+    ).then(response => {
+      if (!active) return;
+      if (response?.returnCode === 404) {
+        setDetail({ status: "missing" });
+      } else if (response?.returnCode !== 200 || !Array.isArray(response.returnData?.content)) {
+        setDetail({ status: "failed" });
+      } else {
+        const verse = response.returnData.content.find(item => parseId(item.id) === id);
+        setDetail(verse ? { status: "ready", verse } : { status: "missing" });
+      }
+    }).catch(() => { if (active) setDetail({ status: "failed" }); });
+    return () => { active = false; };
+  }, [id, attempt]);
 
-  const verseParam = params.get("verse");
-  let verse: any = null;
-  try { verse = verseParam ? JSON.parse(verseParam) : null; } catch { /* invalid */ }
-  const preview = usePassagePreview(verse?.bookName || '', verse?.chapter || '', verse?.verseNumber || '', verse?.verseEnd, verse?.bibleVersion || 'BSB');
-
-  if (!verse) {
+  const verse = detail.status === "ready" ? detail.verse : null;
+  const failed = detail.status === "failed";
+  if (detail.status !== "loading" && !verse) {
     return (
       <DailyContentDetailEmpty
         icon={BookOpen}
-        title={tt("Verse not found")}
-        message="No verse data was provided."
-        onBack={() => navigate(-1)}
+        title={failed ? tt("Failed to load content") : tt("Verse not found")}
+        message={failed ? tt("Please try again.") : tt("No verse data was provided.")}
+        onBack={goBack}
+        onRetry={failed ? () => {
+          setDetail({ status: "loading" });
+          setAttempt(previous => previous + 1);
+        } : undefined}
       />
     );
   }
 
-   const reference = referenceLabel(verse);
-
+  const reference = verse ? referenceLabel(verse) : "";
   return (
-    <DetailPageLayout>
-      <DailyContentDetailHeader
-        title={tt("Daily Verse Detail")}
-        subtitle={reference}
-        onBack={() => navigate(-1)}
-        onEdit={() => navigate(`/add-daily-verse`, { state: { verse } })}
+    <div className="book-prologue-view consumer-book-overview flex h-full flex-col">
+      <VerseExplanationDetailHeader
+        reference={reference}
+        title={tt("Daily Verse")}
+        onBack={goBack}
+        onEdit={verse ? () => navigate(routes.addDailyVerse.path, { state: { verse } }) : undefined}
       />
-
-      <DetailPageInner>
-        <DetailTitleBlock title={reference}>
-          <DailyContentDetailMeta
-            isPublished={verse.isPublished}
-            extraBadge={verse.bibleVersion}
-            displayDate={verse.displayDate}
-            createdOn={verse.createdOn}
-            updatedOn={verse.updatedOn}
-          />
-        </DetailTitleBlock>
-
-        {(preview.text || verse.verseText) && <VerseTextDisplay text={preview.text || verse.verseText} />}
-
-        <DetailSection>
-          <TextBlock label={tt("Explanation")} value={verse.explanation} icon={Lightbulb} />
-          <TextBlock label={tt("Application")} value={verse.application} icon={Tag} />
-          <TextBlock label={tt("Verse Introduction")} value={verse.verseIntroduction} icon={BookMarked} />
-          <TextBlock label={tt("Learn More")} value={verse.learnMore} icon={Layers} />
-        </DetailSection>
-
-        {(verse.backgroundAuthor || verse.backgroundBook || verse.backgroundContext) && (
-          <DetailSection title={tt("Background")}>
-            <TextBlock label={tt("Author")} value={verse.backgroundAuthor} />
-            <TextBlock label={tt("Book")} value={verse.backgroundBook} />
-            <TextBlock label={tt("Context")} value={verse.backgroundContext} />
-          </DetailSection>
-        )}
-
-        <WordStudiesBlock value={verse.wordStudies} />
-
-        <DetailSection>
-          <ListBlock label={tt("Practical Applications")} items={parseList(verse.practicalApplications)} icon={Lightbulb} />
-          <ListBlock label={tt("Key Themes")} items={parseList(verse.keyThemes)} icon={Tag} />
-          <ListBlock label={tt("Cross References")} items={parseList(verse.crossReferences)} icon={Layers} />
-          <TextBlock label={tt("Final Thoughts")} value={verse.finalThoughts} />
-          <ListBlock label={tt("Takeaways")} items={parseList(verse.takeaways)} icon={BookMarked} />
-        </DetailSection>
-      </DetailPageInner>
-    </DetailPageLayout>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {verse ? <DailyVerseStudy verse={verse} reference={reference} /> : <BookOverviewLoading />}
+      </div>
+    </div>
   );
 }

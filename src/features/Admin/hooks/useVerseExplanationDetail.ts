@@ -57,11 +57,11 @@ export function useVerseExplanationDetail() {
     setItem(null);
     setLoading(true);
 
-    const loadByReference = () => adminApi.request("bible", "get-verse-explanation", {
+    const loadByReference = () => adminApi.request("bible", "get-verse-explanation-for-edit", {
       bookName,
       chapter,
       verseNumber,
-    });
+    }, { includeLanguage: false });
 
     const load = async () => {
       let res = id != null

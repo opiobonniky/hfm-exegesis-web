@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { toast } from "@/hooks/use-toast";
 import { auth } from "@/firebaseConfiguration/config";
-import { sendPostRequest } from "@/services/api";
+import { sendPostRequest, USE_WEB_SESSION } from "@/services/api";
 import { APP_NAME } from "@/lib/branding";
 import {
   disableWebPush,
@@ -75,6 +75,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         setLoading(true);
         const token = localStorage.getItem(TOKEN_KEY);
         const userStr = localStorage.getItem(USER_KEY);
+        if (USE_WEB_SESSION && token && !token.startsWith("web.")) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          return;
+        }
 
         if (token && userStr) {
           const parsed = JSON.parse(userStr);
@@ -225,6 +230,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       // Keep the backend token available while unregistering this device's push token.
       await Promise.allSettled([disableWebPush(false), signOut(auth)]);
+      if (USE_WEB_SESSION && localStorage.getItem(TOKEN_KEY)) await sendPostRequest("auth", "logout");
     } finally {
       await clearLegacyPrivateCaches();
       sessionStorage.removeItem(GUEST_SESSION_KEY);

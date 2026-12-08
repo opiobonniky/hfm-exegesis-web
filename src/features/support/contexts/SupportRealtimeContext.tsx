@@ -13,6 +13,11 @@ import { APP_NAME } from "@/lib/branding";
 import { API_BASE_URL } from "@/services/api";
 import type { SupportTicketDetail, SupportUnreadSummary } from '../types';
 
+function supportAttachmentUrl(path: string) {
+  if (API_BASE_URL === "/api" && path.startsWith("/") && !path.startsWith("//")) return `${API_BASE_URL}${path}`;
+  return new URL(path, new URL(API_BASE_URL, window.location.origin)).href;
+}
+
 /** Raw envelope every support socket event carries. Message events include the
  *  new message; unread/ticket events carry only the ticket summary; receipt
  *  events carry `messageIds`. */
@@ -65,7 +70,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
         const ticket = result.data as SupportTicketDetail;
         resolve({ ticket: { ...ticket, messages: ticket.messages.map(message => ({
           ...message,
-          attachment: message.attachment ? new URL(message.attachment, API_BASE_URL).href : null,
+          attachment: message.attachment ? supportAttachmentUrl(message.attachment) : null,
         })) }, presence: result.presence });
       });
     });
@@ -119,7 +124,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
     setAdminUnreadCount(0);
     if (!isAuthenticated || !userInfo?.token) return;
 
-    let socket: Socket | null = io(API_BASE_URL, {
+    let socket: Socket | null = io(API_BASE_URL === "/api" ? window.location.origin : API_BASE_URL, {
       path: "/socket.io",
       transports: ["polling", "websocket"],
       auth: { token: userInfo.token },
@@ -159,7 +164,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
       const message = payload?.message as { attachment?: string } | undefined;
       broadcast(message?.attachment ? {
         ...payload,
-        message: { ...message, attachment: new URL(message.attachment, API_BASE_URL).href },
+        message: { ...message, attachment: supportAttachmentUrl(message.attachment) },
       } : payload ?? {});
     };
 

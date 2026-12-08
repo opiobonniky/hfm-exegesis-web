@@ -53,6 +53,31 @@ async function filledForm(editing = false) {
 }
 
 describe('daily verse editor', () => {
+  it.each([
+    { studyMetadata: { takeaways: ['First\nsecond paragraph', 'Another takeaway'] } },
+    { studyMetadata: { takeaways: [] }, takeaways: ['First\nsecond paragraph', 'Another takeaway'] },
+  ])('copies takeaways into a new verse and includes them on save', async source => {
+    mocks.post.mockImplementation(async (_area, action) => action === 'get-verse-explanation'
+      ? { returnCode: 200, returnData: source }
+      : { returnCode: 200 });
+    const { result } = await filledForm();
+    await waitFor(() => expect(JSON.parse(result.current.data.takeaways)).toEqual(['First\nsecond paragraph', 'Another takeaway']));
+    vi.useFakeTimers();
+    await act(async () => result.current.actions.handleSave());
+    expect(JSON.parse(mocks.post.mock.lastCall?.[2].takeaways)).toEqual(['First\nsecond paragraph', 'Another takeaway']);
+  });
+
+  it('does not overwrite a takeaway entered while the explanation is loading', async () => {
+    let finish!: (response: object) => void;
+    mocks.post.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const { result } = await filledForm();
+    act(() => result.current.actions.setTakeaways('["My own takeaway"]'));
+    await act(async () => finish({ returnCode: 200, returnData: { takeaways: ['Imported takeaway'] } }));
+    expect(JSON.parse(result.current.data.takeaways)).toEqual(['My own takeaway']);
+    act(() => result.current.actions.applyExplanation(result.current.data.explanationSource!));
+    expect(JSON.parse(result.current.data.takeaways)).toEqual(['Imported takeaway']);
+  });
+
   it('blocks blank added rows, then preserves takeaway paragraphs after correction', async () => {
     const { result } = await filledForm();
     act(() => {
@@ -144,10 +169,7 @@ describe('daily verse editor', () => {
     expect(result.current.data.conflictDialog.open).toBe(false);
 
     expect(mocks.navigate).toHaveBeenCalledTimes(1);
-    const target = mocks.navigate.mock.calls[0][0] as string;
-    expect(target.startsWith('/daily-verse-detail?verse=')).toBe(true);
-    const encoded = target.slice('/daily-verse-detail?verse='.length);
-    expect(JSON.parse(decodeURIComponent(encoded))).toEqual(existing);
+    expect(mocks.navigate).toHaveBeenCalledWith('/daily-verse-detail', { state: { verseId: 7 } });
   });
 
   it('falls back to Daily Content when no existing verse is attached', async () => {

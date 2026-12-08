@@ -82,7 +82,7 @@ export function useVerseExplanationList(
         const previousList = loadedList.current;
         const res = await adminApi.request(
           "bible",
-          "get-all-verses-explanation",
+          "get-admin-verses-explanations",
           {
             page,
             pageSize,

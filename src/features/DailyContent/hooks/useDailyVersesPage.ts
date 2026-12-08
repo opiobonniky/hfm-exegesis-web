@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { adminApi } from '@/features/Admin/services/adminApi';
 import type { DailyItem } from '@/features/Admin/types';
-import { PAGE_SIZE } from '@/features/Admin/constants';
+import { PAGE_SIZE } from '@/features/Admin/constants/dailyContent';
 import { routes } from '@/components/Routes/routes';
 import { tt } from '@/components/languages/hardcodedTranslate';
 
@@ -85,20 +85,19 @@ export function useDailyVersesPage() {
     } catch { toast({ title: tt('Delete failed'), variant: 'destructive' }); }
     finally { setDeleting(false); }
   };
-  const openVerse = async (id: number, edit: boolean) => {
+  const editVerse = async (id: number) => {
     try {
       const result = await adminApi.request('admin', 'get-all-daily-verses', { id, size: 1 }, { includeLanguage: false });
       const verse = result?.returnData?.content?.[0];
       if (result?.returnCode !== 200 || !verse) throw new Error('Verse unavailable');
-      if (edit) navigate(routes.addDailyVerse.path, { state: { verse } });
-      else navigate(`${routes.dailyVerseDetail.path}?verse=${encodeURIComponent(JSON.stringify(verse))}`);
+      navigate(routes.addDailyVerse.path, { state: { verse } });
     } catch { toast({ title: tt('Failed to load content'), variant: 'destructive' }); }
   };
   return { content, total, page, hasMore, loadMore, loadError, retry, startDate, endDate, changeStartDate, changeEndDate, loading, deleteTarget,
     bookName, chapter, search: searchInput, changeBook, changeChapter, changeSearch: setSearchInput, clearFilters,
     setDeleteTarget, deleting, confirmDelete,
     add: () => navigate(routes.addDailyVerse.path),
-    edit: (verse: DailyItem) => openVerse(verse.id, true),
-    view: (verse: DailyItem) => openVerse(verse.id, false),
+    edit: (verse: DailyItem) => editVerse(verse.id),
+    view: (verse: DailyItem) => navigate(routes.dailyVerseDetail.path, { state: { verseId: verse.id } }),
   };
 }

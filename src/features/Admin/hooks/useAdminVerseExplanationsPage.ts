@@ -12,7 +12,7 @@ export function useAdminVerseExplanationsPage() {
   const navigate = useNavigate();
   const { data: crudData, actions: crudActions } = useAdminCrud<VerseExplanation>({
     route: "bible",
-    listAction: "get-all-verses-explanation",
+    listAction: "get-admin-verses-explanations",
     saveAction: "add-verse-explanation",
     deleteAction: "delete-verse-explanation",
     listKey: "explanations",

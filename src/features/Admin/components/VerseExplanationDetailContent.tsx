@@ -70,27 +70,26 @@ function BulletList({ label, items }: { label: string; items?: string[] | null }
   );
 }
 
-function formatWordStudyLabel(surfaceText?: string | null) {
-  return surfaceText?.split(' - ', 1)[0]?.replace(/ \/ /g, ' -- ');
-}
-
-function formatWordStudyExplanation(
+function formatWordStudy(
   { surfaceText, customDefinition }: VerseExplanationDetail['wordStudies'][number],
   strongsIds: string[],
 ) {
+  const surface = surfaceText?.trim() ?? '';
+  // The last spaced dash separates the transliteration from the surface label.
+  // Keep hyphens inside words and double dashes used between synonyms.
+  const separator = [...surface.matchAll(/[ \t]+[-–—][ \t]+/g)].at(-1);
+  const label = (separator ? surface.slice(0, separator.index) : surface).replace(/[ \t]+\/[ \t]+/g, ' -- ');
+  const transliteration = separator && surface.slice(separator.index + separator[0].length).trim();
   const definition = customDefinition?.trim();
-  if (/^[ \t]*(?:Greek|Hebrew):/im.test(definition ?? '')) return definition;
-
-  const transliteration = surfaceText?.match(/ - (.+)$/)?.[1].trim();
-  if (!transliteration) return definition;
-
-  const prefix = strongsIds[0]?.[0];
-  if (!prefix || !strongsIds.every(id => id.startsWith(prefix))) {
-    return [`${tt('Transliteration')}: ${transliteration}`, definition].filter(Boolean).join('\n');
+  if (!transliteration || /^[ \t]*(?:Greek|Hebrew|Transliteration):/im.test(definition ?? '')) {
+    return { label, explanation: definition };
   }
 
-  const language = prefix === 'G' ? tt('Greek') : tt('Hebrew');
-  return [`${language}: ${transliteration}`, definition].filter(Boolean).join('\n');
+  const prefix = strongsIds[0]?.[0];
+  const language = prefix && strongsIds.every(id => id.startsWith(prefix))
+    ? (prefix === 'G' ? tt('Greek') : tt('Hebrew'))
+    : tt('Transliteration');
+  return { label, explanation: [`${language}: ${transliteration}`, definition].filter(Boolean).join('\n') };
 }
 
 export function VerseExplanationDetailContent({ item }: Props) {
@@ -184,11 +183,11 @@ export function VerseExplanationDetailContent({ item }: Props) {
                 <div className="prologue-card-grid">
                   {wordStudies.map((study, index) => {
                     const strongsIds = strongsTokens(studyStrongsText(study));
-                    const explanation = formatWordStudyExplanation(study, strongsIds);
+                    const { label, explanation } = formatWordStudy(study, strongsIds);
                     return (
                       <div key={index} className="prologue-note">
                         <p className="prologue-prose flex flex-wrap items-center gap-2">
-                          <strong>{formatWordStudyLabel(study.surfaceText)}</strong>
+                          <strong>{label}</strong>
                           {strongsIds.map(id => (
                             <span key={id} dir="ltr" translate="no" className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                               {id}

@@ -54,17 +54,19 @@ it('combines selected book and chapter with debounced general search', async () 
   expect(mocks.request.mock.lastCall?.[2]).toEqual({ page: 0, size: expect.any(Number), smartDefault: false, listPreview: true });
 });
 
-it('loads the full verse by ID only when opening it', async () => {
+it('passes only the ID to View and fetches full content for Edit', async () => {
   const { result } = renderHook(useDailyVersesPage);
   await waitFor(() => expect(result.current.loading).toBe(false));
   const verse = { id: 1, displayDate: '2026-11-21', isPublished: true };
   act(() => result.current.add());
   expect(mocks.navigate).toHaveBeenLastCalledWith('/add-daily-verse');
+  mocks.request.mockClear();
+  act(() => result.current.view(verse));
+  expect(mocks.navigate).toHaveBeenLastCalledWith('/daily-verse-detail', { state: { verseId: 1 } });
+  expect(mocks.request).not.toHaveBeenCalled();
   const fullVerse = { ...verse, wordStudies: 'Full content' };
   mocks.request.mockResolvedValue({ returnCode: 200, returnData: { content: [fullVerse] } });
   await act(() => result.current.edit(verse));
   expect(mocks.request).toHaveBeenLastCalledWith('admin', 'get-all-daily-verses', { id: 1, size: 1 }, { includeLanguage: false });
   expect(mocks.navigate).toHaveBeenLastCalledWith('/add-daily-verse', { state: { verse: fullVerse } });
-  await act(() => result.current.view(verse));
-  expect(mocks.navigate.mock.calls.at(-1)?.[0]).toMatch(/^\/daily-verse-detail\?verse=/);
 });

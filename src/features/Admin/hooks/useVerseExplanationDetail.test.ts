@@ -75,11 +75,11 @@ it('loads the passage from router state, not the URL path', async () => {
 
   await waitFor(() => expect(result.current.data.loading).toBe(false));
 
-  expect(mocks.request).toHaveBeenCalledWith('bible', 'get-verse-explanation', {
+  expect(mocks.request).toHaveBeenCalledWith('bible', 'get-verse-explanation-for-edit', {
     bookName: 'Ecclesiastes',
     chapter: 3,
     verseNumber: 11,
-  });
+  }, { includeLanguage: false });
   expect(result.current.data.item).toMatchObject({ id: 42, verseNumber: 11 });
   await waitFor(() =>
     expect(result.current.data.item?.verseText).toBe('He has made everything beautiful.'),
@@ -117,11 +117,11 @@ it('falls back to the passage when the id lookup fails', async () => {
   await waitFor(() => expect(result.current.data.loading).toBe(false));
 
   expect(mocks.request).toHaveBeenNthCalledWith(1, 'bible', 'get-verse-explanation-for-edit', { id: '42' }, { includeLanguage: false });
-  expect(mocks.request).toHaveBeenNthCalledWith(2, 'bible', 'get-verse-explanation', {
+  expect(mocks.request).toHaveBeenNthCalledWith(2, 'bible', 'get-verse-explanation-for-edit', {
     bookName: 'Ecclesiastes',
     chapter: 3,
     verseNumber: 11,
-  });
+  }, { includeLanguage: false });
   expect(result.current.data.item).toMatchObject({ id: 42 });
 });
 

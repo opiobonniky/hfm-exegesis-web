@@ -104,6 +104,8 @@ h2 { font-size: clamp(1.85rem, 4vw, 3.25rem); letter-spacing: -.04em; }
 .closing { background: var(--dark); color: #fff; }
 .closing .cta { margin-top: 1.4rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem; padding-block: 1rem; font-size: .9rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.footer-links a { padding-block: .25rem; }
 #signup-toast { position: fixed; z-index: 6; inset: .75rem .75rem auto auto; display: flex; align-items: center; gap: .65rem; width: max-content; max-width: min(26rem, 100% - 1.5rem); padding: .55rem .65rem .55rem 1rem; border-inline-start: 4px solid; border-radius: .65rem; box-shadow: 0 .35rem 1.25rem #0005; }
 #signup-toast[data-variant="error"] { background: #fff1f2; color: #881337; border-color: #be123c; }
 #signup-toast[data-variant="success"] { background: #ecfdf5; color: #064e3b; border-color: #047857; }

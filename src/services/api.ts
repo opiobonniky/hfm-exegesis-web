@@ -33,6 +33,7 @@ interface PostRequestOptions {
 //   2. Local dev backend while running `npm run dev` / `vite` (Vite sets DEV=true)
 //   3. Production backend (deployed / preview / production builds)
 const getBaseURL = () => {
+  if (import.meta.env.VITE_SAME_ORIGIN_API === "true") return "/api";
   const configured = import.meta.env.VITE_API_URL;
   if (configured) return configured.replace(/\/+$/, "");
 
@@ -47,6 +48,7 @@ const BASE_URL = getBaseURL();
 // Visible in the browser console + on-screen so it's never ambiguous where
 // requests are going (dev vs production). Useful for the "wrong backend" bug.
 export const API_BASE_URL = BASE_URL;
+export const USE_WEB_SESSION = BASE_URL === "/api";
 export const TOKEN_KEY = "auth_token";
 export const USER_KEY = "user_data";
 
@@ -70,6 +72,13 @@ api.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     // An explicit token wins so account-reconciliation requests cannot be
     // re-pointed at a different login while they are in flight.
+    if (USE_WEB_SESSION) {
+      const session = config.headers.get("X-Web-Session") || localStorage.getItem(TOKEN_KEY);
+      if (typeof session === "string" && session.startsWith("web.")) config.headers.set("X-Web-Session", session);
+      else config.headers.delete("X-Web-Session");
+      config.headers.delete("Authorization");
+      return config;
+    }
     const explicitToken = config.headers?.Authorization;
     const token = explicitToken ? String(explicitToken) : localStorage.getItem(TOKEN_KEY);
     if (token && config.headers) {
@@ -77,7 +86,7 @@ api.interceptors.request.use(
         ? token
         : `Bearer ${token}`;
     }
-    console.log("🚀 Request:", config.method?.toUpperCase(), config.url);
+    if (import.meta.env.DEV) console.log("🚀 Request:", config.method?.toUpperCase(), config.url);
     return config;
   },
   (error) => Promise.reject(error),
@@ -121,7 +130,9 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     const hasToken = originalRequest?.headers?.Authorization;
     const currentToken = localStorage.getItem(TOKEN_KEY);
-    const isCurrentLogin = !!currentToken && hasToken === `Bearer ${currentToken}`;
+    const isCurrentLogin = !!currentToken && (USE_WEB_SESSION
+      ? originalRequest?.headers?.["X-Web-Session"] === currentToken
+      : hasToken === `Bearer ${currentToken}`);
     if (error.response?.status === 401 && isCurrentLogin) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
@@ -195,7 +206,7 @@ export const sendPostRequest = async <T = any>(
   try {
     const lang = getRequestLanguage();
     const headers: Record<string, string> = options.authorizationToken
-      ? { Authorization: `Bearer ${options.authorizationToken}` }
+      ? USE_WEB_SESSION ? { "X-Web-Session": options.authorizationToken } : { Authorization: `Bearer ${options.authorizationToken}` }
       : {};
     const response = await api.post<GenericResponse<T>>(
       `/${controller}/${request}`,

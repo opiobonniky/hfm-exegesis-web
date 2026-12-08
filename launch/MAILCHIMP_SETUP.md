@@ -22,12 +22,21 @@ Set `LAUNCH_OPT_IN` on the website server and align Mailchimp’s audience [sign
 
 In **Automations**, create a flow for the launch audience with the [**Signs up for email** trigger](https://mailchimp.com/help/all-the-starting-points/), followed by a **Send email** action with no delay. If the trigger offers an option to include other signup methods, enable it for API signups. Confirm that your Mailchimp plan supports this flow. Activate it before testing with a fresh email address through the website; an editor’s test send alone does not verify the trigger.
 
-**Subject:** You’re on the Exegesis Project launch list
+- **From name:** The Exegesis Project
+- **Subject:** You’re on the list for the Exegesis Project launch
+- **Preview text:** We’ll email you when the Bible study app is ready.
 
-> Thanks for signing up for Exegesis Project launch updates. We’re building a Bible study app where you can slow down, spend time in God’s Word, and reflect on what you’re learning.
+Use [the welcome email template](welcome-email.html) in Mailchimp’s code editor. It uses the [approved Exegesis Project logo](https://drive.google.com/drive/folders/1FKBCT5Cg1jZu5LNE2Vb0I4o9PdEsqbmR?usp=drive_link), hosted by Mailchimp, and retains the audience address and unsubscribe footer.
+
+> Hi there,
 >
-> We’ll email you when the app is ready and show you how to get started.
+> Thank you for signing up! We’ll send you an email with a link to the Exegesis Project app when it launches.
 >
+> We’re creating a sanctuary for time in God’s Word. With the app, you’ll be able to slow down with a passage, explore what it means, and make space for prayer and reflection. You can follow a Bible reading plan and keep a record of what you’re learning along the way.
+>
+> We look forward to sharing it with you.
+>
+> Many blessings,<br>
 > The Exegesis Project Team
 
 When the app launches, create a separate regular Mailchimp campaign to the subscribed members of this audience.

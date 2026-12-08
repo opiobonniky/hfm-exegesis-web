@@ -7,12 +7,14 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 
 interface VerseExplanationDetailHeaderProps {
   reference: string;
+  title?: string;
   onBack: () => void;
   onEdit?: () => void;
 }
 
 export default function VerseExplanationDetailHeader({
   reference,
+  title = tt("Verse Explanation"),
   onBack,
   onEdit,
 }: VerseExplanationDetailHeaderProps) {
@@ -32,7 +34,7 @@ export default function VerseExplanationDetailHeader({
         </Button>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">
-            {reference} · {tt("Verse Explanation")}
+            {reference ? `${reference} · ${title}` : title}
           </p>
         </div>
         <Button

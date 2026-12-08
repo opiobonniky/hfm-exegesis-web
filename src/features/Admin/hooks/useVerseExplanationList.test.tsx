@@ -30,7 +30,7 @@ it("sends book, chapter and author filters and resets to the first page", async 
   await waitFor(() =>
     expect(mocks.request).toHaveBeenLastCalledWith(
       "bible",
-      "get-all-verses-explanation",
+      "get-admin-verses-explanations",
       expect.objectContaining({ page: 1, bookName: "John" }),
     ),
   );
@@ -39,7 +39,7 @@ it("sends book, chapter and author filters and resets to the first page", async 
   await waitFor(() =>
     expect(mocks.request).toHaveBeenLastCalledWith(
       "bible",
-      "get-all-verses-explanation",
+      "get-admin-verses-explanations",
       expect.objectContaining({ page: 1, bookName: "John", chapter: "3" }),
     ),
   );
@@ -48,7 +48,7 @@ it("sends book, chapter and author filters and resets to the first page", async 
   await waitFor(() =>
     expect(mocks.request).toHaveBeenLastCalledWith(
       "bible",
-      "get-all-verses-explanation",
+      "get-admin-verses-explanations",
       expect.objectContaining({
         page: 1,
         bookName: "John",
@@ -62,7 +62,7 @@ it("sends book, chapter and author filters and resets to the first page", async 
   await waitFor(() =>
     expect(mocks.request).toHaveBeenLastCalledWith(
       "bible",
-      "get-all-verses-explanation",
+      "get-admin-verses-explanations",
       expect.not.objectContaining({ bookName: expect.anything(), chapter: expect.anything(), creatorName: expect.anything() }),
     ),
   );
@@ -74,7 +74,7 @@ it("includes the debounced text search alongside the filters", async () => {
   await waitFor(() =>
     expect(mocks.request).toHaveBeenLastCalledWith(
       "bible",
-      "get-all-verses-explanation",
+      "get-admin-verses-explanations",
       expect.objectContaining({ search: "John" }),
     ),
   );
@@ -97,7 +97,7 @@ it("appends nine rows at a time, ignores repeated load triggers, and stops at th
   });
   await waitFor(() => expect(result.current.data.data.page).toBe(2));
   expect(mocks.request).toHaveBeenLastCalledWith(
-    "bible", "get-all-verses-explanation", expect.objectContaining({ page: 2, pageSize: 9 }),
+    "bible", "get-admin-verses-explanations", expect.objectContaining({ page: 2, pageSize: 9 }),
   );
   expect(result.current.data.data.items.map(item => item.id)).toEqual(Array.from({ length: 18 }, (_, index) => index + 1));
   expect(result.current.data.hasMore).toBe(false);
@@ -241,7 +241,7 @@ it("restores the loaded pages and active filters for the same browser history en
   localStorage.setItem("auth_token", "restore-list-admin");
   mocks.key = "restorable-entry";
   mocks.request.mockImplementation(async (_route, action, { page, bookName }) => {
-    if (action !== "get-all-verses-explanation") return { returnCode: 404 };
+    if (action !== "get-admin-verses-explanations") return { returnCode: 404 };
     return {
       returnCode: 200,
       returnData: {
@@ -263,7 +263,7 @@ it("restores the loaded pages and active filters for the same browser history en
       state: expect.objectContaining({ previewText: "Saved preview", returnToList: true }),
     });
     first.unmount();
-    const listRequests = () => mocks.request.mock.calls.filter(([, action]) => action === "get-all-verses-explanation");
+    const listRequests = () => mocks.request.mock.calls.filter(([, action]) => action === "get-admin-verses-explanations");
     const count = listRequests().length;
     const restored = renderHook(useVerseExplanationList);
     expect(restored.result.current.data).toMatchObject({

@@ -302,6 +302,7 @@ export interface DailyContentDetailEmptyProps {
   message: string;
   onBack: () => void;
   backLabel?: string;
+  onRetry?: () => void;
 }
 
 export interface DailyContentDetailMetaProps {

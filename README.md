@@ -52,6 +52,24 @@ The Firebase web app and its service worker are fixed to the `exegesis-bd116` pr
 
 `VITE_API_URL` optionally overrides the backend origin.
 
+### Production web gateway (Railway/Docker)
+
+The Docker build uses same-origin `/api` and `/socket.io` for all pages. Set
+`API_UPSTREAM` on the web service to the backend origin (no trailing slash or
+path). It defaults to the Railway backend HTTPS origin. Set the same randomly
+generated `WEB_PROXY_KEY` on both services (`openssl rand -hex 32`). Keep this
+key at runtime; never prefix it with `VITE_`.
+
+Deploy the backend change before deploying the web image. Verify sign-in, sign-out,
+Bible reading, and support on the HTTPS staging hostname before promoting it.
+Existing signed-in browser users need to sign in again after the switch. Static
+Vercel builds and local development retain the direct API configuration; the
+cookie-backed gateway requires the Docker runtime.
+
+The gateway keeps upstream credentials off browser JavaScript and marks API
+responses `no-store`. Browser DevTools can still inspect responses sent to
+that browser.
+
 When testing the Android app against a local backend, create the ignored
 `web/.env.development.local` with `VITE_API_URL=http://localhost:5001` and restart
 Vite. Otherwise a production URL in `.env` can send admin replies through Railway

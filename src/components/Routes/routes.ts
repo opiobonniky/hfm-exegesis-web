@@ -27,7 +27,6 @@ const EditReadingPlan = lazy(() => import("@/features/ReadingPlan/pages/EditRead
 const BibleReader = lazy(() => import("@/features/Bible/pages/BibleReader"));
 const BibleBookSelection = lazy(() => import("@/features/Bible/pages/BibleBookSelection"));
 const BibleChapterSelection = lazy(() => import("@/features/Bible/pages/BibleChapterSelection"));
-const TestSessionSetup = lazy(() => import("@/features/Bible/pages/TestSessionSetup"));
 const BookOverview = lazy(() => import("@/features/Bible/pages/BookOverview"));
 const UserDashboard = lazy(() => import("@/features/Home/pages/UserDashboard"));
 const UserDailyVerse = lazy(() => import("@/features/DailyContent/pages/UserDailyVerse"));
@@ -310,13 +309,13 @@ const routeConfigs = {
     requiresLayout: true,
     title: tt("Select Chapter"),
   },
-  testSession: {
+  ...(import.meta.env.DEV ? { testSession: {
     path: "/test-session",
-    component: TestSessionSetup,
+    component: lazy(() => import("@/features/Bible/pages/TestSessionSetup")),
     isProtected: false,
     requiresLayout: false,
     title: tt("Test Session"),
-  },
+  } } : {}),
   bookOverview: {
     allowGuest: true,
     path: "/book-overview",
