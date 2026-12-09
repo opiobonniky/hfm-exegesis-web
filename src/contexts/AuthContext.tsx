@@ -26,6 +26,8 @@ export type { UserInfo } from './authContextStore';
 const USER_KEY = "user_data";
 const TOKEN_KEY = "auth_token";
 const SUBSCRIPTION_KEY = "subscription_data";
+const currentTier = (tier?: string) => /^(legacy|covenant)_sower(?:_monthly)?$/.test(tier ?? "")
+  ? "free" : tier || "free";
 const storedAccount = () => {
   try {
     const user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
@@ -54,8 +56,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const res = await sendPostRequest("subscriptions", "status", {});
       if (localStorage.getItem(TOKEN_KEY) !== token) return;
       if (res.returnCode === 200 && res.returnData) {
-        const tier = res.returnData.subscriptionTier || "free";
-        const expires = res.returnData.accessExpiresAt || null;
+        const tier = currentTier(res.returnData.subscriptionTier);
+        const expires = tier === "free" ? null : res.returnData.accessExpiresAt || null;
         setSubscriptionTier(tier);
         setAccessExpiresAt(expires);
         // Persist to localStorage
@@ -166,8 +168,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed.owner && parsed.owner === storedAccount()) {
-          setSubscriptionTier(parsed.tier || 'free');
-          setAccessExpiresAt(parsed.expires || null);
+          const tier = currentTier(parsed.tier);
+          setSubscriptionTier(tier);
+          setAccessExpiresAt(tier === "free" ? null : parsed.expires || null);
         }
       }
     } catch { /* ignore */ }

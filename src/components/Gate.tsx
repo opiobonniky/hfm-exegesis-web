@@ -8,7 +8,7 @@
 
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSubscription, formatTierLabel } from "@/hooks/useSubscription";
+import { useSubscription } from "@/hooks/useSubscription";
 import LockedFeatureBadge from "./LockedFeatureBadge";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { routes } from "@/components/Routes/routes";
@@ -52,11 +52,6 @@ export function Gate({
   if (userHasAccess) return <>{children}</>;
   if (showChildrenWhenLocked) return <>{children}</>;
 
-  const defaultNames: Record<string, string> = {
-    legacy_sower: "Legacy Sower Feature",
-    covenant_sower: "Covenant Sower Feature",
-  };
-
   // While the subscription status is loading, keep showing a spinner rather
   // than a blank screen or a premature redirect.
   if (subscriptionLoading) {
@@ -65,12 +60,8 @@ export function Gate({
 
   return (
     <LockedFeatureBadge
-      featureName={featureName || defaultNames[tier] || "Premium Feature"}
-      featureDescription={
-        featureDescription ||
-        `Upgrade to ${tier === "covenant_sower" ? "Covenant Sower" : "Legacy Sower or Covenant Sower"} to unlock this feature.`
-      }
-
+      featureName={featureName}
+      featureDescription={featureDescription}
       className={className}
     />
   );

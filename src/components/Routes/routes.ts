@@ -1,4 +1,5 @@
-import { ComponentType, lazy } from "react";
+import { ComponentType, createElement, lazy } from "react";
+import { Navigate } from "react-router-dom";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 // Lazy load components for code splitting
@@ -94,8 +95,7 @@ const DeleteAccount = lazy(() => import("@/features/Legal/pages/DeleteAccount"))
 const OurVision = lazy(() => import("@/features/HimFirstMedia/pages/OurVision"));
 const OurMission = lazy(() => import("@/features/HimFirstMedia/pages/OurMission"));
 const OurGoals = lazy(() => import("@/features/HimFirstMedia/pages/OurGoals"));
-const Leadership = lazy(() => import("@/features/HimFirstMedia/pages/Leadership"));
-const Founders = lazy(() => import("@/features/HimFirstMedia/pages/Founders"));
+const FormerAboutPage = () => createElement(Navigate, { to: "/who-we-are", replace: true });
 
 // Route configuration interface
 export interface RouteConfig {
@@ -530,6 +530,7 @@ const routeConfigs = {
     path: "/admin/subscriptions",
     component: AdminSubscriptions,
     isProtected: true,
+    adminOnly: true,
     requiresLayout: true,
     title: tt("Subscription Manager"),
   },
@@ -738,7 +739,7 @@ const routeConfigs = {
     component: SowerPage,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Sower"),
+    title: tt("My Plan"),
   },
   publicPlans: {
     path: "/plans",
@@ -856,19 +857,15 @@ const routeConfigs = {
   },
   leadership: {
     path: "/leadership",
-    component: Leadership,
+    component: FormerAboutPage,
     isProtected: false,
-    requiresPublicLayout: true,
     requiresLayout: false,
-    title: tt("Leadership"),
   },
   founders: {
     path: "/founders",
-    component: Founders,
+    component: FormerAboutPage,
     isProtected: false,
-    requiresPublicLayout: true,
     requiresLayout: false,
-    title: tt("Founders"),
   },
 
   // ==================== 404 NOT FOUND ====================

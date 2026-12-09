@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useState, type ComponentPropsWithoutRef } from "react";
 import {
   Volume2,
   VolumeX,
@@ -55,35 +55,25 @@ interface VoicePlayerBarProps {
   extraControls?: React.ReactNode;
 }
 
-function ControlBtn({
-  onClick,
-  disabled,
-  title,
-  children,
-  className,
-}: {
-  onClick?: () => void;
-  disabled?: boolean;
-  title?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      className={cn(
-        "w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90",
-        "text-muted-foreground/70 hover:text-foreground hover:bg-muted/60",
-        "disabled:opacity-20 disabled:cursor-not-allowed",
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
+const ControlBtn = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(
+  function ControlBtn({ children, className, ...props }, ref) {
+    return (
+      <button
+        ref={ref}
+        type="button"
+        {...props}
+        className={cn(
+          "w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90",
+          "text-muted-foreground/70 hover:text-foreground hover:bg-muted/60",
+          "disabled:opacity-20 disabled:cursor-not-allowed",
+          className,
+        )}
+      >
+        {children}
+      </button>
+    );
+  },
+);
 
 const repeatLabel: Record<string, string> = {
   none: "Off",

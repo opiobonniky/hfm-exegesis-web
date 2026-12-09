@@ -16,6 +16,11 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 export function useLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const search = new URLSearchParams(location.search);
+  const invite = search.get("invite");
+  const signedInPath = search.get("next") === "plans"
+    ? `${routes.publicPlans.path}${invite ? `?${new URLSearchParams({ invite })}` : ""}`
+    : routes.landing.path;
   const { toast } = useToast();
   const { setUserInfo, userInfo, loading: authLoading } = useAuth();
   const { t, isRtl, setLanguage, lang: currentLang, isLoading: langLoading } = useLanguage();
@@ -31,8 +36,8 @@ export function useLoginPage() {
   const [passwordFocused, setPasswordFocused] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && userInfo) navigate(routes.landing.path, { replace: true });
-  }, [userInfo, authLoading, navigate]);
+    if (!authLoading && userInfo) navigate(signedInPath, { replace: true });
+  }, [userInfo, authLoading, navigate, signedInPath]);
 
   useEffect(() => {
     document.body.style.background = "linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%)";
@@ -56,7 +61,7 @@ export function useLoginPage() {
         const ui = { token: returnData.token, tokenType: returnData.tokenType, id: returnData.id, username: returnData.username, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, profilePhotoUrl: returnData.profilePhotoUrl, userRole: returnData.userRole, roleName: returnData.roleName };
         const destination = await getPostAuthDestination(ui);
         setUserInfo(ui);
-        navigate(destination === "onboarding" ? routes.onboarding.path : routes.landing.path);
+        navigate(destination === "onboarding" ? routes.onboarding.path : signedInPath);
       } else if (returnCode === 201 && returnData?.needsRegistration) {
         navigate(routes.googleRegister.path, { state: { registrationProof: returnData.registrationProof, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, photoUrl: returnData.photoUrl } });
       } else {
@@ -65,7 +70,7 @@ export function useLoginPage() {
     } catch (error: any) {
       toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
     } finally { setIsGoogleLoading(false); }
-  }, [setUserInfo, navigate, toast, t]);
+  }, [setUserInfo, navigate, toast, t, signedInPath]);
 
   useEffect(() => {
     getRedirectResult(auth).then((result) => { if (result) processGoogleResult(result); })
@@ -94,7 +99,7 @@ export function useLoginPage() {
         navigate(
           destination === "onboarding"
             ? routes.onboarding.path
-            : routes.landing.path,
+            : signedInPath,
         );
       } else if (res?.returnCode === 405 && res.returnData?.needsVerification) {
         const verificationEmail = (res.returnData.email || email).trim().toLowerCase();
@@ -111,7 +116,7 @@ export function useLoginPage() {
     } catch (err: any) {
       toast({ title: err?.message || "Login failed", variant: "destructive" });
     } finally { setIsLoading(false); }
-  }, [email, password, toast, setUserInfo, navigate]);
+  }, [email, password, toast, setUserInfo, navigate, signedInPath]);
 
   // ─── Google Popup Login ────────────────────────────────────────────────────
   const handleGoogleLogin = useCallback(async () => {

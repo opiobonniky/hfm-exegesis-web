@@ -1,8 +1,13 @@
 import { JournalListPageLayout } from "../components/JournalListPageLayout";
 import { useJournalPageFull } from "../hooks/useJournalPageFull";
+import { Gate } from "@/components/Gate";
 
-export default function Journal() {
+function JournalContent() {
   const { data, actions } = useJournalPageFull();
 
   return <JournalListPageLayout page={{ ...data, ...actions }} />;
+}
+
+export default function Journal() {
+  return <Gate><JournalContent /></Gate>;
 }

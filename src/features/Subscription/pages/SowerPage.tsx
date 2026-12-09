@@ -1,53 +1,18 @@
-"use client";
-
-import { useSowerPage } from "../hooks/useSowerPage";
-import { SowerHero } from "../components/SowerHero";
-import { SowerTiersGrid } from "../components/SowerTiersGrid";
-import { SowerFeatureComparison } from "../components/SowerFeatureComparison";
-import { SowerBanner } from "../components/SowerBanner";
-import { SowerFAQ } from "../components/SowerFAQ";
-import { SowerFooter } from "../components/SowerFooter";
+import { useLanguage } from "@/components/languages/languageProvider";
+import { PlansHero } from "../components/PlansHero";
+import { PlansTierStrip } from "../components/PlansTierStrip";
 
 export default function SowerPage() {
-  const { data, actions } = useSowerPage();
-  const h = { ...data, ...actions };
-  const {
-    billingInterval,
-    setBillingInterval,
-    checkoutLoading,
-    portalLoading,
-    isPayingUser,
-    isLegacySower,
-    isCovenantSower,
-    handleSubscribe,
-    handleManageSubscription,
-  } = h;
+  const { tt, isRtl } = useLanguage();
 
   return (
-    <div
-      className="min-h-screen bg-background"
-      style={{ fontFamily: "'DM Sans', 'Inter', system-ui, sans-serif" }}
-      dir={h.isRtl ? "rtl" : "ltr"}
-    >
-      <SowerHero
-        billingInterval={billingInterval}
-        setBillingInterval={setBillingInterval}
+    <div dir={isRtl ? "rtl" : "ltr"}>
+      <PlansHero
+        eyebrow={tt("MY PLAN")}
+        title={tt("Compare Plans")}
+        body={tt("Choose a Bible study plan for yourself, your family, or your group.")}
       />
-      <SowerTiersGrid
-        plans={h.plans}
-        billingInterval={billingInterval}
-        isPaying={isPayingUser}
-        isLegacySower={isLegacySower}
-        isCovenantSower={isCovenantSower}
-        checkoutLoading={checkoutLoading}
-        portalLoading={portalLoading}
-        onSubscribe={handleSubscribe}
-        onManage={handleManageSubscription}
-      />
-      <SowerFeatureComparison plans={h.plans} />
-      <SowerBanner />
-      <SowerFAQ />
-      <SowerFooter />
+      <PlansTierStrip />
     </div>
   );
 }

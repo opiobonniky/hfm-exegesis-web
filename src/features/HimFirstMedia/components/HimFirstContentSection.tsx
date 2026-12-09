@@ -3,6 +3,7 @@
  */
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
+import { quoteText } from "@/lib/quoteText";
 
 interface HimFirstContentSectionProps {
   children: ReactNode;
@@ -42,7 +43,7 @@ export function HimFirstQuoteBlock({ quote, attribution }: { quote: string; attr
   return (
     <div className="bg-card rounded-[2rem] p-8 sm:p-12 border border-border text-center">
       <p className="text-xl sm:text-2xl font-black text-brand-accent italic font-[family-name:var(--font-heading)] tracking-tight mb-4">
-        "{quote}"
+        {quoteText(quote)}
       </p>
       <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">— {attribution}</p>
     </div>

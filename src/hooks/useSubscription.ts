@@ -21,6 +21,9 @@ function tierLevel(tier: string): number {
   const base = tier.replace("_monthly", "");
   switch (base) {
     case "covenant_sower":
+    case "individual":
+    case "family":
+    case "group":
       return 2;
     case "legacy_sower":
       return 1;
@@ -40,6 +43,9 @@ export function formatTierLabel(tier: string): string {
     case "covenant_sower":
     case "covenant_sower_monthly":
       return "Covenant Sower";
+    case "individual_monthly": return "Individual";
+    case "family_monthly": return "Family";
+    case "group_monthly": return "Group";
     default:
       return tier;
   }
@@ -83,7 +89,7 @@ export function useSubscription() {
   const isCovenantSower = raw.startsWith("covenant_sower");
 
   /** True if the user is on any paid plan (or is admin). */
-  const isPayingUser = isAdminUser || isLegacySower || isCovenantSower;
+  const isPayingUser = isAdminUser || level > 0;
 
   /** Human-readable label for the current tier. */
   const tierLabel = formatTierLabel(raw);

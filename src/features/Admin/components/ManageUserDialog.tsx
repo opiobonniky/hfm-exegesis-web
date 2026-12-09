@@ -11,6 +11,7 @@ import type { SubscriptionTier, SubscribedUser } from "../types";
 import { SUBSCRIPTION_TIER_OPTIONS } from "../constants";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { StableLoadingContent } from "@/components/ui/StableLoadingContent";
+import { formatTierLabel } from "@/hooks/useSubscription";
 
 interface Props {
   user: SubscribedUser | null;
@@ -34,6 +35,8 @@ export function ManageUserDialog({ user, tiers, loading, onOpenChange, onSave }:
   if (!user) return null;
 
   const tierNames = new Map(tiers.map((t) => [t.id, t.name]));
+  const currentTier = user.subscriptionTier || "free";
+  const options = user.stripeSubscriptionId ? [currentTier] : [...new Set([...SUBSCRIPTION_TIER_OPTIONS, currentTier])];
 
   return (
     <Dialog open={!!user} onOpenChange={onOpenChange}>
@@ -50,16 +53,17 @@ export function ManageUserDialog({ user, tiers, loading, onOpenChange, onSave }:
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
             <Label>{tt("Subscription Tier")}</Label>
-            <Select value={tier} onValueChange={setTier}>
+            <Select value={tier} onValueChange={setTier} disabled={!!user.stripeSubscriptionId}>
               <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {SUBSCRIPTION_TIER_OPTIONS.map((t) => (
+                {options.map((t) => (
                   <SelectItem key={t} value={t}>
-                    {tierNames.get(t) || t}
+                    {tierNames.get(t) || tt(formatTierLabel(t))}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {user.stripeSubscriptionId && <p className="text-xs text-muted-foreground">{tt("Change or cancel the billing plan in Stripe.")}</p>}
           </div>
           <div className="space-y-1.5">
             <Label>{tt("Access Expires On")}</Label>

@@ -110,6 +110,7 @@ export interface SubscribedUser {
   lastName: string;
   email: string;
   subscriptionTier: string;
+  subscriptionSeatLimit?: number;
   accessExpiresAt: string | null;
   isSuspended: boolean;
   isExpired?: boolean;

@@ -9,6 +9,7 @@ import { SOCIAL_LABEL_KEYS, SOCIAL_LABELS, SOCIAL_LINKS } from "../../constants/
 import { landingCopy } from "../../utils";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
 import { APP_NAME } from "@/lib/branding";
+import { quoteText } from "@/lib/quoteText";
 import type { FooterSectionProps } from "../../types";
 
 const legalLinks = [
@@ -34,7 +35,7 @@ export function FooterSection({ id }: FooterSectionProps) {
             className="w-full lg:w-1/3"
           >
             <p className="text-brand-accent/80 font-serif italic text-base sm:text-lg leading-relaxed max-w-sm">
-              &ldquo;{t.landing?.footerVerse || tt("Write the vision, and make it plain upon tables, that he may run that readeth it.")}&rdquo;
+              {quoteText(t.landing?.footerVerse || tt("Write the vision, and make it plain upon tables, that he may run that readeth it."))}
             </p>
             <p className="text-muted-foreground text-[10px] sm:text-xs font-black uppercase tracking-widest mt-4">
               — {t.landing?.footerVerseRef || tt("Habakkuk 2:2")}

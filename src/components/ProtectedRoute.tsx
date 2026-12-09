@@ -18,6 +18,9 @@ export function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
+    if (location.pathname === routes.sower.path) {
+      return <Navigate to={`${routes.publicPlans.path}${location.search}${location.hash}`} replace />;
+    }
     if (isGuest && config?.allowGuest && !config.adminOnly) return <Outlet />;
     const target = `${location.pathname}${location.search}`;
     if (isSupportNotificationPath(target)) sessionStorage.setItem(PENDING_SUPPORT_LINK, target);

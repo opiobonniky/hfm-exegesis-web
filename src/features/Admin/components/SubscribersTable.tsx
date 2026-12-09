@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
 import { formatReadableDate } from "../utils";
 import type { SubscribedUser } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { useState } from "react";
+import { isRetiredTier, SUBSCRIPTION_TIER_OPTIONS } from "../constants/subscriptions";
+import { formatTierLabel } from "@/hooks/useSubscription";
 
 interface Props {
   subscribers: SubscribedUser[];
@@ -31,12 +34,21 @@ export function SubscribersTable({
   onRefund,
   onHistory,
 }: Props) {
+  const [filter, setFilter] = useState("all");
+  const visible = subscribers.filter(sub => filter === "all" ||
+    (filter === "retired" ? isRetiredTier(sub.subscriptionTier) : sub.subscriptionTier === filter));
   return (
     <Card className="border-border/50">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base">{tt("Subscribers (")}{subscribers.length})
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-base">{tt("Subscribers (")}{visible.length})
           </CardTitle>
+          <select aria-label={tt("Filter by plan")} className="rounded-md border bg-background px-2 py-1 text-sm"
+            value={filter} onChange={event => setFilter(event.target.value)}>
+            <option value="all">{tt("All plans")}</option>
+            {SUBSCRIPTION_TIER_OPTIONS.map(tier => <option key={tier} value={tier}>{tt(formatTierLabel(tier))}</option>)}
+            <option value="retired">{tt("Retired plans")}</option>
+          </select>
           <Button
             variant="outline"
             size="sm"
@@ -57,10 +69,10 @@ export function SubscribersTable({
               <Skeleton key={i} className="h-16 w-full rounded-lg" />
             ))}
           </div>
-        ) : subscribers.length === 0 ? (
+        ) : visible.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center px-4">
             <Users className="w-10 h-10 mb-3 text-muted-foreground/40" />
-            <p className="font-medium">{tt("No subscribers yet")}</p>
+            <p className="font-medium">{tt("No matching subscribers")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -76,7 +88,7 @@ export function SubscribersTable({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {subscribers.map((sub) => (
+                {visible.map((sub) => (
                   <TableRow
                     key={sub.id}
                     className={cn(
@@ -96,8 +108,12 @@ export function SubscribersTable({
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="text-[10px] capitalize">
-                        {sub.subscriptionTier}
+                        {tt(formatTierLabel(sub.subscriptionTier))}
                       </Badge>
+                      {isRetiredTier(sub.subscriptionTier) && <Badge variant="secondary" className="ms-1">{tt("Retired")}</Badge>}
+                      {!!sub.subscriptionSeatLimit && <p className="mt-1 text-xs text-muted-foreground">
+                        {tt("Seat limit")}: {sub.subscriptionSeatLimit}
+                      </p>}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {formatReadableDate(sub.accessExpiresAt)}

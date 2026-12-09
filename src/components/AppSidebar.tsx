@@ -182,6 +182,7 @@ const userNavItems: NavItem[] = [
 ];
 
 const manageNavItems: NavItem[] = [
+  { title: "My Plan", url: routes.sower.path, icon: CreditCard },
   { title: "Settings", url: routes.settings.path, icon: Plus },
 ];
 

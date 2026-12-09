@@ -27,8 +27,8 @@ const OurVision = () => {
 
         <HimFirstAnimated className="mt-12">
           <HimFirstQuoteBlock
-            quote={t.himFirstMedia?.ourVisionVerse || "Write the vision, and make it plain upon tables."}
-            attribution={t.himFirstMedia?.ourVisionVerseRef || "Habakkuk 2:2"}
+            quote={t.landing?.footerVerse || tt("Write the vision, and make it plain upon tables, that he may run that readeth it.")}
+            attribution={t.landing?.footerVerseRef || tt("Habakkuk 2:2")}
           />
         </HimFirstAnimated>
 

@@ -2,8 +2,9 @@ import { JournalEntryForm } from "../components/JournalEntryForm";
 import { JournalEntryHeader } from "../components/JournalEntryHeader";
 import { TemplatesDialog } from "../components/TemplatesDialog";
 import { useJournalEntryPage } from "../hooks/useJournalEntryPage";
+import { Gate } from "@/components/Gate";
 
-export default function JournalEntryPage() {
+function JournalEntryContent() {
   const { data, actions } = useJournalEntryPage();
   const p = { ...data, ...actions };
 
@@ -31,4 +32,8 @@ export default function JournalEntryPage() {
       />
     </div>
   );
+}
+
+export default function JournalEntryPage() {
+  return <Gate><JournalEntryContent /></Gate>;
 }

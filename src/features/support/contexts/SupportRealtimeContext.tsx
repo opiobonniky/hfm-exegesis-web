@@ -11,6 +11,9 @@ import { io, type Socket } from "socket.io-client";
 import { useAuth } from "@/contexts/AuthContext";
 import { APP_NAME } from "@/lib/branding";
 import { API_BASE_URL } from "@/services/api";
+import { toast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
+import { Link } from "react-router-dom";
 import type { SupportTicketDetail, SupportUnreadSummary } from '../types';
 
 function supportAttachmentUrl(path: string) {
@@ -144,6 +147,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
 
     const handleConnect = () => {
       setConnected(true);
+      window.dispatchEvent(new Event("plan-invitations:changed"));
       broadcast({ event: 'support:resync' });
       refreshUnread().catch(() => {});
     };
@@ -202,6 +206,18 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
       broadcast({ event: "support:resync" });
       refreshUnread().catch(() => {});
     };
+    socket.on("notification:new", (payload?: { title?: string; body?: string; data?: { kind?: string; invite?: string } }) => {
+      const invite = payload?.data?.invite;
+      if (payload?.data?.kind !== "plan-invitation" || !invite) return;
+      window.dispatchEvent(new Event("plan-invitations:changed"));
+      const { dismiss } = toast({
+        title: payload.title,
+        description: payload.body,
+        action: <ToastAction altText="View invitation" asChild>
+          <Link to={`/sower?${new URLSearchParams({ invite })}`} onClick={() => dismiss()}>View invitation</Link>
+        </ToastAction>,
+      });
+    });
     socket.on("connect", handleConnect);
     socket.on('disconnect', handleDisconnect);
     socket.on('connect_error', handleError);

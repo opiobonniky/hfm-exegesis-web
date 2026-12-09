@@ -5,7 +5,7 @@ import { useLanguage } from '@/components/languages/languageProvider';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import MobileBottomNav from '@/components/MobileBottomNav';
-import { Bell, Menu, Sun, Moon } from 'lucide-react';
+import { Bell, CreditCard, Menu, Sun, Moon } from 'lucide-react';
 import { Button } from './ui/button';
 import { useTheme } from '@/hooks/useTheme';
 import { routes } from './Routes/routes';
@@ -13,6 +13,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 import { useSupportRealtime } from '@/features/support/contexts/SupportRealtimeContext';
 import { APP_NAME } from '@/lib/branding';
 import { AdminDashboardSearch } from '@/features/Admin/components/AdminDashboardSearch';
+import { usePlanInvitations } from '@/features/Subscription/hooks/usePlanInvitations';
 
 /**
  * Try to match the current pathname to a route config and return its title.
@@ -47,6 +48,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { userUnreadCount, adminUnreadCount } = useSupportRealtime();
+  const planInvitations = usePlanInvitations();
   const supportUnreadCount = userInfo?.userRole === 1
     ? adminUnreadCount
     : userUnreadCount;
@@ -105,6 +107,21 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             )}
             <div className="ms-auto flex items-center gap-1">
               {isAdminDashboard && <AdminDashboardSearch />}
+              <Button variant="ghost" size="sm" className="relative gap-2" asChild>
+                <Link to={routes.sower.path}
+                  title={tt("My Plan")}
+                  aria-label={planInvitations.length
+                    ? tt("My Plan ({count} pending)").replace("{count}", String(planInvitations.length))
+                    : tt("My Plan")}>
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden md:inline">{tt("My Plan")}</span>
+                  {planInvitations.length > 0 && (
+                    <span aria-hidden="true" className="min-w-4 rounded-full bg-primary px-1 text-center text-xs text-primary-foreground">
+                      {Math.min(planInvitations.length, 99)}
+                    </span>
+                  )}
+                </Link>
+              </Button>
               <button
                 onClick={() => navigate(userInfo?.userRole === 1 ? routes.adminSupport.path : routes.support.path)}
                 className="relative flex items-center justify-center w-8 h-8 rounded-lg hover:bg-muted transition-all active:scale-95"
@@ -132,6 +149,22 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             </div>
           </header>
           <div data-scroll-root className="flex-1 min-h-0 overflow-auto pb-16 md:pb-0">
+            {location.pathname === routes.landing.path && planInvitations.length > 0 && (
+              <aside aria-label={tt("Pending plan invitations")} className="mx-4 mt-4 rounded-xl border bg-card p-4 lg:mx-6">
+                <h2 className="mb-2 font-semibold">{tt("Pending plan invitations")}</h2>
+                <ul className="space-y-2">
+                  {planInvitations.map(invitation => (
+                    <li key={invitation.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      <span>{tt("Plan invitation from {name}").replace("{name}", invitation.ownerName)}</span>
+                      <Link className="font-medium text-primary underline underline-offset-2"
+                        to={`${routes.sower.path}?${new URLSearchParams({ invite: invitation.id })}`}>
+                        {tt("View invitation")}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
             {children ?? <Outlet />}
           </div>
         </main>

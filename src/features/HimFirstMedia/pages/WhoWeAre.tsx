@@ -1,46 +1,65 @@
 import { Users } from "lucide-react";
-import { useHimFirstMediaPage } from "../hooks/useHimFirstMediaPage";
-import { WHO_WE_ARE_VALUES } from "../constants";
 import {
   HimFirstMediaPageLayout, HimFirstHero, HimFirstContentSection, HimFirstAnimated,
-  HimFirstParagraph, HimFirstAccentText, HimFirstCTAButton, HimFirstBadge,
-  HimFirstValues,
+  HimFirstParagraph, HimFirstHeading, HimFirstCTAButton, HimFirstBadge,
 } from "../components";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import { useLanguage } from "@/components/languages/languageProvider";
 
-const WhoWeAre = () => {
-  const { data } = useHimFirstMediaPage();
-  const { t } = data;
-
+export default function WhoWeAre() {
+  const { tt } = useLanguage();
   return (
     <HimFirstMediaPageLayout>
       <HimFirstHero
-        badge={<HimFirstBadge icon={<Users className="w-3.5 h-3.5 text-brand-accent" />} label={t.himFirstMedia?.whoWeAreBadge || tt("About Us")} />}
-        titleText={t.himFirstMedia?.whoWeAreTitle || "Who"}
-        titleHighlight={t.himFirstMedia?.whoWeAreTitleHighlight || "We Are"}
-        subtitle={t.himFirstMedia?.whoWeAreTagline || tt("We're passionate Jesus followers, tech experts, and creative visionaries.")}
+        badge={<HimFirstBadge icon={<Users className="w-3.5 h-3.5 text-brand-accent" />} label={tt("About Us")} />}
+        titleText={tt("Who We Are")}
+        titleHighlight=""
+        subtitle={tt("We’re followers of Jesus who want to help people slow down, read Scripture in context, and grow in their understanding of God’s Word.")}
       />
 
       <HimFirstContentSection>
-        <HimFirstAnimated>
-          <HimFirstParagraph className="mb-8">{t.himFirstMedia?.whoWeArePara1 || tt("At Exegesis Project, we believe your spiritual journey deserves more than just a casual reading.")}</HimFirstParagraph>
-          <HimFirstParagraph className="mb-8">{t.himFirstMedia?.whoWeArePara2 || tt("We are a project of Him First Media Group.")}</HimFirstParagraph>
-          <HimFirstParagraph className="mb-12">{t.himFirstMedia?.whoWeArePara3 || tt("Our goal is simple: to help you reach more people and glorify God.")}</HimFirstParagraph>
-        </HimFirstAnimated>
+        <div className="space-y-12">
+          <HimFirstAnimated>
+            <HimFirstHeading>{tt("Why We Built Exegesis Project")}</HimFirstHeading>
+            <HimFirstParagraph className="mb-4">{tt("Some passages invite us to pause and ask what the words meant to the people who first heard them. Exegesis Project gives you a place to explore those questions, follow a Bible reading plan, and reflect on what you’re learning.")}</HimFirstParagraph>
+            <HimFirstParagraph>{tt("Our prayer is that the time you spend in Scripture helps you know God more deeply and follow Jesus in everyday life.")}</HimFirstParagraph>
+          </HimFirstAnimated>
 
-        <div className="mt-12">
-          <HimFirstValues items={WHO_WE_ARE_VALUES} />
+          <HimFirstAnimated>
+            <HimFirstHeading>{tt("What Guides Our Work")}</HimFirstHeading>
+            <div className="grid gap-6 md:grid-cols-3">
+              <div>
+                <HimFirstHeading level={3}>{tt("Read Scripture in Context")}</HimFirstHeading>
+                <HimFirstParagraph>{tt("We pay attention to the history, language, and setting of a passage to better understand what it says.")}</HimFirstParagraph>
+              </div>
+              <div>
+                <HimFirstHeading level={3}>{tt("Come with Humility and Prayer")}</HimFirstHeading>
+                <HimFirstParagraph>{tt("We come to God’s Word ready to listen, learn, and let it shape how we live.")}</HimFirstParagraph>
+              </div>
+              <div>
+                <HimFirstHeading level={3}>{tt("Use Technology to Support Study")}</HimFirstHeading>
+                <HimFirstParagraph>{tt("We build tools that make it easier to explore a passage and return to your study day by day.")}</HimFirstParagraph>
+              </div>
+            </div>
+          </HimFirstAnimated>
+
+          <HimFirstAnimated>
+            <HimFirstHeading>{tt("Meet Our Team")}</HimFirstHeading>
+            <HimFirstParagraph className="mb-6">{tt("We’re grateful for the ways God has used Scripture in our own lives. That gratitude shapes what we want to share through Exegesis Project.")}</HimFirstParagraph>
+            <HimFirstHeading level={3}>Craig Lynch</HimFirstHeading>
+            <HimFirstParagraph className="mb-4">{tt("My name is Craig Lynch and I was born and raised in Minnesota. I am a retired Ironworker with 30 years of experience, a U.S. Army Veteran, husband, dad, and grandpa.")}</HimFirstParagraph>
+            <HimFirstParagraph className="mb-4">{tt("But my real story is the Lord rescuing me from a 23-year battle with drugs, alcohol, and sin that began at age 11. When I finally chose to seek God wholeheartedly and surrendered my life to the Lordship of Jesus Christ, He reached down and not only delivered me from a lifestyle filled with sin and destruction but also began showing me my true identity and purpose.")}</HimFirstParagraph>
+            <HimFirstParagraph className="mb-6">{tt("The Lord sparked the vision for the Exegesis Project and together with HimfirstMedia Group we built an extraordinary Bible study app. It is authentic and unique, featuring distraction-free tools designed to slow us down and encourage digging deep into God's Word.")}</HimFirstParagraph>
+            <HimFirstHeading level={3}>Tom Donovan</HimFirstHeading>
+            <HimFirstParagraph>{tt("Tom founded Him First Media Group to put his experience in digital marketing and business development to work serving churches, ministries, and Christian businesses. Through that work, he helps others use digital tools to share the Gospel and connect with the people they serve.")}</HimFirstParagraph>
+          </HimFirstAnimated>
+
+          <HimFirstAnimated>
+            <HimFirstHeading>{tt("Make Time for God’s Word")}</HimFirstHeading>
+            <HimFirstParagraph className="mb-6">{tt("Choose a reading plan and begin with today’s passage. Take a moment to pray, read slowly, and reflect on what you’ve read.")}</HimFirstParagraph>
+            <HimFirstCTAButton to="/#plans">{tt("Explore Reading Plans")}</HimFirstCTAButton>
+          </HimFirstAnimated>
         </div>
-
-        <HimFirstAnimated className="mt-12 text-center">
-          <HimFirstAccentText className="mb-8">{t.himFirstMedia?.whoWeAreMotto || tt("\"Quality, Service, & Integrity — Built for His Glory.\"")}</HimFirstAccentText>
-          <HimFirstCTAButton to="/register">
-            {t.himFirstMedia?.whoWeAreCta || tt("Join Our Community")}
-          </HimFirstCTAButton>
-        </HimFirstAnimated>
       </HimFirstContentSection>
     </HimFirstMediaPageLayout>
   );
-};
-
-export default WhoWeAre;
+}

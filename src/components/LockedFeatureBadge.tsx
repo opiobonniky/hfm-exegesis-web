@@ -18,8 +18,8 @@ export interface LockedFeatureBadgeProps {
 }
 
 export default function LockedFeatureBadge({
-  featureName = "Premium Feature",
-  featureDescription = "This feature is available for Legacy Sower and Covenant Sower subscribers.",
+  featureName = tt("Subscription required"),
+  featureDescription = tt("Choose an Individual, Family, or Group plan to unlock this feature."),
   className,
   compact = false,
 }: LockedFeatureBadgeProps) {
@@ -72,7 +72,7 @@ export default function LockedFeatureBadge({
         onClick={() => navigate(routes.sower.path)}
         className="gap-2 bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-lg shadow-violet-500/30"
       >
-        <Sparkles className="w-4 h-4" />{tt("Become a Sower")}</Button>
+        <Sparkles className="w-4 h-4" />{tt("View plans")}</Button>
       <p className="text-[11px] text-muted-foreground mt-3 max-w-xs">{tt("Bible reading across all translations is always free — subscription only gates advanced study tools.")}</p>
     </div>
   );

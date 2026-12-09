@@ -184,8 +184,6 @@ export const LANDING_NAV_ABOUT_SUBITEMS = [
   { labelKey: "aboutSubVision", href: "/our-vision", fallback: "Our Vision" },
   { labelKey: "aboutSubMission", href: "/our-mission", fallback: "Our Mission" },
   { labelKey: "aboutSubGoals", href: "/our-goals", fallback: "Our Goals" },
-  { labelKey: "aboutSubLeadership", href: "/leadership", fallback: "Leadership" },
-  { labelKey: "aboutSubFounders", href: "/founders", fallback: "Founders" },
 ] as const;
 
 export type SocialIconId = "lordsbook" | "facebook" | "tiktok" | "whatsapp";
