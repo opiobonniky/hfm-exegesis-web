@@ -35,7 +35,7 @@ export function StudyPlanMembers({ invitationId }: { invitationId: string | null
     return () => window.removeEventListener("plan-invitations:changed", refreshMembers);
   }, [load]);
   const openSeats = Math.max(0, (data?.limit ?? 0) - (data?.members.length ?? 0) - 1);
-  const inviteLink = (id: string) => new URL(`/plans?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
+  const inviteLink = (id: string) => new URL(`/sower?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
   const copyInvite = async (id: string) => {
     try {
       await navigator.clipboard.writeText(inviteLink(id));

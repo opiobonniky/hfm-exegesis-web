@@ -296,7 +296,7 @@ export const SUPPORT_HELP_ITEMS: SupportHelpItem[] = [
     featured: true,
     question: tt("What is a Sower subscription and what does it unlock?"),
     answer: tt(
-      "Sower is our supporter plan. Legacy Sower unlocks Strong's, verse explanations, Bible Study (Lab) and the journal; Covenant Sower adds priority support. Free accounts keep full Bible reading, the daily verse and basic tools.",
+      "Sower is our supporter plan. Individual covers one person, Family covers up to 5 members, and Group covers up to 50. All three unlock Strong's, verse explanations, Bible Study (Lab), reading plans and the journal, and each member has a private journal. Additional members can be added to Family and Group for a monthly fee. Free accounts keep full Bible reading, the daily verse and basic tools.",
     ),
     keywords: ["sower", "premium", "tier", "legacy", "covenant", "unlock", "locked", "price"],
     category: "subscription",

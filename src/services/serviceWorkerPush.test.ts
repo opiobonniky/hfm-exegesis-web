@@ -30,6 +30,11 @@ describe('browser background push and clicks', () => {
     const sw = worker(); await sw.background({ data: { kind: 'support-message', messageId: '9', notificationTitle: 'Reader replied', notificationBody: 'Hello' } });
     expect(sw.registration.showNotification).toHaveBeenCalledWith('Reader replied', expect.objectContaining({ body: 'Hello', tag: 'support-message-9' }));
   });
+  it('opens a plan invitation in the signed-in plan-management route', async () => {
+    const sw = worker();
+    await sw.click({ kind: 'plan-invitation', invite: 'seat/with space', link: '/sower?invite=seat%2Fwith+space' });
+    expect(sw.clients.openWindow).toHaveBeenCalledWith('https://app.example/sower?invite=seat%2Fwith+space');
+  });
   it.each([['admin', '/admin/support'], ['user', '/support']])('opens the intended %s conversation from an FCM-owned notification', async (audience, path) => {
     const sw = worker(); await sw.click({ FCM_MSG: { data: { kind: 'support-message', audience, ticketId: '42', messageId: '9' } } });
     expect(sw.clients.openWindow).toHaveBeenCalledWith(`https://app.example${path}?ticketId=42&messageId=9`);

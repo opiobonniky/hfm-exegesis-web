@@ -3,29 +3,43 @@
 // subscriptionTier + accessExpiresAt with convenience helpers for feature
 // gating throughout the app.
 //
-// Tier hierarchy: free (0) < legacy_sower (1) < covenant_sower (2)
-// Monthly variants are treated the same as their base tier.
+// Tier hierarchy: free (0) < Individual / Family / Group (1)
+// Historical retired tiers are labels only; they grant no paid access.
 
 import { useAuth } from "@/contexts/AuthContext";
 import { displayDate } from "@/services/numberLocale/format";
 
-export type SubscriptionTier = "free" | "legacy_sower" | "covenant_sower";
+export type SubscriptionTier = "free" | "legacy_sower" | "covenant_sower" | "individual_monthly" | "family_monthly" | "group_monthly";
 
 /**
  * Map a raw tier string (possibly with _monthly suffix) to a numeric level.
  *   0 = free / unknown
- *   1 = legacy_sower / legacy_sower_monthly
- *   2 = covenant_sower / covenant_sower_monthly
+ *   1 = Individual / Family / Group
  */
 function tierLevel(tier: string): number {
   const base = tier.replace("_monthly", "");
   switch (base) {
+    case "individual":
+    case "family":
+    case "group":
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Internal minimum-tier aliases for existing callers. "legacy_sower" and
+ * "covenant_sower" are retained only as the historical paid-access threshold;
+ * a user whose stored tier is retired still resolves to level 0 above.
+ */
+function requiredLevel(minTier: string): number {
+  switch (minTier.replace("_monthly", "")) {
+    case "legacy_sower":
     case "covenant_sower":
     case "individual":
     case "family":
     case "group":
-      return 2;
-    case "legacy_sower":
       return 1;
     default:
       return 0;
@@ -39,10 +53,10 @@ export function formatTierLabel(tier: string): string {
       return "Free Reader";
     case "legacy_sower":
     case "legacy_sower_monthly":
-      return "Legacy Sower";
+      return "Free Reader (retired plan)";
     case "covenant_sower":
     case "covenant_sower_monthly":
-      return "Covenant Sower";
+      return "Free Reader (retired plan)";
     case "individual_monthly": return "Individual";
     case "family_monthly": return "Family";
     case "group_monthly": return "Group";
@@ -67,7 +81,7 @@ export function useSubscription() {
   /** True if the user's tier meets or exceeds the required tier, or user is admin. */
   const hasAccess = (minTier: SubscriptionTier): boolean => {
     if (isAdminUser) return true;
-    if (level < tierLevel(minTier)) return false;
+    if (level < requiredLevel(minTier)) return false;
     // A paid tier is only usable while its access has not expired.
     if (accessExpiresAt && new Date(accessExpiresAt).getTime() < Date.now()) {
       return false;

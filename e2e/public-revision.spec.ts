@@ -148,7 +148,8 @@ test("an available Family plan totals additional members and returns guests thro
 });
 
 test("shared invitation keeps the invitation when the guest signs in", async ({ page }) => {
-  await page.goto("/plans?invite=invite-for-verified-email");
+  await page.goto("/sower?invite=invite-for-verified-email");
+  await expect(page).toHaveURL("/plans?invite=invite-for-verified-email");
   await expect(page.getByRole("heading", { name: "You have a plan invitation" })).toBeVisible();
   await page.getByRole("link", { name: "Sign in to accept" }).click();
   await expect(page).toHaveURL("/login?next=plans&invite=invite-for-verified-email");
@@ -317,9 +318,9 @@ test("plan owner can reserve and share a seat separately from billing", async ({
   await expect(panel.getByText(/Invitation created for new@example\.com/)).toBeVisible();
   await expect(panel.getByText("Open seats: 3")).toBeVisible();
   await expect(panel.getByRole("heading", { name: "Pending invitations" })).toBeVisible();
-  await expect(panel.getByLabel("Invitation link")).toHaveValue(/\/plans\?invite=invitation-1$/);
+  await expect(panel.getByLabel("Invitation link")).toHaveValue(/\/sower\?invite=invitation-1$/);
   await panel.getByRole("button", { name: "Copy invitation link" }).first().click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/plans\?invite=invitation-1$/);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/sower\?invite=invitation-1$/);
   await expect(panel.getByLabel("New total of additional members")).toHaveCount(0);
   await panel.getByRole("button", { name: "Seats and billing" }).click();
   await expect(panel.getByLabel("New total of additional members")).toBeVisible();
