@@ -36,16 +36,16 @@ function ConfirmMembershipChange({ label, title, description, disabled, onConfir
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled}>{label}</Button>
+        <Button variant="outline" size="sm" className="h-auto min-h-11 whitespace-normal py-2" disabled={disabled}>{label}</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-destructive/20 bg-card">
-        <AlertDialogHeader className="text-left">
+      <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl border-destructive/20 bg-card p-4 sm:p-6">
+        <AlertDialogHeader className="text-start sm:text-start">
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{tt("Go back")}</AlertDialogCancel>
-          <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          <AlertDialogCancel className="min-h-11">{tt("Go back")}</AlertDialogCancel>
+          <AlertDialogAction className="h-auto min-h-11 whitespace-normal bg-destructive py-2 text-destructive-foreground hover:bg-destructive/90"
             disabled={disabled} onClick={onConfirm}>{label}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -56,9 +56,9 @@ function ConfirmMembershipChange({ label, title, description, disabled, onConfir
 /** Compact label/value tile used by the plan summary. */
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border bg-muted/20 p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-1 text-base font-bold text-foreground">{value}</p>
+    <div className="min-w-0 rounded-xl border bg-muted/20 p-2.5 first:col-span-2 [@container(min-width:22rem)]:first:col-span-1 first:last:col-span-full">
+      <p className="text-xs font-medium leading-tight text-muted-foreground [overflow-wrap:anywhere]">{label}</p>
+      <p className="mt-1 text-base font-bold leading-tight text-foreground [overflow-wrap:anywhere]">{value}</p>
     </div>
   );
 }
@@ -205,14 +205,14 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
     Number(right.id === invitationId) - Number(left.id === invitationId));
 
   return (
-    <section id="plan-members" aria-label={tt("Manage your plan")} className="mx-auto mb-10 max-w-5xl space-y-5 rounded-2xl border bg-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold">{tt("My plan")}</h2>
-          <p className="text-sm text-muted-foreground">{tt("Seats, members, and billing in one place.")}</p>
+    <section id="plan-members" aria-label={tt("Manage your plan")} className="mx-auto mb-4 max-w-5xl space-y-4 rounded-2xl border bg-card p-3 [container-type:inline-size] sm:mb-6 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold leading-tight">{tt("My plan")}</h2>
+          <p className="mt-1 text-sm leading-5 text-muted-foreground">{tt("Seats, members, and billing in one place.")}</p>
         </div>
         {(ownsPlan || (data?.personalPlanBlocksAcceptance && invitations.length > 0)) &&
-          <Button variant="outline" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
+           <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
       </div>
 
       {!data && loadState === "loading" && <p role="status" className="text-sm text-muted-foreground">{tt("Loading your plan…")}</p>}
@@ -229,7 +229,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
 
       {ownsPlan && data && (
         <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 [@container(min-width:22rem)]:grid-cols-3">
             <Stat label={tt("Plan")} value={formatTierLabel(subscriptionTier)} />
             {plan && <Stat label={tt("Monthly total")} value={money(currentMonthly)} />}
             {data.limit > 0 && <Stat label={tt("Seats used")} value={`${reservedSeats} / ${data.limit}`} />}
@@ -248,30 +248,30 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
       )}
 
       {ownsPlan && data && !!plan?.extraPrice && (
-        <div className="rounded-xl border bg-muted/20 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+        <div className="rounded-xl border bg-muted/20 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <p className="text-sm font-semibold">{tt("Additional seats")}</p>
               <p className="text-xs text-muted-foreground">
                 {tt("Each additional seat is {price} per month.").replace("{price}", money(plan.extraPrice))}
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="icon" aria-label={tt("Remove a seat")}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button type="button" variant="outline" size="icon" className="size-11" aria-label={tt("Remove a seat")}
                 disabled={busy || target <= minExtra} onClick={() => setSeatTarget(Math.max(minExtra, target - 1))}>−</Button>
-              <span className="w-8 text-center text-base font-semibold">{target}</span>
-              <Button type="button" variant="outline" size="icon" aria-label={tt("Add a seat")}
+              <span className="min-w-8 text-center text-base font-semibold tabular-nums">{displayNumber(target, lang)}</span>
+              <Button type="button" variant="outline" size="icon" className="size-11" aria-label={tt("Add a seat")}
                 disabled={busy || target >= maxExtra} onClick={() => setSeatTarget(Math.min(maxExtra, target + 1))}>+</Button>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t pt-2 text-sm">
+            <span className="text-xs text-muted-foreground">
               {tt("Base plan {base} + {seats} additional × {price}")
                 .replace("{base}", money(plan.price))
                 .replace("{seats}", String(target))
                 .replace("{price}", money(plan.extraPrice))}
             </span>
-            <span className="font-semibold">
+            <span aria-live="polite" className="font-semibold">
               {money(nextMonthly)}<span className="font-normal text-muted-foreground"> {tt("/month")}</span>
             </span>
           </div>
@@ -282,13 +282,13 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
                 : tt("Removes {amount} per month.").replace("{amount}", money(Math.abs(delta)))}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-3">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button type="button" disabled={busy || delta === 0}>{tt("Review seat change")}</Button>
+                <Button type="button" className="h-auto min-h-11 w-full whitespace-normal py-2 [@container(min-width:30rem)]:w-auto" disabled={busy || delta === 0}>{tt("Review seat change")}</Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md gap-5 overflow-y-auto rounded-2xl border-primary/20 bg-card p-5 sm:p-6">
-                <AlertDialogHeader className="text-left">
+              <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md gap-3 overflow-y-auto rounded-2xl border-primary/20 bg-card p-4 sm:gap-5 sm:p-6">
+                <AlertDialogHeader className="text-start sm:text-start">
                   <AlertDialogTitle className="text-xl">
                     {delta > 0 ? tt("Add additional seats") : tt("Remove additional seats")}
                   </AlertDialogTitle>
@@ -298,17 +298,17 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
                       .replace("{to}", displayNumber(target, lang))}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <dl className="grid grid-cols-2 gap-4 rounded-xl border border-primary/20 bg-primary/10 p-4">
-                  <div>
+                <dl className="grid grid-cols-2 gap-2 rounded-xl border border-primary/20 bg-primary/10 p-3 sm:gap-4 sm:p-4">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <dt className="text-sm text-muted-foreground">{tt("Current monthly total")}</dt>
                     <dd className="mt-1 font-semibold">{money(currentMonthly)}</dd>
                   </div>
-                  <div>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <dt className="text-sm font-medium text-foreground">{tt("New monthly total")}</dt>
                     <dd className="mt-1 text-xl font-bold text-primary">{money(nextMonthly)}</dd>
                   </div>
                 </dl>
-                <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 sm:p-4">
                   <p className="text-sm font-semibold text-foreground">
                     {delta > 0 ? tt("What you’ll pay today") : tt("How the credit works")}
                   </p>
@@ -319,19 +319,14 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
                   </p>
                 </div>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>{tt("Cancel")}</AlertDialogCancel>
-                  <AlertDialogAction disabled={busy || delta === 0 || target < minExtra || target > maxExtra}
+                  <AlertDialogCancel className="min-h-11">{tt("Cancel")}</AlertDialogCancel>
+                  <AlertDialogAction className="h-auto min-h-11 whitespace-normal py-2" disabled={busy || delta === 0 || target < minExtra || target > maxExtra}
                     onClick={() => void change("quantity")}>
                     {delta > 0 ? tt("Confirm and add seats") : tt("Confirm and remove seats")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-            {delta !== 0 && (
-              <span className="text-xs text-muted-foreground">
-                {tt("New monthly total: {price}").replace("{price}", money(nextMonthly))}
-              </span>
-            )}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             {tt("Stripe prorates the change. Adding seats may invoice your payment method immediately.")}
@@ -345,10 +340,10 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             <h3 className="font-semibold">{tt("Members")}</h3>
             <span className="text-sm text-muted-foreground">{tt("Open seats: {count}").replace("{count}", String(openSeats))}</span>
           </div>
-          <form className="flex flex-col gap-2 sm:flex-row" onSubmit={event => { event.preventDefault(); void change("invite"); }}>
+          <form className="flex flex-col gap-2 [@container(min-width:25rem)]:flex-row" onSubmit={event => { event.preventDefault(); void change("invite"); }}>
             <Input type="email" required value={email} placeholder={tt("Member email")}
-              aria-label={tt("Member email")} onChange={event => setEmail(event.target.value)} className="sm:flex-1" />
-            <Button disabled={busy || openSeats === 0}>{tt("Invite member")}</Button>
+              aria-label={tt("Member email")} onChange={event => setEmail(event.target.value)} className="h-11 min-w-0 flex-1 text-base" />
+            <Button className="h-auto min-h-11 whitespace-normal py-2" disabled={busy || openSeats === 0}>{tt("Invite member")}</Button>
           </form>
           <p className="text-xs text-muted-foreground">
             {tt("An invitation reserves a seat for seven days. Only the invited account with that verified email can accept.")}
@@ -376,16 +371,16 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
           )}
           <div className="divide-y">
             {data.members.map(member => (
-              <div key={member.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <div key={member.id} className="grid items-center gap-2 py-2 [@container(min-width:33rem)]:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{member.email}</p>
+                  <p className="text-sm font-medium [overflow-wrap:anywhere]">{member.email}</p>
                   <p className="text-xs text-muted-foreground">
                     {tt(!member.withinLimit ? "Over seat limit" : member.acceptedAt ? "Active member" : "Invitation pending")}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {!member.acceptedAt && member.withinLimit && (
-                    <Button variant="outline" size="sm" onClick={() => void copyInvite(member.id)}>{tt("Copy link")}</Button>
+                    <Button variant="outline" size="sm" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => void copyInvite(member.id)}>{tt("Copy link")}</Button>
                   )}
                   <ConfirmMembershipChange
                     label={tt(member.acceptedAt ? "Remove member" : "Cancel invitation")}
@@ -405,7 +400,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
 
       {data?.membership && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p className="font-medium">{data.membership.ownerName}</p>
             <p className="text-sm text-muted-foreground">{tt(data.membership.active ? "Active membership" : "Inactive membership")}</p>
           </div>
@@ -423,7 +418,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
       )}
       {invitations.map(invite => (
         <div key={invite.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 ${invite.id === invitationId ? "border-primary" : ""}`}>
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p>{tt("Plan invitation from {name}").replace("{name}", invite.ownerName)}</p>
             {invite.expiresAt && <p className="text-sm text-muted-foreground">
               {tt("Expires {date}").replace("{date}", displayDate(invite.expiresAt, lang, {
@@ -431,7 +426,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
               }))}
             </p>}
           </div>
-          <Button disabled={busy || data?.personalPlanBlocksAcceptance} onClick={() => void change("accept", invite.id)}>{tt("Accept invitation")}</Button>
+          <Button className="h-auto min-h-11 w-full whitespace-normal py-2 [@container(min-width:25rem)]:w-auto" disabled={busy || data?.personalPlanBlocksAcceptance} onClick={() => void change("accept", invite.id)}>{tt("Accept invitation")}</Button>
         </div>
       ))}
     </section>

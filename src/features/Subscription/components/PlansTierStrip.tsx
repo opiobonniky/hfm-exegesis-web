@@ -9,8 +9,9 @@ import { sendGetRequest, sendPostRequest } from "@/services/api";
 import type { StudyPlanCatalogue } from "../types";
 import { GOOGLE_PLAY_URL, IOS_TESTFLIGHT_URL, isAndroidBrowser, isMobileBrowser, planInviteLinks, readPlanInvite } from "../utils/planInviteLinks";
 import { StudyPlanMembers } from "./StudyPlanMembers";
+import { cn } from "@/lib/utils";
 
-export function PlansTierStrip() {
+export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   const { lang, tt } = useLanguage();
   const { userInfo } = useAuth();
   const signedIn = !!userInfo;
@@ -90,8 +91,8 @@ export function PlansTierStrip() {
     const current = hasActivePlan && subscriptionTier === `${plan.id}_monthly`;
     const extra = plan.extra !== undefined;
     return (
-      <article key={plan.id} className={`flex flex-col gap-2 rounded-2xl border bg-card p-5 ${current ? "border-primary" : "border-border"}`}>
-        <div className="flex items-center justify-between gap-2">
+      <article key={plan.id} className={cn("flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-3 [overflow-wrap:anywhere] sm:p-5", current && "border-primary")}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-foreground">{plan.title}</h2>
           {current && (
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{tt("Your plan")}</span>
@@ -111,7 +112,7 @@ export function PlansTierStrip() {
         {!hasActivePlan && extra && available(plan.id, plan.price, plan.extra) && (
           <label className="mt-1 text-sm">
             {tt("Additional members")}
-            <input className="mt-1 w-full rounded-md border bg-background p-2" type="number"
+            <input className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-base" type="number"
               min={0} step={1} max={catalogue?.maxExtraMembers} value={counts[plan.id] ?? "0"}
               onChange={event => setCounts(previous => ({ ...previous, [plan.id]: event.target.value }))} />
             <span className="mt-1 block text-xs text-muted-foreground">
@@ -120,7 +121,7 @@ export function PlansTierStrip() {
           </label>
         )}
         {!hasActivePlan && (
-          <Button className="mt-auto w-full" disabled={!available(plan.id, plan.price, plan.extra) || !!busy ||
+          <Button className="mt-auto h-auto min-h-11 w-full whitespace-normal py-2" disabled={!available(plan.id, plan.price, plan.extra) || !!busy ||
             !/^\d*$/.test(counts[plan.id] ?? "") || Number(counts[plan.id] || 0) > (catalogue?.maxExtraMembers ?? 0)}
             onClick={() => void checkout(plan.id)}>{plan.choose}</Button>
         )}
@@ -128,8 +129,11 @@ export function PlansTierStrip() {
     );
   };
 
+  const planGrid = "grid gap-3 [@container(min-width:36rem)]:grid-cols-2 [@container(min-width:48rem)]:grid-cols-3 [@container(min-width:48rem)]:gap-5";
+
   return (
-    <section aria-label={tt("Compare Plans")} className="bg-background px-4 py-10 sm:px-6 sm:py-14">
+    <section aria-label={tt("Compare Plans")} className={cn("min-w-0 bg-background [container-type:inline-size]",
+      compact ? "px-3 py-4 sm:px-5 sm:py-6 lg:px-8" : "px-4 py-10 sm:px-6 sm:py-14")}>
       {inviteLinks && !userInfo && (
         <div className="mx-auto mb-8 max-w-xl space-y-4 rounded-2xl border border-primary/20 bg-card p-5 text-center sm:p-7">
           <h2 className="text-xl font-bold">{tt("You have a plan invitation")}</h2>
@@ -199,12 +203,12 @@ export function PlansTierStrip() {
       {checkoutResult === "cancelled" && <p role="status" className="mb-6 text-center">{tt("Checkout was canceled. You can choose a plan when ready.")}</p>}
       {error && <p role="alert" className="mb-6 text-center text-destructive">{error}</p>}
       {hasActivePlan ? (
-        <details className="mx-auto max-w-5xl rounded-2xl border bg-card p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-foreground">{tt("Compare other plans")}</summary>
-          <div className="mt-4 grid gap-5 md:grid-cols-3">{plans.map(planCard)}</div>
+        <details className="mx-auto max-w-5xl rounded-2xl border bg-card px-3 sm:px-4">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-foreground">{tt("Compare other plans")}</summary>
+          <div className={cn(planGrid, "pb-3")}>{plans.map(planCard)}</div>
         </details>
       ) : (!inviteLinks || userInfo) && (
-        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">{plans.map(planCard)}</div>
+        <div className={cn(planGrid, "mx-auto max-w-5xl")}>{plans.map(planCard)}</div>
       )}
     </section>
   );

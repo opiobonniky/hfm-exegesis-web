@@ -6,13 +6,14 @@ export default function SowerPage() {
   const { tt, isRtl } = useLanguage();
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"}>
+    <div className="min-w-0" dir={isRtl ? "rtl" : "ltr"}>
       <PlansHero
+        compact
         eyebrow={tt("MY PLAN")}
-        title={tt("Compare Plans")}
-        body={tt("Choose a Bible study plan for yourself, your family, or your group.")}
+        title={tt("Your study plan")}
+        body={tt("Manage your seats and invitations, or compare study plans.")}
       />
-      <PlansTierStrip />
+      <PlansTierStrip compact />
     </div>
   );
 }
