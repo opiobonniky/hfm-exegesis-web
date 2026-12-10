@@ -34,12 +34,29 @@ describe("Firebase web migration", () => {
     expect(packageJson.dependencies).not.toHaveProperty("@react-oauth/google");
   });
 
-  it("processes popup login results and signs out both auth systems", () => {
+  it("supports same-origin auth helpers before the SPA fallback", () => {
+    expect(readProjectFile("src/firebaseConfiguration/config.ts"))
+      .toContain("import.meta.env.VITE_FIREBASE_AUTH_DOMAIN");
+    expect(readProjectFile("vite.config.ts")).toContain('"/__/auth"');
+    expect(readProjectFile("nginx.conf.template")).toContain("location ^~ /__/auth/");
+    const rewrites = JSON.parse(readProjectFile("vercel.json")).rewrites;
+    expect(rewrites[0]).toEqual({
+      source: "/__/auth/:path*",
+      destination: "https://exegesis-bd116.firebaseapp.com/__/auth/:path*",
+    });
+  });
+
+  it("processes same-tab Google login results and signs out both auth systems", () => {
     const loginHook = readProjectFile("src/features/Auth/hooks/useLoginPage.ts");
     const registrationHook = readProjectFile("src/features/Auth/hooks/useGoogleRegisterPage.ts");
     const authContext = readProjectFile("src/contexts/AuthContext.tsx");
 
-    expect(loginHook).toContain("await processGoogleResult(result)");
+    expect(loginHook).toContain("await createGoogleRedirect()");
+    expect(loginHook).toContain("finishGoogleRedirect()");
+    expect(loginHook).not.toContain("getRedirectResult");
+    expect(loginHook).not.toContain("signInWithRedirect");
+    expect(loginHook).not.toContain("signInWithPopup");
+    expect(loginHook).toContain("await processGoogleToken(idToken)");
     expect(loginHook).toContain("registrationProof: returnData.registrationProof");
     expect(registrationHook).toContain('"complete-google-registration"');
     expect(registrationHook).toContain("registrationProof: state?.registrationProof");

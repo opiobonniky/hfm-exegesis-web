@@ -2,6 +2,8 @@
 
 ## Project documentation
 
+- [Google login setup: exact console values, hosting checks, and deployment steps](docs/google-redirect-login.md).
+
 - [Complete web manual](docs/APPLICATION_GUIDE.md): browser features, reading and
   study workflows, localization, push, caching, media, billing and deployment.
 - [Cross-platform documentation and PDF export instructions](../PROJECT_DOCUMENTATION.md).

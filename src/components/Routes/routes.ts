@@ -5,6 +5,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 // Lazy load components for code splitting
 const Landing = lazy(() => import("@/features/Auth/pages/Landing"));
 const Login = lazy(() => import("@/features/Auth/pages/Login"));
+const GoogleCallback = lazy(() => import("@/features/Auth/pages/GoogleCallback"));
 const GoogleRegister = lazy(() => import("@/features/Auth/pages/GoogleRegister"));
 const RegisterEntry = lazy(() => import("@/features/Onboarding/pages/RegisterEntry"));
 const VerifyAccount = lazy(() => import("@/features/Auth/pages/VerifyAccount"));
@@ -127,6 +128,13 @@ const routeConfigs = {
     isProtected: false,
     requiresLayout: false,
     title: tt("Login"),
+  },
+  googleCallback: {
+    path: "/auth/google/callback",
+    component: GoogleCallback,
+    isProtected: false,
+    requiresLayout: false,
+    title: tt("Completing Google sign-in"),
   },
   googleRegister: {
     path: "/google-register",

@@ -1,5 +1,5 @@
 // useLoginPage — all state, effects, and API logic for Login page
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -11,14 +11,18 @@ import { getDeviceInfo, getClientIP } from "@/lib/utils";
 import { getPostAuthDestination, loadOnboardingState } from "@/features/Onboarding/services/onboardingService";
 import { postLoginPath } from "@/features/Auth/utils/postLoginPath";
 import { readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
-import { GoogleAuthProvider, signInWithPopup, getRedirectResult } from "firebase/auth";
-import { auth, googleProvider } from "@/firebaseConfiguration/config";
+import {
+  googleReturnSearch, createGoogleRedirect, finishGoogleRedirect, GOOGLE_CALLBACK_PATH,
+} from "../services/googleRedirect";
 import { tt } from '@/components/languages/hardcodedTranslate';
+
+const GOOGLE_REDIRECT_PENDING = "google_login_redirect_pending";
 
 export function useLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const search = new URLSearchParams(location.search);
+  const [returnSearch] = useState(googleReturnSearch);
+  const search = new URLSearchParams(returnSearch);
   // A plan choice signs the reader in first, then continues on the protected
   // My Plan page where checkout and seat management live.
   const signedInPath = postLoginPath(search);
@@ -33,7 +37,10 @@ export function useLoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(() =>
+    sessionStorage.getItem(GOOGLE_REDIRECT_PENDING) === "true" ||
+      location.pathname === GOOGLE_CALLBACK_PATH,
+  );
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
 
@@ -47,10 +54,8 @@ export function useLoginPage() {
   }, []);
 
   // ─── Google Login ──────────────────────────────────────────────────────────
-  const processGoogleResult = useCallback(async (result: any) => {
+  const processGoogleToken = useCallback(async (idToken: string) => {
     try {
-      const credential = GoogleAuthProvider.credentialFromResult(result);
-      const idToken = credential?.idToken;
       if (!idToken) throw new Error(t.auth?.googleLoginFailed || "Could not get Google ID token");
       const deviceInfo = getDeviceInfo();
       const clientIP = await getClientIP();
@@ -74,10 +79,26 @@ export function useLoginPage() {
     } finally { setIsGoogleLoading(false); }
   }, [setUserInfo, navigate, toast, t, signedInPath, invite]);
 
+  const redirectChecked = useRef(false);
   useEffect(() => {
-    getRedirectResult(auth).then((result) => { if (result) processGoogleResult(result); })
-      .catch((error) => { toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" }); });
-  }, [processGoogleResult, toast, t]);
+    if (redirectChecked.current) return;
+    redirectChecked.current = true;
+    const wasPending = sessionStorage.getItem(GOOGLE_REDIRECT_PENDING) === "true";
+    finishGoogleRedirect().then(async idToken => {
+      if (wasPending) sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING);
+      if (!idToken) {
+        setIsGoogleLoading(false);
+        if (wasPending) throw new Error("Google sign-in did not return a credential. Please try again. If this continues, the site's Google redirect configuration needs to be updated.");
+        return;
+      }
+      setIsGoogleLoading(true);
+      await processGoogleToken(idToken);
+    }).catch((error: Error) => {
+      sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING);
+      setIsGoogleLoading(false);
+      toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message, variant: "destructive" });
+    });
+  }, [processGoogleToken, toast, t]);
 
   // ─── Email/Password Login ──────────────────────────────────────────────────
   const handleLogin = useCallback(async (e: FormEvent<HTMLFormElement>) => {
@@ -126,20 +147,19 @@ export function useLoginPage() {
     } finally { setIsLoading(false); }
   }, [email, password, toast, setUserInfo, navigate, signedInPath, invite]);
 
-  // ─── Google Popup Login ────────────────────────────────────────────────────
+  // Open Google's account-listing page in this tab, never a popup or prompt.
   const handleGoogleLogin = useCallback(async () => {
     setIsGoogleLoading(true);
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      await processGoogleResult(result);
-    }
-    catch (error: any) {
+      const uri = await createGoogleRedirect();
+      sessionStorage.setItem(GOOGLE_REDIRECT_PENDING, "true");
+      window.location.assign(uri);
+    } catch (error: any) {
+      sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING);
       setIsGoogleLoading(false);
-      if (error.code !== "auth/popup-closed-by-user") {
-        toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
-      }
+      toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
     }
-  }, [processGoogleResult, toast, t]);
+  }, [toast, t]);
 
   const handleEmailChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);

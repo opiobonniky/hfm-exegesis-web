@@ -20,6 +20,18 @@ server {
     server_tokens off;
     client_max_body_size 15m;
 
+    # Keep the redirect handler and its storage iframe on the app origin.
+    location ^~ /__/auth/ {
+        proxy_pass https://exegesis-bd116.firebaseapp.com;
+        proxy_set_header Host exegesis-bd116.firebaseapp.com;
+        proxy_ssl_server_name on;
+        proxy_ssl_name exegesis-bd116.firebaseapp.com;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+    }
+
     location /api/ {
         if ($http_sec_fetch_site ~ "^(cross-site|same-site)$") { return 403; }
         proxy_pass ${API_UPSTREAM}/;

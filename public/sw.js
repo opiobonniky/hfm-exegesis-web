@@ -169,6 +169,7 @@ self.addEventListener("fetch", (event) => {
   // Authenticated requests and signed/private media are network-only, including
   // same-origin images. Do not fall back to a previous account's cached result.
   if (url.origin !== self.location.origin || request.headers.has('Authorization') ||
+      url.pathname.startsWith('/__/auth/') ||
       /^\/(auth|admin|journal|subscriptions|support|push|media|uploads)(\/|$)/.test(url.pathname) ||
       url.searchParams.has('sig')) return;
 

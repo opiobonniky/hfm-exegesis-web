@@ -31,6 +31,12 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
     overlay: false,
     allowedHosts: ["localhost", "127.0.0.1", ".exegesisproject.org"],
+    proxy: {
+      "/__/auth": {
+        target: "https://exegesis-bd116.firebaseapp.com",
+        changeOrigin: true,
+      },
+    },
     hmr: {
       host: "localhost",
       clientPort: 8080,
