@@ -35,6 +35,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
   const { tt, lang } = useLanguage();
   const { subscriptionTier, refresh, isExpired, accessExpiresAt } = useSubscription();
   const [data, setData] = useState<Members>();
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
   const [paymentUrl, setPaymentUrl] = useState("");
@@ -45,14 +46,28 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
 
   const load = useCallback(async () => {
     const request = ++memberRequest.current;
-    const result = await sendPostRequest<Members>("subscriptions", "members", {});
-    if (request === memberRequest.current && result.returnCode === 200) setData(result.returnData);
+    setLoadState("loading");
+    try {
+      const result = await sendPostRequest<Members>("subscriptions", "members", {});
+      if (request !== memberRequest.current) return;
+      if (result.returnCode === 200 && result.returnData) {
+        setData(result.returnData);
+        setLoadState("ready");
+      } else {
+        setLoadState("error");
+      }
+    } catch {
+      if (request === memberRequest.current) setLoadState("error");
+    }
   }, []);
 
-  useEffect(() => { void load().catch(() => {}); }, [load, subscriptionTier]);
+  useEffect(() => {
+    void load();
+    return () => { memberRequest.current += 1; };
+  }, [load, subscriptionTier]);
 
   useEffect(() => {
-    const refreshMembers = () => { void load().catch(() => {}); };
+    const refreshMembers = () => { void load(); };
     window.addEventListener("plan-invitations:changed", refreshMembers);
     window.addEventListener("subscription:changed", refreshMembers);
     window.addEventListener("focus", refreshMembers);
@@ -158,7 +173,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
 
   const ownsPlan = !!data?.limit || (subscriptionTier !== "free" && !isExpired && !data?.membership?.active);
   const hasPlan = ownsPlan || !!data?.membership || !!data?.invitations.length;
-  if (!hasPlan && !invitationId) return null;
+  if (!hasPlan && !invitationId && loadState !== "error") return null;
 
   const invitations = [...(data?.invitations ?? [])].sort((left, right) =>
     Number(right.id === invitationId) - Number(left.id === invitationId));
@@ -174,7 +189,13 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
           <Button variant="outline" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
       </div>
 
-      {!data && <p role="status" className="text-sm text-muted-foreground">{tt("Loading your plan…")}</p>}
+      {!data && loadState === "loading" && <p role="status" className="text-sm text-muted-foreground">{tt("Loading your plan…")}</p>}
+      {loadState === "error" && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="alert" className="text-sm text-muted-foreground">{tt("Could not load your plan. Try again to see your members and invitations.")}</p>
+          <Button variant="outline" onClick={() => void load()}>{tt("Retry")}</Button>
+        </div>
+      )}
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {paymentUrl.startsWith("https://") && (
         <a className="inline-flex text-sm font-semibold underline" href={paymentUrl}>{tt("Complete payment to activate the new seats")}</a>

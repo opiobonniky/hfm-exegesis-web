@@ -47,6 +47,18 @@ beforeEach(() => {
 });
 
 describe("StudyPlanMembers", () => {
+  it("recovers from a failed members request without leaving the plan stuck loading", async () => {
+    mockedSend.mockResolvedValueOnce({ returnCode: 503, returnMessage: "Service unavailable", success: false });
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load your plan");
+    expect(screen.queryByText("Loading your plan…")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("Monthly total")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("shows the seat total, monthly price, and reserved seats", async () => {
     render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
 
