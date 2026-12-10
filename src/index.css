@@ -198,9 +198,27 @@ body {
   top: 0 !important;
 }
 
-.goog-text-highlight {
+body .goog-text-highlight,
+body .goog-text-highlight:hover,
+body .goog-text-highlight *,
+body font[class*='VIpgJd-yAWNEb-'],
+body font[class*='VIpgJd-yAWNEb-']:hover,
+body font[class*='VIpgJd-yAWNEb-'] * {
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
+  text-shadow: none !important;
+  outline: none !important;
+}
+
+/* Google wraps translated text in FONT elements with inline vertical-align.
+   Keep text selectable/copyable, but remove its native blue selection band. */
+body font[class*='VIpgJd-yAWNEb-']::selection,
+body font[class*='VIpgJd-yAWNEb-'] *::selection {
+  color: inherit !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 @layer base {

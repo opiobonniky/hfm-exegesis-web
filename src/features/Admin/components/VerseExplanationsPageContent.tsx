@@ -1,7 +1,13 @@
 // AdminVerseExplanations — thin page composing hook + shared admin components
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { Lightbulb, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +27,7 @@ import {
   VerseExplanationTable,
   VerseExplanationDeleteDialog,
 } from "../components";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import { tt } from "@/components/languages/hardcodedTranslate";
 
 export function VerseExplanationsPageContent() {
   const navigate = useNavigate();
@@ -30,7 +36,9 @@ export function VerseExplanationsPageContent() {
   const [deleteTarget, setDeleteTarget] =
     useState<VerseExplanationListItem | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
-  const [restoringScroll, setRestoringScroll] = useState(h.restoreScrollTop !== null);
+  const [restoringScroll, setRestoringScroll] = useState(
+    h.restoreScrollTop !== null,
+  );
   useLayoutEffect(() => {
     const top = h.restoreScrollTop;
     if (top === null) return;
@@ -44,7 +52,9 @@ export function VerseExplanationsPageContent() {
     return () => cancelAnimationFrame(frame);
   }, [h.restoreScrollTop]);
   const nextPageRef = useScrollEnd(
-    !restoringScroll && h.hasMore && !h.loading && !h.loadError, h.loadMore, "0px 0px 400px 0px",
+    !restoringScroll && h.hasMore && !h.loading && !h.loadError,
+    h.loadMore,
+    "0px 0px 400px 0px",
   );
 
   const waitingSince = useRef<number | null>(null);
@@ -52,10 +62,16 @@ export function VerseExplanationsPageContent() {
     waitingSince.current ??= performance.now();
   }, []);
   const loadingNextPage = h.loading && h.page > 1;
-  const visibleWaitRef = useScrollEnd(loadingNextPage, recordVisibleWait, "0px");
+  const visibleWaitRef = useScrollEnd(
+    loadingNextPage,
+    recordVisibleWait,
+    "0px",
+  );
   useEffect(() => {
     if (loadingNextPage || waitingSince.current === null) return;
-    performance.measure?.("admin.verse-explanations.visible-page-wait", { start: waitingSince.current });
+    performance.measure?.("admin.verse-explanations.visible-page-wait", {
+      start: waitingSince.current,
+    });
     waitingSince.current = null;
   }, [loadingNextPage]);
 
@@ -66,22 +82,47 @@ export function VerseExplanationsPageContent() {
     if (restoration.current.id !== h.restoreId) {
       restoration.current = { id: h.restoreId, found: false, requests: 0 };
     }
-    if (restoration.current.found || h.restoreId == null || h.loading ||
-        h.search || h.bookName || h.chapter || h.creatorName) return;
+    if (
+      restoration.current.found ||
+      h.restoreId == null ||
+      h.loading ||
+      h.search ||
+      h.bookName ||
+      h.chapter ||
+      h.creatorName
+    )
+      return;
     const target = document.getElementById(`verse-explanation-${h.restoreId}`);
     if (target) {
       restoration.current.found = true;
-      target.scrollIntoView({ block: 'center' });
+      target.scrollIntoView({ block: "center" });
       return;
     }
-    const maxRequests = h.restoreIndex == null ? 2
-      : Math.min(2, Math.floor(h.restoreIndex / VERSE_EXPLANATION_PAGE_SIZE));
-    if (h.hasMore && !h.loadError && restoration.current.requests < maxRequests) {
+    const maxRequests =
+      h.restoreIndex == null
+        ? 2
+        : Math.min(2, Math.floor(h.restoreIndex / VERSE_EXPLANATION_PAGE_SIZE));
+    if (
+      h.hasMore &&
+      !h.loadError &&
+      restoration.current.requests < maxRequests
+    ) {
       restoration.current.requests += 1;
       h.loadMore();
     }
-  }, [h.restoreId, h.restoreIndex, h.data.items, h.hasMore, h.loading, h.loadError, h.loadMore,
-    h.search, h.bookName, h.chapter, h.creatorName]);
+  }, [
+    h.restoreId,
+    h.restoreIndex,
+    h.data.items,
+    h.hasMore,
+    h.loading,
+    h.loadError,
+    h.loadMore,
+    h.search,
+    h.bookName,
+    h.chapter,
+    h.creatorName,
+  ]);
 
   return (
     <div ref={pageRef} className="min-h-screen bg-background">
@@ -104,7 +145,9 @@ export function VerseExplanationsPageContent() {
             onChange={h.setSearch}
             placeholder={tt("Search by book, text, or name")}
             onClear={h.clearFilters}
-            clearDisabled={!h.search && !h.bookName && !h.chapter && !h.creatorName}
+            clearDisabled={
+              !h.search && !h.bookName && !h.chapter && !h.creatorName
+            }
           />
           <VerseExplanationFilters
             showClear={false}
@@ -126,7 +169,10 @@ export function VerseExplanationsPageContent() {
             onDelete={setDeleteTarget}
           />
         ) : h.loading ? (
-          <AdminCardGridSkeleton count={6} label={tt("Loading verse explanations…")} />
+          <AdminCardGridSkeleton
+            count={6}
+            label={tt("Loading verse explanations…")}
+          />
         ) : !h.loadError ? (
           <AdminEmptyState
             icon={<Lightbulb className="w-12 h-12" />}
@@ -140,12 +186,21 @@ export function VerseExplanationsPageContent() {
           />
         ) : null}
         {h.loadError && (
-          <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
-            <p>{h.loadError === "list-changed"
-              ? tt("The list changed while loading. Refresh to see the latest explanations.")
-              : tt("Failed to load verse explanations")}</p>
+          <div
+            role="alert"
+            className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm"
+          >
+            <p>
+              {h.loadError === "list-changed"
+                ? tt(
+                    "The list changed while loading. Refresh to see the latest explanations.",
+                  )
+                : tt("Failed to load verse explanations")}
+            </p>
             <Button type="button" variant="outline" size="sm" onClick={h.retry}>
-              {h.loadError === "list-changed" ? tt("Refresh list") : tt("Retry")}
+              {h.loadError === "list-changed"
+                ? tt("Refresh list")
+                : tt("Retry")}
             </Button>
           </div>
         )}
@@ -153,8 +208,14 @@ export function VerseExplanationsPageContent() {
           <div ref={nextPageRef} className="mt-4 flex min-h-px justify-center">
             <div ref={visibleWaitRef} className="h-px" aria-hidden="true" />
             {h.loading && (
-              <div role="status" className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
-                <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <div
+                role="status"
+                className="flex items-center gap-2 py-2 text-sm text-muted-foreground"
+              >
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin"
+                />
                 {tt("Loading verse explanations…")}
               </div>
             )}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyGoogleLanguage } from './googleTranslate';
+import { applyGoogleLanguage, waitForGoogleTranslation } from './googleTranslate';
 
 describe('applyGoogleLanguage', () => {
   afterEach(() => {
@@ -47,5 +47,21 @@ describe('applyGoogleLanguage', () => {
 
   it('returns false while the Google selector is not ready', () => {
     expect(applyGoogleLanguage('fr')).toBe(false);
+  });
+
+  it('waits for translated app content rather than translated text outside the app', async () => {
+    vi.useFakeTimers();
+    const app = document.createElement('div');
+    const outside = document.createElement('font');
+    outside.setAttribute('style', 'vertical-align: inherit');
+    outside.textContent = 'Translated loading screen';
+    document.body.append(outside, app);
+    const pending = waitForGoogleTranslation(app, 25);
+    const rejection = expect(pending).rejects.toThrow('Google Translate did not translate page text');
+    await vi.advanceTimersByTimeAsync(25);
+    await rejection;
+    vi.useRealTimers();
+    outside.remove();
+    app.remove();
   });
 });

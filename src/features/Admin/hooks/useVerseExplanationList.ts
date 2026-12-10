@@ -4,7 +4,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { TOKEN_KEY } from "@/services/api";
 import { adminApi } from "../services/adminApi";
-import { discardVerseExplanationPrefetch, prefetchVerseExplanationDetail } from "../services/verseExplanationDetail";
+import {
+  discardVerseExplanationPrefetch,
+  prefetchVerseExplanationDetail,
+} from "../services/verseExplanationDetail";
 import {
   VERSE_EXPLANATION_DETAIL_PATH,
   verseExplanationDetailState,
@@ -17,14 +20,19 @@ import type {
 import { tt } from "@/components/languages/hardcodedTranslate";
 export type { VerseExplanationListItem };
 
-export const VERSE_EXPLANATION_PAGE_SIZE = 9;
+export const VERSE_EXPLANATION_PAGE_SIZE = 24;
 
 // Keep the last list visit in memory for the current login and history entry.
 type ListSnapshot = {
   locationKey: string;
   token: string;
   data: PageData;
-  filters: { search: string; bookName: string; chapter: string; creatorName: string };
+  filters: {
+    search: string;
+    bookName: string;
+    chapter: string;
+    creatorName: string;
+  };
   listRevision?: string;
   nextCursor?: string | null;
   scrollTop: number;
@@ -42,15 +50,19 @@ export function useVerseExplanationList(
   const [snapshot] = useState(() =>
     lastListVisit?.locationKey === location.key &&
     lastListVisit?.token === localStorage.getItem(TOKEN_KEY) &&
-    lastListVisit.data.pageSize === pageSize ? lastListVisit : null,
+    lastListVisit.data.pageSize === pageSize
+      ? lastListVisit
+      : null,
   );
-  const [data, setData] = useState<PageData>(snapshot?.data ?? {
-    items: [],
-    totalCount: 0,
-    page: 1,
-    pageSize,
-    totalPages: 0,
-  });
+  const [data, setData] = useState<PageData>(
+    snapshot?.data ?? {
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize,
+      totalPages: 0,
+    },
+  );
   const [loading, setLoading] = useState(!snapshot);
   const [loadError, setLoadError] = useState<"request" | "list-changed" | null>(
     null,
@@ -60,12 +72,32 @@ export function useVerseExplanationList(
   const [searchInput, setSearchInput] = useState(search);
   const [bookName, setBookName] = useState(snapshot?.filters.bookName ?? "");
   const [chapter, setChapter] = useState(snapshot?.filters.chapter ?? "");
-  const [creatorName, setCreatorName] = useState(snapshot?.filters.creatorName ?? "");
+  const [creatorName, setCreatorName] = useState(
+    snapshot?.filters.creatorName ?? "",
+  );
   const [page, setPage] = useState(snapshot?.data.page ?? 1);
   const [deleting, setDeleting] = useState<number | null>(null);
-  const filterKey = JSON.stringify([search, bookName, chapter, creatorName, pageSize]);
-  const loadedList = useRef<{ totalCount: number; revision?: string; filterKey: string; nextCursor?: string | null } | null>(
-    snapshot ? { totalCount: snapshot.data.totalCount, revision: snapshot.listRevision, filterKey, nextCursor: snapshot.nextCursor } : null,
+  const filterKey = JSON.stringify([
+    search,
+    bookName,
+    chapter,
+    creatorName,
+    pageSize,
+  ]);
+  const loadedList = useRef<{
+    totalCount: number;
+    revision?: string;
+    filterKey: string;
+    nextCursor?: string | null;
+  } | null>(
+    snapshot
+      ? {
+          totalCount: snapshot.data.totalCount,
+          revision: snapshot.listRevision,
+          filterKey,
+          nextCursor: snapshot.nextCursor,
+        }
+      : null,
   );
   const requestKey = JSON.stringify([filterKey, page, revision]);
   const restoredRequest = useRef(snapshot ? requestKey : null);
@@ -88,7 +120,8 @@ export function useVerseExplanationList(
             pageSize,
             listPreview: true,
             cursorPagination: true,
-            ...(page > 1 && previousList?.nextCursor && { cursor: previousList.nextCursor }),
+            ...(page > 1 &&
+              previousList?.nextCursor && { cursor: previousList.nextCursor }),
             search: search || undefined,
             bookName: bookName || undefined,
             chapter: chapter || undefined,
@@ -107,7 +140,10 @@ export function useVerseExplanationList(
         const totalPages = rd?.totalPages ?? Math.ceil(totalCount / pageSize);
         const listRevision =
           typeof rd.listRevision === "string" ? rd.listRevision : undefined;
-        const nextCursor = typeof rd.nextCursor === "string" || rd.nextCursor === null ? rd.nextCursor : undefined;
+        const nextCursor =
+          typeof rd.nextCursor === "string" || rd.nextCursor === null
+            ? rd.nextCursor
+            : undefined;
         if (
           nextCursor === undefined &&
           page > 1 &&
@@ -119,7 +155,12 @@ export function useVerseExplanationList(
           setLoadError("list-changed");
           return;
         }
-        loadedList.current = { totalCount, revision: listRevision, filterKey, nextCursor };
+        loadedList.current = {
+          totalCount,
+          revision: listRevision,
+          filterKey,
+          nextCursor,
+        };
         setData((previous) => {
           const seen = new Set(
             page === 1 ? [] : previous.items.map((item) => item.id),
@@ -144,7 +185,10 @@ export function useVerseExplanationList(
         setLoadError("request");
       } finally {
         if (active) {
-          if (page > 1) performance.measure?.("admin.verse-explanations.page-fetch", { start: startedAt });
+          if (page > 1)
+            performance.measure?.("admin.verse-explanations.page-fetch", {
+              start: startedAt,
+            });
           setLoading(false);
         }
       }
@@ -153,7 +197,17 @@ export function useVerseExplanationList(
     return () => {
       active = false;
     };
-  }, [page, pageSize, search, bookName, chapter, creatorName, revision, filterKey, requestKey]);
+  }, [
+    page,
+    pageSize,
+    search,
+    bookName,
+    chapter,
+    creatorName,
+    revision,
+    filterKey,
+    requestKey,
+  ]);
 
   const refresh = useCallback(() => {
     setPage(1);
@@ -165,7 +219,10 @@ export function useVerseExplanationList(
   };
 
   const nextCursor = loadedList.current?.nextCursor;
-  const hasMore = nextCursor === undefined ? data.page < data.totalPages : nextCursor !== null;
+  const hasMore =
+    nextCursor === undefined
+      ? data.page < data.totalPages
+      : nextCursor !== null;
   const loadMore = useCallback(() => {
     if (loading || loadError || !hasMore || searchInput.trim() !== search)
       return;
@@ -236,7 +293,9 @@ export function useVerseExplanationList(
       prefetchVerseExplanationDetail(String(item.id));
       const token = localStorage.getItem(TOKEN_KEY);
       const list = loadedList.current;
-      const canRestore = Boolean(token && location.key && list?.filterKey === filterKey);
+      const canRestore = Boolean(
+        token && location.key && list?.filterKey === filterKey,
+      );
       if (canRestore && token && list) {
         const card = document.getElementById(`verse-explanation-${item.id}`);
         const scrollRoot = card?.closest<HTMLElement>("[data-scroll-root]");
@@ -261,7 +320,16 @@ export function useVerseExplanationList(
         },
       });
     },
-    [navigate, location.key, filterKey, data, search, bookName, chapter, creatorName],
+    [
+      navigate,
+      location.key,
+      filterKey,
+      data,
+      search,
+      bookName,
+      chapter,
+      creatorName,
+    ],
   );
 
   const editItem = useCallback(

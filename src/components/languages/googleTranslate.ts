@@ -155,6 +155,10 @@ export function loadGoogleTranslate(initialLanguage: Language): Promise<void> {
 }
 
 /** Drive Google's own language selector. Returns false until the widget is ready. */
+export function primeGoogleLanguage(lang: Language): void {
+  primeGoogleCookie(lang);
+}
+
 export function applyGoogleLanguage(lang: Language): boolean {
   primeGoogleCookie(lang);
   const selector = document.querySelector<HTMLSelectElement>('.goog-te-combo');
@@ -166,4 +170,31 @@ export function applyGoogleLanguage(lang: Language): boolean {
     selector.dispatchEvent(new Event('change', { bubbles: true }));
   }
   return true;
+}
+
+/**
+ * Resolve only after Google has replaced text inside the app content. Watching
+ * the whole body could resolve on the loading screen and expose untranslated
+ * English underneath it.
+ */
+export function waitForGoogleTranslation(root: ParentNode = document.body, timeoutMs = 15_000): Promise<void> {
+  const hasTranslatedPageText = () =>
+    [...root.querySelectorAll<HTMLElement>('font[style*="vertical-align"]')]
+      .some(element => element.closest(`#${GOOGLE_TRANSLATE_ELEMENT_ID}`) === null && element.textContent?.trim());
+
+  if (hasTranslatedPageText()) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const observer = new MutationObserver(() => {
+      if (!hasTranslatedPageText()) return;
+      window.clearTimeout(timeout);
+      observer.disconnect();
+      resolve();
+    });
+    const timeout = window.setTimeout(() => {
+      observer.disconnect();
+      reject(new Error('Google Translate did not translate page text'));
+    }, timeoutMs);
+    observer.observe(root as Node, { childList: true, subtree: true, characterData: true });
+  });
 }

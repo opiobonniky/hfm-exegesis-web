@@ -80,16 +80,16 @@ it("includes the debounced text search alongside the filters", async () => {
   );
 });
 
-it("appends nine rows at a time, ignores repeated load triggers, and stops at the last page", async () => {
+it("appends 24 rows at a time, ignores repeated load triggers, and stops at the last page", async () => {
   mocks.request.mockImplementation(async (_route, _action, { page, pageSize }) => ({
     returnCode: 200,
     returnData: {
       explanations: Array.from({ length: pageSize }, (_, i) => ({ id: (page - 1) * pageSize + i + 1 })),
-      totalCount: 18, totalPages: 2,
+      totalCount: 48, totalPages: 2,
     },
   }));
   const { result } = renderHook(useVerseExplanationList);
-  await waitFor(() => expect(result.current.data.data.items).toHaveLength(9));
+  await waitFor(() => expect(result.current.data.data.items).toHaveLength(24));
   expect(mocks.request).toHaveBeenCalledTimes(1);
   act(() => {
     result.current.actions.loadMore();
@@ -97,9 +97,9 @@ it("appends nine rows at a time, ignores repeated load triggers, and stops at th
   });
   await waitFor(() => expect(result.current.data.data.page).toBe(2));
   expect(mocks.request).toHaveBeenLastCalledWith(
-    "bible", "get-admin-verses-explanations", expect.objectContaining({ page: 2, pageSize: 9 }),
+    "bible", "get-admin-verses-explanations", expect.objectContaining({ page: 2, pageSize: 24 }),
   );
-  expect(result.current.data.data.items.map(item => item.id)).toEqual(Array.from({ length: 18 }, (_, index) => index + 1));
+  expect(result.current.data.data.items.map(item => item.id)).toEqual(Array.from({ length: 48 }, (_, index) => index + 1));
   expect(result.current.data.hasMore).toBe(false);
   act(() => result.current.actions.loadMore());
   expect(mocks.request).toHaveBeenCalledTimes(2);
