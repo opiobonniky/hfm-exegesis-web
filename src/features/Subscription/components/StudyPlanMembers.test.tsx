@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sendPostRequest } from "@/services/api";
 import { StudyPlanMembers } from "./StudyPlanMembers";
@@ -77,7 +77,37 @@ describe("StudyPlanMembers", () => {
 
     expect(screen.getAllByText("$43.97").length).toBeGreaterThan(0);
     expect(screen.getByText("Adds $4.99 per month.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Confirm seat change" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Review seat change" }));
+    const dialog = within(screen.getByRole("alertdialog", { name: "Add additional seats" }));
+    expect(dialog.getByText("Additional seats: 2 → 3")).toBeInTheDocument();
+    expect(dialog.getByText("$43.97")).toBeInTheDocument();
+    expect(dialog.getByText(/charged immediately/)).toBeInTheDocument();
+    expect(mockedSend).not.toHaveBeenCalledWith("subscriptions", "members/quantity", expect.anything());
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(mockedSend).not.toHaveBeenCalledWith("subscriptions", "members/quantity", expect.anything());
+
+    fireEvent.click(screen.getByRole("button", { name: "Review seat change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and add seats" }));
+    expect(mockedSend).toHaveBeenCalledWith("subscriptions", "members/quantity", { extraMembers: 3 });
+    expect(await screen.findByText("Seats updated")).toBeInTheDocument();
+  });
+
+  it("explains the billing credit before an unused seat is removed", async () => {
+    mockedSend.mockResolvedValue({
+      returnCode: 200, success: true,
+      returnData: { limit: 7, members: members.slice(0, 4), membership: null, invitations: [] },
+    });
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Remove a seat" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Remove a seat" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review seat change" }));
+
+    const dialog = within(screen.getByRole("alertdialog", { name: "Remove additional seats" }));
+    expect(dialog.getByText("$33.99")).toBeInTheDocument();
+    expect(dialog.getByText(/credit for unused time to future billing/)).toBeInTheDocument();
+    expect(mockedSend).not.toHaveBeenCalledWith("subscriptions", "members/quantity", expect.anything());
   });
 
   it("shows backend guidance when the invited email has no account yet", async () => {

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
 import { formatTierLabel, useSubscription } from "@/hooks/useSubscription";
@@ -133,15 +137,6 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
     } finally { setBusy(false); }
   };
 
-  const applySeats = () => {
-    if (!plan?.extraPrice || target === currentExtra) return;
-    const message = tt("Change additional seats from {from} to {to}? Your new monthly total will be {total}. Stripe prorates the difference.")
-      .replace("{from}", String(currentExtra))
-      .replace("{to}", String(target))
-      .replace("{total}", money(nextMonthly));
-    if (window.confirm(message)) void change("quantity");
-  };
-
   const removeMember = (id: string, accepted: boolean) => {
     if (window.confirm(tt(accepted ? "Remove this member from the plan?" : "Cancel this invitation?"))) {
       void change("remove", id);
@@ -257,7 +252,50 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button disabled={busy || delta === 0} onClick={applySeats}>{tt("Confirm seat change")}</Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button type="button" disabled={busy || delta === 0}>{tt("Review seat change")}</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md gap-5 overflow-y-auto rounded-2xl border-primary/20 bg-card p-5 sm:p-6">
+                <AlertDialogHeader className="text-left">
+                  <AlertDialogTitle className="text-xl">
+                    {delta > 0 ? tt("Add additional seats") : tt("Remove additional seats")}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {tt("Additional seats: {from} → {to}")
+                      .replace("{from}", displayNumber(currentExtra, lang))
+                      .replace("{to}", displayNumber(target, lang))}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <dl className="grid grid-cols-2 gap-4 rounded-xl border border-primary/20 bg-primary/10 p-4">
+                  <div>
+                    <dt className="text-sm text-muted-foreground">{tt("Current monthly total")}</dt>
+                    <dd className="mt-1 font-semibold">{money(currentMonthly)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-medium text-foreground">{tt("New monthly total")}</dt>
+                    <dd className="mt-1 text-xl font-bold text-primary">{money(nextMonthly)}</dd>
+                  </div>
+                </dl>
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
+                  <p className="text-sm font-semibold text-foreground">
+                    {delta > 0 ? tt("What you’ll pay today") : tt("How the credit works")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {delta > 0
+                      ? tt("Stripe invoices the prorated cost for the rest of this billing period now. Any amount due can be charged immediately. Seats become available once payment succeeds.")
+                      : tt("Stripe applies any prorated credit for unused time to future billing. Removing seats does not issue an immediate refund.")}
+                  </p>
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{tt("Cancel")}</AlertDialogCancel>
+                  <AlertDialogAction disabled={busy || delta === 0 || target < minExtra || target > maxExtra}
+                    onClick={() => void change("quantity")}>
+                    {delta > 0 ? tt("Confirm and add seats") : tt("Confirm and remove seats")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             {delta !== 0 && (
               <span className="text-xs text-muted-foreground">
                 {tt("New monthly total: {price}").replace("{price}", money(nextMonthly))}
