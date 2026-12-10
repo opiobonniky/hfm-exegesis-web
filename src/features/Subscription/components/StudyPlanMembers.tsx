@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
-import { useSubscription } from "@/hooks/useSubscription";
+import { formatTierLabel, useSubscription } from "@/hooks/useSubscription";
+import { displayDate, displayNumber } from "@/services/numberLocale/format";
+import type { StudyPlanCatalogue } from "../types";
+import { monthlyFor, seatPricing } from "../utils/seatPricing";
 
 interface Members {
   limit: number;
@@ -11,24 +15,41 @@ interface Members {
   invitations: { id: string; ownerName: string }[];
 }
 
-export function StudyPlanMembers({ invitationId }: { invitationId: string | null }) {
-  const { tt } = useLanguage();
-  const { subscriptionTier, refresh, isExpired } = useSubscription();
+interface Props {
+  invitationId: string | null;
+  catalogue?: StudyPlanCatalogue;
+}
+
+/** Compact label/value tile used by the plan summary. */
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border bg-muted/20 p-3">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 text-base font-bold text-foreground">{value}</p>
+    </div>
+  );
+}
+
+export function StudyPlanMembers({ invitationId, catalogue }: Props) {
+  const { tt, lang } = useLanguage();
+  const { subscriptionTier, refresh, isExpired, accessExpiresAt } = useSubscription();
   const [data, setData] = useState<Members>();
   const [email, setEmail] = useState("");
-  const [quantity, setQuantity] = useState("");
   const [notice, setNotice] = useState("");
   const [paymentUrl, setPaymentUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [recentInvite, setRecentInvite] = useState("");
-  const [showBilling, setShowBilling] = useState(false);
+  const [seatTarget, setSeatTarget] = useState<number | null>(null);
   const memberRequest = useRef(0);
+
   const load = useCallback(async () => {
     const request = ++memberRequest.current;
     const result = await sendPostRequest<Members>("subscriptions", "members", {});
     if (request === memberRequest.current && result.returnCode === 200) setData(result.returnData);
   }, []);
+
   useEffect(() => { void load().catch(() => {}); }, [load, subscriptionTier]);
+
   useEffect(() => {
     const refreshMembers = () => { void load().catch(() => {}); };
     window.addEventListener("plan-invitations:changed", refreshMembers);
@@ -38,26 +59,42 @@ export function StudyPlanMembers({ invitationId }: { invitationId: string | null
       window.removeEventListener("subscription:changed", refreshMembers);
     };
   }, [load]);
-  const openSeats = Math.max(0, (data?.limit ?? 0) - (data?.members.length ?? 0) - 1);
-  const inviteLink = (id: string) => new URL(`/sower?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
-  const copyInvite = async (id: string) => {
-    try {
-      await navigator.clipboard.writeText(inviteLink(id));
-      setNotice(tt("Invitation link copied"));
-    } catch {
-      setRecentInvite(id);
-      setNotice(tt("Copy the invitation link below."));
-    }
-  };
+
+  const planId = subscriptionTier.replace(/_monthly$/, "");
+  const plan = catalogue?.plans.find(item => item.id === planId);
+  const money = (cents: number) => displayNumber(cents / 100, lang, {
+    style: "currency", currency: "USD", minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  });
+
+  const pricing = plan && data
+    ? seatPricing({
+        price: plan.price,
+        includedMembers: plan.includedMembers,
+        extraPrice: plan.extraPrice,
+        limit: data.limit,
+        memberCount: data.members.length,
+      })
+    : undefined;
+  const currentExtra = pricing?.currentExtra ?? 0;
+  useEffect(() => { setSeatTarget(currentExtra); }, [currentExtra]);
+
+  const target = seatTarget ?? currentExtra;
+  const currentMonthly = pricing?.currentMonthly ?? 0;
+  const nextMonthly = plan ? monthlyFor(plan.price, plan.extraPrice, target) : 0;
+  const delta = nextMonthly - currentMonthly;
+  const reservedSeats = pricing?.reservedSeats ?? 1;
+  const minExtra = pricing?.minExtra ?? 0;
+  const maxExtra = catalogue?.maxExtraMembers ?? 950;
+  const openSeats = pricing?.openSeats ?? 0;
 
   const change = async (action: string, id?: string) => {
-    if (action === "quantity" && !window.confirm(tt("Stripe prorates changes. Adding seats may charge your payment method immediately."))) return;
+    if (action === "quantity" && !plan?.extraPrice) return;
     setBusy(true);
     setNotice("");
     setPaymentUrl("");
     try {
       const invitedEmail = email;
-      const payload = action === "quantity" ? { extraMembers: Number(quantity) }
+      const payload = action === "quantity" ? { extraMembers: target }
         : { action, ...(id ? { id } : {}), ...(action === "invite" ? { email } : {}) };
       const result = await sendPostRequest("subscriptions", `members/${action === "quantity" ? "quantity" : "change"}`, payload);
       if (result.returnCode !== 200) {
@@ -68,16 +105,40 @@ export function StudyPlanMembers({ invitationId }: { invitationId: string | null
         setEmail("");
         if (result.returnData?.id && !result.returnData.accepted) setRecentInvite(result.returnData.id);
       }
-      if (action === "remove" && id === recentInvite) setRecentInvite("");
-      if (action === "quantity") setQuantity("");
-      setNotice(action === "invite"
-        ? tt("Invitation created for {email}.").replace("{email}", invitedEmail)
-        : result.returnMessage || tt("Plan updated"));
+      if (action === "quantity") setNotice(tt("Seats updated"));
+      else if (action === "invite") setNotice(result.returnMessage || tt("Invitation created for {email}.").replace("{email}", invitedEmail));
+      else setNotice(result.returnMessage || tt("Plan updated"));
       await Promise.all([load(), refresh()]);
       if (action === "accept") window.dispatchEvent(new Event("plan-invitations:changed"));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : tt("Could not update the plan"));
     } finally { setBusy(false); }
+  };
+
+  const applySeats = () => {
+    if (!plan?.extraPrice || target === currentExtra) return;
+    const message = tt("Change additional seats from {from} to {to}? Your new monthly total will be {total}. Stripe prorates the difference.")
+      .replace("{from}", String(currentExtra))
+      .replace("{to}", String(target))
+      .replace("{total}", money(nextMonthly));
+    if (window.confirm(message)) void change("quantity");
+  };
+
+  const removeMember = (id: string, accepted: boolean) => {
+    if (window.confirm(tt(accepted ? "Remove this member from the plan?" : "Cancel this invitation?"))) {
+      void change("remove", id);
+    }
+  };
+
+  const inviteLink = (id: string) => new URL(`/sower?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
+  const copyInvite = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(inviteLink(id));
+      setNotice(tt("Invitation link copied"));
+    } catch {
+      setRecentInvite(id);
+      setNotice(tt("Copy the invitation link below."));
+    }
   };
 
   const manage = async () => {
@@ -98,83 +159,158 @@ export function StudyPlanMembers({ invitationId }: { invitationId: string | null
 
   const invitations = [...(data?.invitations ?? [])].sort((left, right) =>
     Number(right.id === invitationId) - Number(left.id === invitationId));
+
   return (
-    <section id="plan-members" aria-label={tt("Manage your plan")} className="mx-auto mb-10 max-w-5xl space-y-4 rounded-2xl border bg-card p-5">
+    <section id="plan-members" aria-label={tt("Manage your plan")} className="mx-auto mb-10 max-w-5xl space-y-5 rounded-2xl border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{tt("Manage your plan")}</h2>
-        {ownsPlan &&
-          <Button variant="outline" disabled={busy} onClick={() => setShowBilling(value => !value)}>{tt("Seats and billing")}</Button>}
+        <div>
+          <h2 className="text-lg font-bold">{tt("My plan")}</h2>
+          <p className="text-sm text-muted-foreground">{tt("Seats, members, and billing in one place.")}</p>
+        </div>
+        {ownsPlan && <Button variant="outline" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
       </div>
+
       {!data && <p role="status" className="text-sm text-muted-foreground">{tt("Loading your plan…")}</p>}
-      {ownsPlan && /^(legacy|covenant)_sower/.test(subscriptionTier) && (
-        <p className="text-sm text-muted-foreground">{tt("Your current plan is retired. Open billing to manage it before choosing a new plan.")}</p>
-      )}
       {notice && <p role="status" className="text-sm">{notice}</p>}
-      {paymentUrl.startsWith("https://") && <a href={paymentUrl} className="underline">{tt("Complete payment")}</a>}
-      {!!data?.limit && (
-        <>
-          <p className="font-semibold">{tt("Open seats: {count}").replace("{count}", String(openSeats))}</p>
-          <p className="text-sm text-muted-foreground">{tt("{used} of {limit} seats reserved, including the owner.").replace("{used}", String(data.members.length + 1)).replace("{limit}", String(data.limit))}</p>
-          <form className="flex flex-wrap items-end gap-2" onSubmit={event => { event.preventDefault(); void change("invite"); }}>
-            <label>{tt("Member email")}<input type="email" required value={email}
-              onChange={event => setEmail(event.target.value)} className="block rounded-md border bg-background p-2" /></label>
-            <Button disabled={busy || openSeats === 0}>{tt("Create invitation")}</Button>
+      {paymentUrl.startsWith("https://") && (
+        <a className="inline-flex text-sm font-semibold underline" href={paymentUrl}>{tt("Complete payment to activate the new seats")}</a>
+      )}
+
+      {ownsPlan && data && (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Stat label={tt("Plan")} value={formatTierLabel(subscriptionTier)} />
+            {plan && <Stat label={tt("Monthly total")} value={money(currentMonthly)} />}
+            {data.limit > 0 && <Stat label={tt("Seats used")} value={`${reservedSeats} / ${data.limit}`} />}
+          </div>
+          {accessExpiresAt && !/^(legacy|covenant)_sower/.test(subscriptionTier) && (
+            <p className="text-xs text-muted-foreground">
+              {tt("Renews {date}").replace("{date}", displayDate(accessExpiresAt, lang))}
+            </p>
+          )}
+          {/^(legacy|covenant)_sower/.test(subscriptionTier) && (
+            <p className="text-sm text-muted-foreground">
+              {tt("Your current plan is retired. Open billing to manage it before choosing a new plan.")}
+            </p>
+          )}
+        </div>
+      )}
+
+      {ownsPlan && data && !!plan?.extraPrice && (
+        <div className="rounded-xl border bg-muted/20 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold">{tt("Additional seats")}</p>
+              <p className="text-xs text-muted-foreground">
+                {tt("Each additional seat is {price} per month.").replace("{price}", money(plan.extraPrice))}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="icon" aria-label={tt("Remove a seat")}
+                disabled={busy || target <= minExtra} onClick={() => setSeatTarget(Math.max(minExtra, target - 1))}>−</Button>
+              <span className="w-8 text-center text-base font-semibold">{target}</span>
+              <Button type="button" variant="outline" size="icon" aria-label={tt("Add a seat")}
+                disabled={busy || target >= maxExtra} onClick={() => setSeatTarget(Math.min(maxExtra, target + 1))}>+</Button>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-muted-foreground">
+              {tt("Base plan {base} + {seats} additional × {price}")
+                .replace("{base}", money(plan.price))
+                .replace("{seats}", String(target))
+                .replace("{price}", money(plan.extraPrice))}
+            </span>
+            <span className="font-semibold">
+              {money(nextMonthly)}<span className="font-normal text-muted-foreground"> {tt("/month")}</span>
+            </span>
+          </div>
+          {delta !== 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {delta > 0
+                ? tt("Adds {amount} per month.").replace("{amount}", money(delta))
+                : tt("Removes {amount} per month.").replace("{amount}", money(Math.abs(delta)))}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button disabled={busy || delta === 0} onClick={applySeats}>{tt("Confirm seat change")}</Button>
+            {delta !== 0 && (
+              <span className="text-xs text-muted-foreground">
+                {tt("New monthly total: {price}").replace("{price}", money(nextMonthly))}
+              </span>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {tt("Stripe prorates the change. Adding seats may invoice your payment method immediately.")}
+          </p>
+        </div>
+      )}
+
+      {!!data && data.limit > 1 && (
+        <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">{tt("Members")}</h3>
+            <span className="text-sm text-muted-foreground">{tt("Open seats: {count}").replace("{count}", String(openSeats))}</span>
+          </div>
+          <form className="flex flex-col gap-2 sm:flex-row" onSubmit={event => { event.preventDefault(); void change("invite"); }}>
+            <Input type="email" required value={email} placeholder={tt("Member email")}
+              aria-label={tt("Member email")} onChange={event => setEmail(event.target.value)} className="sm:flex-1" />
+            <Button disabled={busy || openSeats === 0}>{tt("Invite member")}</Button>
           </form>
-          <p className="text-sm text-muted-foreground">{tt("Enter their Exegesis sign-in email. Invitations appear in My Plan and are also sent by email.")}</p>
-          <p className="text-sm text-muted-foreground">{tt("An invitation reserves a seat. Send the link to that address; only the invited account can accept it.")}</p>
+          <p className="text-xs text-muted-foreground">
+            {tt("An invitation reserves a seat. The invited person accepts it with that email.")}
+          </p>
+          {openSeats === 0 && !!plan?.extraPrice && (
+            <p className="text-xs text-muted-foreground">
+              {tt("All seats are reserved. Add a seat above to invite more members.")}
+            </p>
+          )}
           {recentInvite && (
             <div className="space-y-2 rounded-lg border p-3">
               <label className="block text-sm">{tt("Invitation link")}
-                <input className="mt-1 w-full rounded-md border bg-background p-2" readOnly value={inviteLink(recentInvite)} />
+                <Input className="mt-1" readOnly value={inviteLink(recentInvite)} />
               </label>
               <Button variant="outline" onClick={() => void copyInvite(recentInvite)}>{tt("Copy invitation link")}</Button>
             </div>
           )}
-          {[true, false].map(accepted => {
-            const rows = data.members.filter(member => !!member.acceptedAt === accepted);
-            return (
-              <div key={String(accepted)} className="space-y-2">
-                <h3 className="font-semibold">{tt(accepted ? "Active and paused members" : "Pending invitations")}</h3>
-                {!rows.length && <p className="text-sm text-muted-foreground">{tt(accepted ? "No members have joined yet." : "No pending invitations.")}</p>}
-                {rows.map(member => (
-                  <div key={member.id} className="flex flex-wrap items-center justify-between gap-2 border-t py-2">
-                    <span className="break-all">{member.email} — {tt(!member.withinLimit ? "Over seat limit" : accepted ? "Accepted" : "Invited")}</span>
-                    <div className="flex flex-wrap gap-2">
-                      {!accepted && member.withinLimit && <Button variant="outline" onClick={() => void copyInvite(member.id)}>{tt("Copy invitation link")}</Button>}
-                      <Button variant="outline" disabled={busy} onClick={() => {
-                        if (window.confirm(tt(accepted ? "Remove this member from the plan?" : "Cancel this invitation?"))) void change("remove", member.id);
-                      }}>{tt(accepted ? "Remove" : "Cancel invitation")}</Button>
-                    </div>
-                  </div>
-                ))}
+          <div className="divide-y">
+            {data.members.map(member => (
+              <div key={member.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{member.email}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {tt(!member.withinLimit ? "Over seat limit" : member.acceptedAt ? "Active member" : "Invitation pending")}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {!member.acceptedAt && member.withinLimit && (
+                    <Button variant="outline" size="sm" onClick={() => void copyInvite(member.id)}>{tt("Copy link")}</Button>
+                  )}
+                  <Button variant="outline" size="sm" disabled={busy} onClick={() => removeMember(member.id, !!member.acceptedAt)}>
+                    {tt(member.acceptedAt ? "Remove" : "Cancel invitation")}
+                  </Button>
+                </div>
               </div>
-            );
-          })}
-        </>
-      )}
-      {showBilling && (
-        <div className="space-y-3 border-t pt-4">
-          <Button variant="outline" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>
-          {!!data?.limit && <form className="flex flex-wrap items-end gap-2" onSubmit={event => { event.preventDefault(); void change("quantity"); }}>
-            <label>{tt("New total of additional members")}<input type="number" min={0} max={950} step={1}
-              required value={quantity} onChange={event => setQuantity(event.target.value)}
-              className="block rounded-md border bg-background p-2" /></label>
-            <Button variant="outline" disabled={busy}>{tt("Confirm seat change")}</Button>
-            <p className="w-full text-sm text-muted-foreground">{tt("Stripe prorates changes. Adding seats may charge your payment method immediately.")}</p>
-          </form>}
+            ))}
+            {!data.members.length && <p className="py-2 text-sm text-muted-foreground">{tt("No members have joined yet.")}</p>}
+          </div>
         </div>
       )}
+
       {data?.membership && (
-        <div className="flex flex-wrap items-center gap-2">
-          <p>{data.membership.ownerName} — {tt(data.membership.active ? "Active membership" : "Inactive membership")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
+          <div>
+            <p className="font-medium">{data.membership.ownerName}</p>
+            <p className="text-sm text-muted-foreground">{tt(data.membership.active ? "Active membership" : "Inactive membership")}</p>
+          </div>
           <Button variant="outline" disabled={busy} onClick={() => void change("remove", data.membership?.id)}>{tt("Leave plan")}</Button>
         </div>
       )}
+
       {invitationId && data && !invitations.some(item => item.id === invitationId) && data.membership?.id !== invitationId && (
         <p role="status">{tt("This invitation is unavailable for the current account. Check that you signed in with the invited email.")}</p>
       )}
       {invitations.map(invite => (
-        <div key={invite.id} className={`flex flex-wrap items-center gap-2 rounded-lg border p-3 ${invite.id === invitationId ? "border-primary" : ""}`}>
+        <div key={invite.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 ${invite.id === invitationId ? "border-primary" : ""}`}>
           <p>{tt("Plan invitation from {name}").replace("{name}", invite.ownerName)}</p>
           <Button disabled={busy} onClick={() => void change("accept", invite.id)}>{tt("Accept invitation")}</Button>
         </div>

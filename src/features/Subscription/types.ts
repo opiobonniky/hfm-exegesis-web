@@ -41,6 +41,18 @@ export interface PlansShellProps {
   children: ReactNode;
 }
 
+/** Backend-supplied study-plan catalogue used for prices and seat maths. */
+export interface StudyPlanCatalogue {
+  plans: {
+    id: string;
+    price: number;
+    includedMembers: number;
+    extraPrice?: number;
+    checkoutAvailable: boolean;
+  }[];
+  maxExtraMembers: number;
+}
+
 export interface PlansHeroProps {
   eyebrow: string;
   title: string;

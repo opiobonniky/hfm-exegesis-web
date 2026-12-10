@@ -1,0 +1,91 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { sendPostRequest } from "@/services/api";
+import { StudyPlanMembers } from "./StudyPlanMembers";
+import type { StudyPlanCatalogue } from "../types";
+
+vi.mock("@/components/languages/languageProvider", () => ({
+  useLanguage: () => ({ tt: (value: string) => value, lang: "en" }),
+}));
+
+vi.mock("@/hooks/useSubscription", () => ({
+  useSubscription: () => ({
+    subscriptionTier: "family_monthly",
+    refresh: vi.fn().mockResolvedValue(undefined),
+    isExpired: false,
+    accessExpiresAt: null,
+  }),
+  formatTierLabel: (tier: string) => tier,
+}));
+
+vi.mock("@/services/api", () => ({ sendPostRequest: vi.fn() }));
+
+const catalogue: StudyPlanCatalogue = {
+  plans: [
+    { id: "individual", price: 1000, includedMembers: 1, checkoutAvailable: true },
+    { id: "family", price: 2900, includedMembers: 5, extraPrice: 499, checkoutAvailable: true },
+    { id: "group", price: 5900, includedMembers: 50, extraPrice: 299, checkoutAvailable: true },
+  ],
+  maxExtraMembers: 950,
+};
+
+const members = Array.from({ length: 6 }, (_, index) => ({
+  id: `seat-${index}`,
+  email: `member${index}@example.com`,
+  acceptedAt: index === 5 ? null : "2026-01-01T00:00:00.000Z",
+  withinLimit: true,
+}));
+
+const mockedSend = vi.mocked(sendPostRequest);
+
+beforeEach(() => {
+  mockedSend.mockReset();
+  mockedSend.mockResolvedValue({
+    returnCode: 200,
+    returnData: { limit: 7, members, membership: null, invitations: [] },
+  } as never);
+});
+
+describe("StudyPlanMembers", () => {
+  it("shows the seat total, monthly price, and reserved seats", async () => {
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+
+    await waitFor(() => expect(screen.getByText("Monthly total")).toBeInTheDocument());
+    expect(screen.getByText("Monthly total").parentElement).toHaveTextContent("$38.98");
+    expect(screen.getByText("Seats used").parentElement).toHaveTextContent("7 / 7");
+    expect(screen.getByText("All seats are reserved. Add a seat above to invite more members.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Invite member" })).toBeDisabled();
+  });
+
+  it("prices a new seat before confirming the change", async () => {
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+
+    await waitFor(() => expect(screen.getByText("Additional seats")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Add a seat" }));
+
+    expect(screen.getAllByText("$43.97").length).toBeGreaterThan(0);
+    expect(screen.getByText("Adds $4.99 per month.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm seat change" })).toBeEnabled();
+  });
+
+  it("shows backend guidance when the invited email has no account yet", async () => {
+    mockedSend.mockImplementation(async (_controller, request) => {
+      if (request === "members") {
+        return { returnCode: 200, returnData: { limit: 8, members, membership: null, invitations: [] } } as never;
+      }
+      return {
+        returnCode: 200,
+        returnMessage: "Invitation sent. They will need to create an account with this email.",
+        returnData: { id: "new-seat", accepted: false, account: "none" },
+      } as never;
+    });
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Invite member" })).toBeEnabled());
+    fireEvent.change(screen.getByLabelText("Member email"), { target: { value: "new@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Invite member" }));
+
+    expect(await screen.findByText(/create an account/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue(/\/sower\?invite=new-seat/)).toBeInTheDocument();
+  });
+});

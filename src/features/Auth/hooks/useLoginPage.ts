@@ -9,6 +9,7 @@ import { sendPostRequest } from "@/services/api";
 import { routes } from "@/components/Routes/routes";
 import { getDeviceInfo, getClientIP } from "@/lib/utils";
 import { getPostAuthDestination, loadOnboardingState } from "@/features/Onboarding/services/onboardingService";
+import { postLoginPath } from "@/features/Auth/utils/postLoginPath";
 import { GoogleAuthProvider, signInWithPopup, getRedirectResult } from "firebase/auth";
 import { auth, googleProvider } from "@/firebaseConfiguration/config";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -17,10 +18,9 @@ export function useLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const search = new URLSearchParams(location.search);
-  const invite = search.get("invite");
-  const signedInPath = search.get("next") === "plans"
-    ? `${routes.publicPlans.path}${invite ? `?${new URLSearchParams({ invite })}` : ""}`
-    : routes.landing.path;
+  // A plan choice signs the reader in first, then continues on the protected
+  // My Plan page where checkout and seat management live.
+  const signedInPath = postLoginPath(search);
   const { toast } = useToast();
   const { setUserInfo, userInfo, loading: authLoading } = useAuth();
   const { t, isRtl, setLanguage, lang: currentLang, isLoading: langLoading } = useLanguage();
