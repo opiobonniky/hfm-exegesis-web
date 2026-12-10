@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["FQ8WQRSB4H.com.himfirstapps.exegesis"],
+        "components": [{ "/": "/sower/invite", "?": { "invite": "?*" } }]
+      }
+    ]
+  }
+}

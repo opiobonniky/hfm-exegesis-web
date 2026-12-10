@@ -2,7 +2,7 @@ import { useEffect, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/components/languages/languageProvider";
 import { AppLayout } from "@/components/AppLayout";
@@ -136,6 +136,7 @@ const AppRoutes = () => {
         <Suspense fallback={<RouteLoader />}>
           <Routes key={userInfo?.token || (isGuest ? 'guest' : 'anonymous')}>
             <Route path={routes.landing.path} element={<RoleAwareRoot />} />
+            <Route path="/sower/invite" element={<PlanInvitationFallback />} />
             {publicRoutes.map((route) => (
               <Route
                 key={route.path}
@@ -210,6 +211,11 @@ const AppRoutes = () => {
     // </SplashScreen>
   );
 };
+
+function PlanInvitationFallback() {
+  const { search } = useLocation();
+  return <Navigate to={`${routes.sower.path}${search}`} replace />;
+}
 
 const App = () => {
   return (

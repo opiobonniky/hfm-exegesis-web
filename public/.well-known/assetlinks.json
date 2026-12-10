@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.himfirstmedia.exegesis",
+      "sha256_cert_fingerprints": [
+        "0D:A6:EE:17:CF:96:CA:62:7A:0C:22:43:8B:B8:72:51:0B:8C:52:38:31:8C:0E:04:DC:5E:33:91:53:15:A1:2C"
+      ]
+    }
+  }
+]

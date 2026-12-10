@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { sendGetRequest, sendPostRequest } from "@/services/api";
 import type { StudyPlanCatalogue } from "../types";
+import { isAndroidBrowser, isMobileBrowser, planInviteLinks } from "../utils/planInviteLinks";
 import { StudyPlanMembers } from "./StudyPlanMembers";
 
 export function PlansTierStrip() {
@@ -19,6 +20,9 @@ export function PlansTierStrip() {
   const [search] = useSearchParams();
   const invite = search.get("invite");
   const checkoutResult = search.get("subscription");
+  const inviteLinks = invite ? planInviteLinks(invite, window.location.origin) : null;
+  const mobileBrowser = isMobileBrowser(navigator.userAgent);
+  const androidBrowser = isAndroidBrowser(navigator.userAgent);
   const [catalogue, setCatalogue] = useState<StudyPlanCatalogue>();
   const [counts, setCounts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
@@ -128,7 +132,32 @@ export function PlansTierStrip() {
         <div className="mx-auto mb-8 max-w-xl space-y-3 rounded-2xl border bg-card p-5 text-center">
           <h2 className="text-xl font-bold">{tt("You have a plan invitation")}</h2>
           <p>{tt("Sign in with the verified email that received this invitation.")}</p>
-          <Button asChild><Link to={`/login?${new URLSearchParams({ next: "plans", invite })}`}>{tt("Sign in to accept")}</Link></Button>
+          <Button asChild>
+            {mobileBrowser && inviteLinks ? (
+              <a
+                href={androidBrowser ? inviteLinks.androidIntent : inviteLinks.app}
+                onClick={() => {
+                  if (androidBrowser) return;
+                  const cancel = () => {
+                    clearTimeout(fallback);
+                    document.removeEventListener("visibilitychange", cancel);
+                  };
+                  const fallback = window.setTimeout(() => {
+                    document.removeEventListener("visibilitychange", cancel);
+                    if (document.visibilityState === "visible") window.location.assign(inviteLinks.login);
+                  }, 1400);
+                  document.addEventListener("visibilitychange", cancel);
+                }}
+              >
+                {tt("Sign in to accept")}
+              </a>
+            ) : (
+              <Link to={inviteLinks?.login ?? "/plans"}>{tt("Sign in to accept")}</Link>
+            )}
+          </Button>
+          {mobileBrowser && inviteLinks && (
+            <p className="text-sm"><Link className="underline" to={inviteLinks.login}>{tt("Continue in browser")}</Link></p>
+          )}
           <p className="text-sm text-muted-foreground">
             <Link className="underline" to="/register">{tt("Create an account")}</Link>
             {" · "}{tt("Reopen the invitation after verifying your email.")}

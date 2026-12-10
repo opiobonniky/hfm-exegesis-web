@@ -130,7 +130,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
     }
   };
 
-  const inviteLink = (id: string) => new URL(`/sower?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
+  const inviteLink = (id: string) => new URL(`/sower/invite?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
   const copyInvite = async (id: string) => {
     try {
       await navigator.clipboard.writeText(inviteLink(id));

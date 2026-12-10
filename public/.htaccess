@@ -1,5 +1,9 @@
 # SPA fallback for Apache / SiteGround hosting.
 # Vite copies this file from public/ into dist/.
+<Files "apple-app-site-association">
+  ForceType application/json
+</Files>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /

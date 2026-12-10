@@ -86,6 +86,6 @@ describe("StudyPlanMembers", () => {
     fireEvent.click(screen.getByRole("button", { name: "Invite member" }));
 
     expect(await screen.findByText(/create an account/)).toBeInTheDocument();
-    expect(screen.getByDisplayValue(/\/sower\?invite=new-seat/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue(/\/sower\/invite\?invite=new-seat/)).toBeInTheDocument();
   });
 });
