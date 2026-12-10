@@ -127,8 +127,25 @@ describe("StudyPlanMembers", () => {
     fireEvent.change(screen.getByLabelText("Member email"), { target: { value: "new@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Invite member" }));
 
-    expect(await screen.findByText(/create an account/)).toBeInTheDocument();
-    expect(screen.getByDisplayValue(/\/sower\/invite\?invite=new-seat/)).toBeInTheDocument();
+    expect(await screen.findByText(/create an account with this email/)).toBeInTheDocument();
+    expect(screen.queryByDisplayValue(/\/sower\/invite\?invite=new-seat/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Copy invitation link" }));
+    expect(await screen.findByDisplayValue(/\/sower\/invite\?invite=new-seat/)).toBeInTheDocument();
+  });
+
+  it("does not cancel a pending invitation until the custom dialog is confirmed", async () => {
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel invitation" }));
+    let dialog = within(screen.getByRole("alertdialog", { name: "Cancel this invitation?" }));
+    expect(mockedSend).not.toHaveBeenCalledWith("subscriptions", "members/change", expect.anything());
+    fireEvent.click(dialog.getByRole("button", { name: "Go back" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel invitation" }));
+    dialog = within(screen.getByRole("alertdialog"));
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel invitation" }));
+    expect(mockedSend).toHaveBeenCalledWith("subscriptions", "members/change", { action: "remove", id: "seat-5" });
+    await screen.findByText("Plan updated");
   });
 
   it("shows the expiration and disables acceptance until the recipient's paid plan ends", async () => {

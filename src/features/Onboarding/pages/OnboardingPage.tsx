@@ -85,6 +85,11 @@ export default function OnboardingPage() {
               <p className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-primary">{tt(eyebrow).replace("{appName}", APP_NAME.toUpperCase())}</p>
               <h1 className="max-w-xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">{tt(title)}</h1>
               <p className="mt-3 break-words text-sm leading-6 text-muted-foreground">{tt(description).replace("{email}", () => p.state.email)}</p>
+              {isAccount && p.isPlanInvitation && (
+                <p className="mt-3 rounded-xl bg-primary/10 p-3 text-sm text-foreground">
+                  {tt("Use the email that received your plan invitation. After verifying it, you can review and accept the invitation.")}
+                </p>
+              )}
               <ol
                 aria-label={tt("Your progress")}
                 className="mt-5 grid gap-1.5"

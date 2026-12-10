@@ -25,6 +25,34 @@ interface Props {
   catalogue?: StudyPlanCatalogue;
 }
 
+function ConfirmMembershipChange({ label, title, description, disabled, onConfirm }: {
+  label: string;
+  title: string;
+  description: string;
+  disabled: boolean;
+  onConfirm: () => void;
+}) {
+  const { tt } = useLanguage();
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" size="sm" disabled={disabled}>{label}</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-destructive/20 bg-card">
+        <AlertDialogHeader className="text-left">
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{tt("Go back")}</AlertDialogCancel>
+          <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            disabled={disabled} onClick={onConfirm}>{label}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 /** Compact label/value tile used by the plan summary. */
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -44,7 +72,8 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
   const [notice, setNotice] = useState("");
   const [paymentUrl, setPaymentUrl] = useState("");
   const [busy, setBusy] = useState(false);
-  const [recentInvite, setRecentInvite] = useState("");
+  const [recentInvite, setRecentInvite] = useState<{ id: string; email: string; account?: string }>();
+  const [manualCopyId, setManualCopyId] = useState("");
   const [seatTarget, setSeatTarget] = useState<number | null>(null);
   const memberRequest = useRef(0);
 
@@ -125,10 +154,18 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
       }
       if (action === "invite") {
         setEmail("");
-        if (result.returnData?.id && !result.returnData.accepted) setRecentInvite(result.returnData.id);
+        setManualCopyId("");
+        if (result.returnData?.id && !result.returnData.accepted) {
+          setRecentInvite({ id: result.returnData.id, email: invitedEmail.trim(), account: result.returnData.account });
+        }
+      } else if (action === "remove") {
+        if (id === recentInvite?.id) setRecentInvite(undefined);
+        if (id === manualCopyId) setManualCopyId("");
       }
       if (action === "quantity") setNotice(tt("Seats updated"));
-      else if (action === "invite") setNotice(result.returnMessage || tt("Invitation created for {email}.").replace("{email}", invitedEmail));
+      else if (action === "invite") {
+        if (!result.returnData?.id) setNotice(result.returnMessage || tt("Invitation created"));
+      }
       else setNotice(result.returnMessage || tt("Plan updated"));
       await Promise.all([load(), refresh()]);
       if (action === "accept") window.dispatchEvent(new Event("plan-invitations:changed"));
@@ -137,19 +174,13 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
     } finally { setBusy(false); }
   };
 
-  const removeMember = (id: string, accepted: boolean) => {
-    if (window.confirm(tt(accepted ? "Remove this member from the plan?" : "Cancel this invitation?"))) {
-      void change("remove", id);
-    }
-  };
-
   const inviteLink = (id: string) => new URL(`/sower/invite?${new URLSearchParams({ invite: id })}`, window.location.origin).href;
   const copyInvite = async (id: string) => {
     try {
       await navigator.clipboard.writeText(inviteLink(id));
       setNotice(tt("Invitation link copied"));
     } catch {
-      setRecentInvite(id);
+      setManualCopyId(id);
       setNotice(tt("Copy the invitation link below."));
     }
   };
@@ -328,12 +359,20 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             </p>
           )}
           {recentInvite && (
-            <div className="space-y-2 rounded-lg border p-3">
-              <label className="block text-sm">{tt("Invitation link")}
-                <Input className="mt-1" readOnly value={inviteLink(recentInvite)} />
-              </label>
-              <Button variant="outline" onClick={() => void copyInvite(recentInvite)}>{tt("Copy invitation link")}</Button>
+            <div className="space-y-2 rounded-xl border border-primary/20 bg-primary/5 p-4" role="status">
+              <p className="font-medium break-all">{tt("Invitation ready for {email}").replace("{email}", recentInvite.email)}</p>
+              <p className="text-sm text-muted-foreground">
+                {recentInvite.account === "none"
+                  ? tt("They can create an account with this email, verify it, and accept the invitation. The link also offers the app download.")
+                  : tt("They can open the invitation and accept it after signing in with this verified email.")}
+              </p>
+              <Button variant="outline" onClick={() => void copyInvite(recentInvite.id)}>{tt("Copy invitation link")}</Button>
             </div>
+          )}
+          {manualCopyId && (
+            <label className="block text-sm">{tt("Invitation link")}
+              <Input className="mt-1" readOnly value={inviteLink(manualCopyId)} onFocus={event => event.currentTarget.select()} />
+            </label>
           )}
           <div className="divide-y">
             {data.members.map(member => (
@@ -348,9 +387,14 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
                   {!member.acceptedAt && member.withinLimit && (
                     <Button variant="outline" size="sm" onClick={() => void copyInvite(member.id)}>{tt("Copy link")}</Button>
                   )}
-                  <Button variant="outline" size="sm" disabled={busy} onClick={() => removeMember(member.id, !!member.acceptedAt)}>
-                    {tt(member.acceptedAt ? "Remove" : "Cancel invitation")}
-                  </Button>
+                  <ConfirmMembershipChange
+                    label={tt(member.acceptedAt ? "Remove member" : "Cancel invitation")}
+                    title={tt(member.acceptedAt ? "Remove this member from the plan?" : "Cancel this invitation?")}
+                    description={member.acceptedAt
+                      ? tt("This member will lose access through your plan.")
+                      : tt("The invitation link will stop working and the reserved seat will become available.")}
+                    disabled={busy} onConfirm={() => void change("remove", member.id)}
+                  />
                 </div>
               </div>
             ))}
@@ -365,7 +409,9 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             <p className="font-medium">{data.membership.ownerName}</p>
             <p className="text-sm text-muted-foreground">{tt(data.membership.active ? "Active membership" : "Inactive membership")}</p>
           </div>
-          <Button variant="outline" disabled={busy} onClick={() => void change("remove", data.membership?.id)}>{tt("Leave plan")}</Button>
+          <ConfirmMembershipChange label={tt("Leave plan")} title={tt("Leave this shared plan?")}
+            description={tt("You will lose access through this plan. Your Exegesis account stays active.")}
+            disabled={busy} onConfirm={() => void change("remove", data.membership?.id)} />
         </div>
       )}
 

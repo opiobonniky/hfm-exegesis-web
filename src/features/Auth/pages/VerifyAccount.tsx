@@ -19,6 +19,6 @@ export default function VerifyAccount() {
       {p.error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{p.error}</p>}
       <Button type="submit" disabled={busy || !p.email.trim() || p.code.length !== 6} className="h-12 w-full gap-2 rounded-xl">{p.isLoading ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4 rtl:rotate-180" />}{tt("Verify email")}</Button>
     </form>
-    <div className="mt-6 space-y-4 border-t pt-5 text-center text-sm"><p className="text-muted-foreground">{tt("Didn't receive the code?")} <button type="button" onClick={a.handleResend} disabled={busy || !p.email.trim()} className="font-semibold text-primary disabled:opacity-50">{tt(p.isResending ? "Sending..." : "Resend code")}</button></p><Link to="/register" className="inline-block text-muted-foreground underline underline-offset-4 hover:text-primary">{tt("Create a different account")}</Link></div>
+    <div className="mt-6 space-y-4 border-t pt-5 text-center text-sm"><p className="text-muted-foreground">{tt("Didn't receive the code?")} <button type="button" onClick={a.handleResend} disabled={busy || !p.email.trim()} className="font-semibold text-primary disabled:opacity-50">{tt(p.isResending ? "Sending..." : "Resend code")}</button></p><Link to={p.registerPath} className="inline-block text-muted-foreground underline underline-offset-4 hover:text-primary">{tt("Create a different account")}</Link></div>
   </AuthPageLayout>;
 }

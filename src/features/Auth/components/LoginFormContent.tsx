@@ -81,7 +81,7 @@ export function LoginFormContent({ p, logoSrc }: LoginFormContentProps) {
         />
         <p className="text-center text-sm text-muted-foreground">
           {p.registerPromptLabel}{" "}
-          <AuthAccountLink to="/register" label={p.registerLabel} />
+          <AuthAccountLink to={p.registerPath} label={p.registerLabel} />
         </p>
       </div>
 

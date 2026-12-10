@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   readProfilePhoto: vi.fn(),
   setUserInfo: vi.fn(),
   startGuest: vi.fn(),
+  userInfo: null as { id: string; email: string; token: string } | null,
 }));
 
 vi.mock("@/services/api", () => ({ sendPostRequest: mocks.sendPostRequest }));
@@ -33,11 +34,7 @@ vi.mock("@/features/Auth/registration", () => ({
 }));
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({
-    userInfo: {
-      id: "account-a",
-      email: "ada@example.com",
-      token: "token-a",
-    },
+    userInfo: mocks.userInfo,
     setUserInfo: mocks.setUserInfo,
     startGuest: mocks.startGuest,
   }),
@@ -89,6 +86,7 @@ describe("useOnboarding first study", () => {
     mocks.readProfilePhoto.mockReset();
     mocks.setUserInfo.mockReset();
     mocks.startGuest.mockReset();
+    mocks.userInfo = { id: "account-a", email: "ada@example.com", token: "token-a" };
     mocks.getLabCatalog.mockResolvedValue([]);
     mocks.sendPostRequest.mockImplementation(
       (module: string, action: string) => {
@@ -98,6 +96,31 @@ describe("useOnboarding first study", () => {
         return Promise.resolve({ returnCode: 200, returnData: null });
       },
     );
+  });
+
+  it("continues to the same invitation after a new reader verifies their email", async () => {
+    mocks.userInfo = null;
+    mocks.sendPostRequest.mockResolvedValue({
+      returnCode: 200, returnData: { id: "new-reader", email: "invited@example.com", token: "session" },
+    });
+    const inviteWrapper = ({ children }: PropsWithChildren) => (
+      <MemoryRouter initialEntries={["/onboarding?invite=seat-123&new=1"]}>
+        <OnboardingRoute>{children}</OnboardingRoute>
+      </MemoryRouter>
+    );
+    const { result } = renderHook(() => useOnboarding(), { wrapper: inviteWrapper });
+    await waitFor(() => expect(result.current.data.ready).toBe(true));
+    await act(async () => {
+      result.current.actions.setField({ email: "invited@example.com" });
+      result.current.actions.setCode("123456");
+    });
+    await act(async () => { await result.current.actions.verifyEmail(); });
+
+    expect(mocks.sendPostRequest).toHaveBeenCalledWith("auth", "verify-account", {
+      email: "invited@example.com", code: "123456",
+    });
+    expect(location).toBe("/sower?invite=seat-123");
+    expect(mocks.sendPostRequest).not.toHaveBeenCalledWith("subscriptions", "members/change", expect.anything());
   });
 
   it("starts the chosen passage and routes straight to its Look stage", async () => {

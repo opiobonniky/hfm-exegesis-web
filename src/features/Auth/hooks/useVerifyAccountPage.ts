@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
 import { routes } from "@/components/Routes/routes";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { planInvitePath, readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 
 export function useVerifyAccountPage() {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ export function useVerifyAccountPage() {
   const { t, isRtl } = useLanguage();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const invite = readPlanInvite(searchParams);
   const stateEmail = (location.state as { email?: unknown } | null)?.email;
   const initialEmail = searchParams.get("email") || (typeof stateEmail === "string" ? stateEmail : "");
   const [email, setEmail] = useState(initialEmail);
@@ -34,13 +36,13 @@ export function useVerifyAccountPage() {
         setSuccess(true);
         if (res.returnData) setUserInfo(res.returnData);
         toast({ title: tt("Account verified!") });
-        navigate(`${routes.onboarding.path}?new=1`, { replace: true });
+        navigate(invite ? planInvitePath(invite) : `${routes.onboarding.path}?new=1`, { replace: true });
       } else {
         setError(res?.returnMessage || "Invalid code");
       }
     } catch { setError("Network error. Please try again."); }
     finally { setIsLoading(false); }
-  }, [code, email, toast, setUserInfo, navigate]);
+  }, [code, email, toast, setUserInfo, navigate, invite]);
   const handleResend = useCallback(async () => {
     if (!email.trim()) {
       setError("Please enter your email address");
@@ -56,7 +58,8 @@ export function useVerifyAccountPage() {
     finally { setIsResending(false); }
   }, [email, toast]);
   return {
-    data: { t, isRtl, email, emailLocked: Boolean(initialEmail), code, isLoading, isResending, success, error },
+    data: { t, isRtl, email, emailLocked: Boolean(initialEmail), code, isLoading, isResending, success, error,
+      registerPath: invite ? `${routes.register.path}?${new URLSearchParams({ invite })}` : routes.register.path },
     actions: { setEmail, setCode, handleVerify, handleResend },
   };
 }

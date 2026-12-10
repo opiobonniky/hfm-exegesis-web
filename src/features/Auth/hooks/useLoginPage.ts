@@ -10,6 +10,7 @@ import { routes } from "@/components/Routes/routes";
 import { getDeviceInfo, getClientIP } from "@/lib/utils";
 import { getPostAuthDestination, loadOnboardingState } from "@/features/Onboarding/services/onboardingService";
 import { postLoginPath } from "@/features/Auth/utils/postLoginPath";
+import { readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 import { GoogleAuthProvider, signInWithPopup, getRedirectResult } from "firebase/auth";
 import { auth, googleProvider } from "@/firebaseConfiguration/config";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -21,6 +22,7 @@ export function useLoginPage() {
   // A plan choice signs the reader in first, then continues on the protected
   // My Plan page where checkout and seat management live.
   const signedInPath = postLoginPath(search);
+  const invite = search.get("next") === "plans" ? readPlanInvite(search) : null;
   const { toast } = useToast();
   const { setUserInfo, userInfo, loading: authLoading } = useAuth();
   const { t, isRtl, setLanguage, lang: currentLang, isLoading: langLoading } = useLanguage();
@@ -59,7 +61,7 @@ export function useLoginPage() {
       const { returnCode, returnData, returnMessage } = responseBackend;
       if (returnCode === 200 && returnData) {
         const ui = { token: returnData.token, tokenType: returnData.tokenType, id: returnData.id, username: returnData.username, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, profilePhotoUrl: returnData.profilePhotoUrl, userRole: returnData.userRole, roleName: returnData.roleName };
-        const destination = await getPostAuthDestination(ui);
+        const destination = invite ? "app" : await getPostAuthDestination(ui);
         setUserInfo(ui);
         navigate(destination === "onboarding" ? routes.onboarding.path : signedInPath);
       } else if (returnCode === 201 && returnData?.needsRegistration) {
@@ -70,7 +72,7 @@ export function useLoginPage() {
     } catch (error: any) {
       toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
     } finally { setIsGoogleLoading(false); }
-  }, [setUserInfo, navigate, toast, t, signedInPath]);
+  }, [setUserInfo, navigate, toast, t, signedInPath, invite]);
 
   useEffect(() => {
     getRedirectResult(auth).then((result) => { if (result) processGoogleResult(result); })
@@ -94,7 +96,7 @@ export function useLoginPage() {
           navigate(routes.forceChangePassword.path, { replace: true });
           return;
         }
-        const destination = await getPostAuthDestination(res.returnData);
+        const destination = invite ? "app" : await getPostAuthDestination(res.returnData);
         setUserInfo(res.returnData);
         navigate(
           destination === "onboarding"
@@ -103,6 +105,12 @@ export function useLoginPage() {
         );
       } else if (res?.returnCode === 405 && res.returnData?.needsVerification) {
         const verificationEmail = (res.returnData.email || email).trim().toLowerCase();
+        if (invite) {
+          navigate(`${routes.verifyAccount.path}?${new URLSearchParams({ invite })}`, {
+            state: { email: verificationEmail },
+          });
+          return;
+        }
         const draft = loadOnboardingState();
         navigate(
           draft.email.trim().toLowerCase() === verificationEmail && draft.registrationStep === "verify"
@@ -116,7 +124,7 @@ export function useLoginPage() {
     } catch (err: any) {
       toast({ title: err?.message || "Login failed", variant: "destructive" });
     } finally { setIsLoading(false); }
-  }, [email, password, toast, setUserInfo, navigate, signedInPath]);
+  }, [email, password, toast, setUserInfo, navigate, signedInPath, invite]);
 
   // ─── Google Popup Login ────────────────────────────────────────────────────
   const handleGoogleLogin = useCallback(async () => {
@@ -190,6 +198,7 @@ export function useLoginPage() {
     signInLabel: (t.auth?.signIn || "SIGN IN").toUpperCase(),
     registerPromptLabel: t.auth?.dontHaveAccount || "Don't have an account?",
     registerLabel: t.auth?.register || "Register",
+    registerPath: invite ? `${routes.register.path}?${new URLSearchParams({ invite })}` : routes.register.path,
     signInWithGoogleLabel: t.auth?.signInWithGoogle || "Continue with Google",
     termsLabel: t.auth?.agreeToTerms || "By continuing, you agree to our",
     termsLinkLabel: t.auth?.terms || "Terms of Service",

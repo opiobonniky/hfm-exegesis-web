@@ -7,18 +7,19 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
 import { sendGetRequest, sendPostRequest } from "@/services/api";
 import type { StudyPlanCatalogue } from "../types";
-import { isAndroidBrowser, isMobileBrowser, planInviteLinks } from "../utils/planInviteLinks";
+import { GOOGLE_PLAY_URL, IOS_TESTFLIGHT_URL, isAndroidBrowser, isMobileBrowser, planInviteLinks, readPlanInvite } from "../utils/planInviteLinks";
 import { StudyPlanMembers } from "./StudyPlanMembers";
 
 export function PlansTierStrip() {
   const { lang, tt } = useLanguage();
   const { userInfo } = useAuth();
+  const signedIn = !!userInfo;
   const { subscriptionTier, isExpired, isAdminUser, refresh } = useSubscription();
   const hasActivePlan = !!userInfo && (isAdminUser || (subscriptionTier !== "free" && !isExpired));
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [search] = useSearchParams();
-  const invite = search.get("invite");
+  const invite = readPlanInvite(search);
   const checkoutResult = search.get("subscription");
   const inviteLinks = invite ? planInviteLinks(invite, window.location.origin) : null;
   const mobileBrowser = isMobileBrowser(navigator.userAgent);
@@ -35,8 +36,8 @@ export function PlansTierStrip() {
     return () => { active = false; };
   }, []);
   useEffect(() => {
-    if (userInfo && checkoutResult === "success") void refresh();
-  }, [userInfo?.id, checkoutResult, refresh]);
+    if (signedIn && checkoutResult === "success") void refresh();
+  }, [signedIn, checkoutResult, refresh]);
   const money = (amount: number) => displayNumber(amount, lang, {
     style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   });
@@ -128,40 +129,50 @@ export function PlansTierStrip() {
   };
 
   return (
-    <section aria-label={tt("Compare Plans")} className="bg-background px-4 py-10 sm:px-6 sm:py-14">      {invite && !userInfo && (
-        <div className="mx-auto mb-8 max-w-xl space-y-3 rounded-2xl border bg-card p-5 text-center">
+    <section aria-label={tt("Compare Plans")} className="bg-background px-4 py-10 sm:px-6 sm:py-14">
+      {inviteLinks && !userInfo && (
+        <div className="mx-auto mb-8 max-w-xl space-y-4 rounded-2xl border border-primary/20 bg-card p-5 text-center sm:p-7">
           <h2 className="text-xl font-bold">{tt("You have a plan invitation")}</h2>
-          <p>{tt("Sign in with the verified email that received this invitation.")}</p>
-          <Button asChild>
-            {mobileBrowser && inviteLinks ? (
-              <a
-                href={androidBrowser ? inviteLinks.androidIntent : inviteLinks.app}
-                onClick={() => {
-                  if (androidBrowser) return;
-                  const cancel = () => {
-                    clearTimeout(fallback);
-                    document.removeEventListener("visibilitychange", cancel);
-                  };
-                  const fallback = window.setTimeout(() => {
-                    document.removeEventListener("visibilitychange", cancel);
-                    if (document.visibilityState === "visible") window.location.assign(inviteLinks.login);
-                  }, 1400);
-                  document.addEventListener("visibilitychange", cancel);
-                }}
-              >
-                {tt("Sign in to accept")}
-              </a>
-            ) : (
-              <Link to={inviteLinks?.login ?? "/plans"}>{tt("Sign in to accept")}</Link>
-            )}
-          </Button>
-          {mobileBrowser && inviteLinks && (
+          <p className="text-sm text-muted-foreground">
+            {tt("New to Exegesis? Create a free account with the email that received this invitation, then verify it to join the shared plan.")}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button asChild><Link to={inviteLinks.register}>{tt("Create an account to accept")}</Link></Button>
+            <Button asChild variant="outline">
+              {mobileBrowser ? (
+                <a
+                  href={androidBrowser ? inviteLinks.androidIntent : inviteLinks.app}
+                  onClick={() => {
+                    if (androidBrowser) return;
+                    const cancel = () => {
+                      clearTimeout(fallback);
+                      document.removeEventListener("visibilitychange", cancel);
+                    };
+                    const fallback = window.setTimeout(() => {
+                      document.removeEventListener("visibilitychange", cancel);
+                      if (document.visibilityState === "visible") window.location.assign(inviteLinks.login);
+                    }, 1400);
+                    document.addEventListener("visibilitychange", cancel);
+                  }}
+                >
+                  {tt("Sign in to accept")}
+                </a>
+              ) : (
+                <Link to={inviteLinks.login}>{tt("Sign in to accept")}</Link>
+              )}
+            </Button>
+          </div>
+          {mobileBrowser && (
             <p className="text-sm"><Link className="underline" to={inviteLinks.login}>{tt("Continue in browser")}</Link></p>
           )}
-          <p className="text-sm text-muted-foreground">
-            <Link className="underline" to="/register">{tt("Create an account")}</Link>
-            {" · "}{tt("Reopen the invitation after verifying your email.")}
-          </p>
+          <div className="space-y-2 border-t pt-4 text-sm">
+            <p className="font-medium">{tt("Get Exegesis on your phone")}</p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <a className="font-medium text-primary underline" href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Google Play</a>
+              <a className="font-medium text-primary underline" href={IOS_TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer">iOS (TestFlight)</a>
+            </div>
+            <p className="text-muted-foreground">{tt("After installing, reopen this invitation or sign in with the invited email and visit My Plan.")}</p>
+          </div>
         </div>
       )}
       {userInfo && (
@@ -179,7 +190,7 @@ export function PlansTierStrip() {
           </p>
         </div>
       )}
-      {!hasActivePlan && catalogue && !plans.some(plan => available(plan.id, plan.price, plan.extra)) && (
+      {(!inviteLinks || userInfo) && !hasActivePlan && catalogue && !plans.some(plan => available(plan.id, plan.price, plan.extra)) && (
         <p className="mx-auto mb-6 max-w-5xl text-center text-sm text-muted-foreground">
           {tt("Online checkout for these plans is not available yet.")}
         </p>
@@ -192,7 +203,7 @@ export function PlansTierStrip() {
           <summary className="cursor-pointer text-sm font-semibold text-foreground">{tt("Compare other plans")}</summary>
           <div className="mt-4 grid gap-5 md:grid-cols-3">{plans.map(planCard)}</div>
         </details>
-      ) : (
+      ) : (!inviteLinks || userInfo) && (
         <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">{plans.map(planCard)}</div>
       )}
     </section>

@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { routes } from "./Routes/routes";
 import { hasIncompleteOnboarding } from "@/features/Onboarding/services/onboardingService";
 import { isSupportNotificationPath, PENDING_SUPPORT_LINK } from '@/services/notificationRouting';
+import { readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 
 export function ProtectedRoute() {
   const { isAuthenticated, isGuest, loading, userInfo } = useAuth();
@@ -36,9 +37,11 @@ export function ProtectedRoute() {
 
   const isAdmin = userInfo?.userRole === 1;
   const isAdminOnlyRoute = config?.adminOnly;
+  const isPlanInvitation = location.pathname === routes.sower.path &&
+    !!readPlanInvite(new URLSearchParams(location.search));
 
   if (
-    !isAdmin && !isForceChangePage &&
+    !isAdmin && !isForceChangePage && !isPlanInvitation &&
     hasIncompleteOnboarding({
       id: userInfo?.id,
       email: userInfo?.email,

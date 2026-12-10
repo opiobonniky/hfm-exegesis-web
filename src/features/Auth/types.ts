@@ -85,6 +85,7 @@ export interface LoginPageModel {
   signInLabel: string;
   registerPromptLabel: string;
   registerLabel: string;
+  registerPath: string;
   signInWithGoogleLabel: string;
   termsLabel: string;
   termsLinkLabel: string;

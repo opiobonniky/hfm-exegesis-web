@@ -35,6 +35,7 @@ import {
 } from "../services/onboardingService";
 import { BOOK_NAMES } from "@/features/Lab/constants";
 import { readProfilePhoto } from "@/features/Auth/registration";
+import { planInvitePath, readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 import { loadProfilePhotoDraft, saveProfilePhotoDraft } from "../services/profilePhotoDraft";
 
 const isValidPassage = (value: unknown): value is StudyPassage => {
@@ -125,6 +126,7 @@ export function useOnboarding() {
   }, [resendSeconds]);
 
   const freshEntry = searchParams.get("new") === "1";
+  const invite = readPlanInvite(searchParams);
   const verificationEmail = searchParams.get("email")?.trim().toLowerCase() || "";
   const requestedScreen = searchParams.get("screen");
 
@@ -134,6 +136,10 @@ export function useOnboarding() {
     const fresh = freshEntry;
 
     (async () => {
+      if (owner.token && invite) {
+        navigateRef.current(planInvitePath(invite), { replace: true });
+        return;
+      }
       const restored = loadOnboardingState(owner);
       if (owner.id && owner.token && (await syncOnboardingCompletion(owner))) {
         if (active) navigateRef.current(routes.userDashboard.path, { replace: true });
@@ -195,7 +201,7 @@ export function useOnboarding() {
     return () => {
       active = false;
     };
-  }, [freshEntry, requestedScreen, verificationEmail]);
+  }, [freshEntry, invite, requestedScreen, verificationEmail]);
 
   useEffect(() => {
     if (!account.token) return;
@@ -420,16 +426,17 @@ export function useOnboarding() {
       if (!verificationOnly || state.email === loadOnboardingState().email) {
         saveOnboardingState(DEFAULT_ONBOARDING_STATE);
       }
-      const destination = verificationOnly ? await getPostAuthDestination(info) : "onboarding";
+      const destination = !invite && verificationOnly ? await getPostAuthDestination(info) : "onboarding";
       setUserInfo(verifiedInfo);
-      navigate(destination === "onboarding" ? routes.onboarding.path : routes.landing.path, { replace: true });
+      navigate(invite ? planInvitePath(invite)
+        : destination === "onboarding" ? routes.onboarding.path : routes.landing.path, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [code, navigate, photo, setUserInfo, state]);
+  }, [code, invite, navigate, photo, setUserInfo, state]);
 
   const resendCode = useCallback(async () => {
     if (busyRef.current || resendSeconds > 0) return;
@@ -656,6 +663,7 @@ export function useOnboarding() {
       accountSteps: ACCOUNT_STEPS,
       labScreens: ONBOARDING_SCREENS.slice(1),
       completedFromServer,
+      isPlanInvitation: !!invite,
       isSignedIn: !!account.token,
     },
     actions: {
@@ -683,7 +691,7 @@ export function useOnboarding() {
       beginFirstStudy,
       goBack,
       signIn: () =>
-        navigate(routes.login.path, {
+        navigate(invite ? `${routes.login.path}?${new URLSearchParams({ next: "plans", invite })}` : routes.login.path, {
           state: { onboarding: true, email: state.email || account.email },
         }),
       continueAsGuest: () => {

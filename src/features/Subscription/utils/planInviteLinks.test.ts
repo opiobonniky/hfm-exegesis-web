@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAndroidBrowser, isMobileBrowser, planInviteLinks } from "./planInviteLinks";
+import { isAndroidBrowser, isMobileBrowser, planInviteLinks, planInvitePath, readPlanInvite } from "./planInviteLinks";
 
 const origin = "https://app.exegesisproject.org";
 
@@ -8,7 +8,10 @@ describe("planInviteLinks", () => {
     const links = planInviteLinks("seat-123", origin);
 
     expect(links.login).toBe("/login?next=plans&invite=seat-123");
+    expect(links.register).toBe("/register?invite=seat-123");
     expect(links.app).toBe("exegesis://sower?invite=seat-123");
+    expect(planInvitePath("seat-123")).toBe("/sower?invite=seat-123");
+    expect(readPlanInvite(new URLSearchParams({ invite: "../invalid" }))).toBeNull();
   });
 
   it("gives Android an intent with an absolute web fallback", () => {
