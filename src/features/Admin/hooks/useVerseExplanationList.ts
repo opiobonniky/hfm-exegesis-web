@@ -20,7 +20,7 @@ import type {
 import { tt } from "@/components/languages/hardcodedTranslate";
 export type { VerseExplanationListItem };
 
-export const VERSE_EXPLANATION_PAGE_SIZE = 24;
+export const VERSE_EXPLANATION_PAGE_SIZE = 42;
 
 // Keep the last list visit in memory for the current login and history entry.
 type ListSnapshot = {

@@ -21,23 +21,38 @@ interface LoginFormContentProps {
 }
 
 export function LoginFormContent({ p, logoSrc }: LoginFormContentProps) {
-  const languagePicker = { currentLang: p.currentLang, langLoading: p.langLoading, onLanguageChange: p.setLanguage, labels: p.languageLabels };
+  const languagePicker = {
+    currentLang: p.currentLang,
+    langLoading: p.langLoading,
+    onLanguageChange: p.setLanguage,
+    labels: p.languageLabels,
+  };
   return (
-    <AuthFormWrapper header={<AuthWaveHeader tools={<AuthLanguagePicker {...languagePicker} compact />} />}>
-      <div className="hidden xl:block"><AuthLogo src={logoSrc} size="size-24" linkTo="/" /></div>
+    <AuthFormWrapper
+      header={
+        <AuthWaveHeader
+          tools={<AuthLanguagePicker {...languagePicker} compact />}
+        />
+      }
+    >
+      <div className="hidden xl:block">
+        <AuthLogo src={logoSrc} size="size-24" linkTo="/" />
+      </div>
       <div className="xl:hidden">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{p.title}</h1>
-        <div aria-hidden="true" className="mt-2 h-1 w-9 rounded-full bg-primary" />
+        <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+          {p.title}
+        </h1>
+        <div
+          aria-hidden="true"
+          className="mt-2 h-1 w-9 rounded-full bg-primary"
+        />
       </div>
       <div className="hidden space-y-4 xl:block">
         <AuthFormHeader title={p.title} subtitle={p.subtitle} />
         <AuthLanguagePicker {...languagePicker} />
       </div>
 
-      <form
-        onSubmit={p.handleLogin}
-        className="space-y-3 xl:space-y-4"
-      >
+      <form onSubmit={p.handleLogin} className="space-y-3 xl:space-y-4">
         <FloatingInput
           id="email"
           label={p.emailLabel}
@@ -72,7 +87,11 @@ export function LoginFormContent({ p, logoSrc }: LoginFormContentProps) {
           compact
         />
         <AuthForgotPasswordLink label={p.forgotPasswordLabel} />
-        <AuthLoadingButton loading={p.isLoading} disabled={p.isGoogleLoading} className="min-h-12 h-auto px-3 py-2 xl:min-h-14">
+        <AuthLoadingButton
+          loading={p.isLoading}
+          disabled={p.isGoogleLoading}
+          className="min-h-12 h-auto px-3 py-2 xl:min-h-14"
+        >
           {p.signInLabel}
         </AuthLoadingButton>
       </form>

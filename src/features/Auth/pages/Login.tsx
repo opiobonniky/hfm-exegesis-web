@@ -8,7 +8,10 @@ export default function Login() {
   const p = { ...data, ...actions };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background xl:flex-row" dir={p.isRtl ? "rtl" : "ltr"}>
+    <div
+      className="flex min-h-dvh flex-col bg-background xl:flex-row"
+      dir={p.isRtl ? "rtl" : "ltr"}
+    >
       <LoginBrandedPanel
         isRtl={p.isRtl}
         taglineStart={p.taglineStart}
@@ -17,10 +20,7 @@ export default function Login() {
         quote={p.quote}
         attribution={p.attribution}
       />
-      <LoginFormContent
-        p={p}
-        logoSrc={logoImage}
-      />
+      <LoginFormContent p={p} logoSrc={logoImage} />
     </div>
   );
 }

@@ -170,7 +170,7 @@ export function VerseExplanationsPageContent() {
           />
         ) : h.loading ? (
           <AdminCardGridSkeleton
-            count={6}
+            count={9}
             label={tt("Loading verse explanations…")}
           />
         ) : !h.loadError ? (

@@ -4,10 +4,14 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
 import type { AdminUser } from "../types";
-import { USERS_PAGE_SIZE, USER_SEARCH_DEBOUNCE_MS, USER_ROLE_MAP } from "../constants";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import {
+  USERS_PAGE_SIZE,
+  USER_SEARCH_DEBOUNCE_MS,
+  USER_ROLE_MAP,
+} from "../constants";
+import { tt } from "@/components/languages/hardcodedTranslate";
 
-export function useAdminUsers(accountView: 'current' | 'deleted' = 'current') {
+export function useAdminUsers(accountView: "current" | "deleted" = "current") {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -37,7 +41,8 @@ export function useAdminUsers(accountView: 'current' | 'deleted' = 'current') {
         const items: AdminUser[] = data?.users || data?.content || data || [];
         setUsers((prev) => (append ? [...prev, ...items] : items));
         const total = data?.totalCount ?? 0;
-        const totalPages = data?.totalPages ?? Math.ceil(total / USERS_PAGE_SIZE);
+        const totalPages =
+          data?.totalPages ?? Math.ceil(total / USERS_PAGE_SIZE);
         setTotalCount(total);
         setHasMore(pageNum + 1 < totalPages);
       } catch {
@@ -96,7 +101,9 @@ export function useAdminUsers(accountView: 'current' | 'deleted' = 'current') {
         });
         if (res.returnCode === 200) {
           setUsers((prev) =>
-            prev.map((u) => (u.id === user.id ? { ...u, status: newStatus } : u)),
+            prev.map((u) =>
+              u.id === user.id ? { ...u, status: newStatus } : u,
+            ),
           );
           toast({ title: newStatus ? "User activated" : "User deactivated" });
         }
@@ -114,20 +121,29 @@ export function useAdminUsers(accountView: 'current' | 'deleted' = 'current') {
       setActionLoading(user.id);
       try {
         const newVerified = !user.emailVerified;
-        const res = await adminApi.request("admin", "toggle-user-verification", {
-          username: user.username,
-          isVerified: newVerified,
-        });
+        const res = await adminApi.request(
+          "admin",
+          "toggle-user-verification",
+          {
+            username: user.username,
+            isVerified: newVerified,
+          },
+        );
         if (res.returnCode === 200) {
           setUsers((prev) =>
             prev.map((u) =>
               u.id === user.id ? { ...u, emailVerified: newVerified } : u,
             ),
           );
-          toast({ title: newVerified ? "User verified" : "Verification removed" });
+          toast({
+            title: newVerified ? "User verified" : "Verification removed",
+          });
         }
       } catch {
-        toast({ title: tt("Failed to update verification"), variant: "destructive" });
+        toast({
+          title: tt("Failed to update verification"),
+          variant: "destructive",
+        });
       } finally {
         setActionLoading(null);
       }
@@ -158,7 +174,9 @@ export function useAdminUsers(accountView: 'current' | 'deleted' = 'current') {
         }
       } catch {
         setUsers((prev) =>
-          prev.map((u) => (u.id === user.id ? { ...u, userRole: user.userRole } : u)),
+          prev.map((u) =>
+            u.id === user.id ? { ...u, userRole: user.userRole } : u,
+          ),
         );
         toast({ title: tt("Failed to update role"), variant: "destructive" });
       } finally {
@@ -207,21 +225,38 @@ export function useAdminUsers(accountView: 'current' | 'deleted' = 'current') {
   }, [loadUsers, searchDebounced]);
 
   const goBack = useCallback(() => navigate(-1), [navigate]);
-  const openCreateUser = useCallback(() => navigate("/admin/users/create"), [navigate]);
-  const viewUser = useCallback((user: AdminUser) => navigate(`/admin/users/${user.id}`), [navigate]);
+  const openCreateUser = useCallback(
+    () => navigate("/admin/users/create"),
+    [navigate],
+  );
+  const viewUser = useCallback(
+    (user: AdminUser) => navigate(`/admin/users/${user.id}`),
+    [navigate],
+  );
 
-  return { data: {
-    users,
-    loading,
-    loadingMore,
-    search,
-    hasMore,
-    totalCount,
-    actionLoading,
-    sentinelRef,
-    goBack,
-    openCreateUser,
-  }, actions: {
-    setSearch, handleToggleStatus, handleToggleVerification, handleUpdateRole, handleDeleteUser, refresh, goBack, openCreateUser, viewUser,
-  } };
+  return {
+    data: {
+      users,
+      loading,
+      loadingMore,
+      search,
+      hasMore,
+      totalCount,
+      actionLoading,
+      sentinelRef,
+      goBack,
+      openCreateUser,
+    },
+    actions: {
+      setSearch,
+      handleToggleStatus,
+      handleToggleVerification,
+      handleUpdateRole,
+      handleDeleteUser,
+      refresh,
+      goBack,
+      openCreateUser,
+      viewUser,
+    },
+  };
 }
