@@ -88,4 +88,20 @@ describe("StudyPlanMembers", () => {
     expect(await screen.findByText(/create an account/)).toBeInTheDocument();
     expect(screen.getByDisplayValue(/\/sower\/invite\?invite=new-seat/)).toBeInTheDocument();
   });
+
+  it("shows the expiration and disables acceptance until the recipient's paid plan ends", async () => {
+    mockedSend.mockResolvedValue({
+      returnCode: 200,
+      returnData: {
+        limit: 0, members: [], membership: null, personalPlanBlocksAcceptance: true,
+        invitations: [{ id: "pending", ownerName: "Plan Owner", expiresAt: "2030-12-17T14:00:00Z" }],
+      },
+    } as never);
+    render(<StudyPlanMembers invitationId="pending" catalogue={catalogue} />);
+
+    expect(await screen.findByText(/current paid plan ends/)).toBeInTheDocument();
+    expect(screen.getByText(/Expires.*2030/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Accept invitation" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Manage billing" })).toBeEnabled();
+  });
 });

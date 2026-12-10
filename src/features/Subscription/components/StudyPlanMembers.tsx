@@ -12,7 +12,8 @@ interface Members {
   limit: number;
   members: { id: string; email: string; acceptedAt: string | null; withinLimit: boolean }[];
   membership: { id: string; ownerName: string; active: boolean } | null;
-  invitations: { id: string; ownerName: string }[];
+  invitations: { id: string; ownerName: string; expiresAt?: string }[];
+  personalPlanBlocksAcceptance?: boolean;
 }
 
 interface Props {
@@ -54,9 +55,11 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
     const refreshMembers = () => { void load().catch(() => {}); };
     window.addEventListener("plan-invitations:changed", refreshMembers);
     window.addEventListener("subscription:changed", refreshMembers);
+    window.addEventListener("focus", refreshMembers);
     return () => {
       window.removeEventListener("plan-invitations:changed", refreshMembers);
       window.removeEventListener("subscription:changed", refreshMembers);
+      window.removeEventListener("focus", refreshMembers);
     };
   }, [load]);
 
@@ -167,7 +170,8 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
           <h2 className="text-lg font-bold">{tt("My plan")}</h2>
           <p className="text-sm text-muted-foreground">{tt("Seats, members, and billing in one place.")}</p>
         </div>
-        {ownsPlan && <Button variant="outline" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
+        {(ownsPlan || (data?.personalPlanBlocksAcceptance && invitations.length > 0)) &&
+          <Button variant="outline" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
       </div>
 
       {!data && <p role="status" className="text-sm text-muted-foreground">{tt("Loading your plan…")}</p>}
@@ -257,7 +261,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             <Button disabled={busy || openSeats === 0}>{tt("Invite member")}</Button>
           </form>
           <p className="text-xs text-muted-foreground">
-            {tt("An invitation reserves a seat. The invited person accepts it with that email.")}
+            {tt("An invitation reserves a seat for seven days. Only the invited account with that verified email can accept.")}
           </p>
           {openSeats === 0 && !!plan?.extraPrice && (
             <p className="text-xs text-muted-foreground">
@@ -307,12 +311,22 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
       )}
 
       {invitationId && data && !invitations.some(item => item.id === invitationId) && data.membership?.id !== invitationId && (
-        <p role="status">{tt("This invitation is unavailable for the current account. Check that you signed in with the invited email.")}</p>
+        <p role="status">{tt("This invitation may have expired or may be for another account. Sign in with the invited email or ask the plan owner for a new link.")}</p>
+      )}
+      {data?.personalPlanBlocksAcceptance && invitations.length > 0 && (
+        <p role="status">{tt("You can accept after your current paid plan ends. You can manage that plan in billing.")}</p>
       )}
       {invitations.map(invite => (
         <div key={invite.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 ${invite.id === invitationId ? "border-primary" : ""}`}>
-          <p>{tt("Plan invitation from {name}").replace("{name}", invite.ownerName)}</p>
-          <Button disabled={busy} onClick={() => void change("accept", invite.id)}>{tt("Accept invitation")}</Button>
+          <div>
+            <p>{tt("Plan invitation from {name}").replace("{name}", invite.ownerName)}</p>
+            {invite.expiresAt && <p className="text-sm text-muted-foreground">
+              {tt("Expires {date}").replace("{date}", displayDate(invite.expiresAt, lang, {
+                dateStyle: "medium", timeStyle: "short",
+              }))}
+            </p>}
+          </div>
+          <Button disabled={busy || data?.personalPlanBlocksAcceptance} onClick={() => void change("accept", invite.id)}>{tt("Accept invitation")}</Button>
         </div>
       ))}
     </section>
