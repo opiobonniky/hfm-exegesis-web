@@ -48,11 +48,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const navigate = useNavigate(); // ← add this back
   // ── Fetch subscription status from backend ──
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
-  const fetchSubscriptionStatus = useCallback(async () => {
+  const fetchSubscriptionStatus = useCallback(async (silent = false) => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) return;
     try {
-      setSubscriptionLoading(true);
+      if (!silent) setSubscriptionLoading(true);
       const res = await sendPostRequest("subscriptions", "status", {});
       if (localStorage.getItem(TOKEN_KEY) !== token) return;
       if (res.returnCode === 200 && res.returnData) {
@@ -66,7 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {
       // Non-critical — fall back to cached or default
     } finally {
-      setSubscriptionLoading(false);
+      if (!silent) setSubscriptionLoading(false);
     }
   }, []);
 
@@ -156,6 +156,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     window.addEventListener("support:notify", handleSupportMessage);
     return () => window.removeEventListener("support:notify", handleSupportMessage);
   }, []);
+
+  // Reconcile membership/plan changes broadcast by the backend to this account.
+  useEffect(() => {
+    const refresh = () => { void fetchSubscriptionStatus(true); };
+    window.addEventListener("subscription:changed", refresh);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("subscription:changed", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [fetchSubscriptionStatus]);
 
   // ── On mount, restore cached subscription or fetch fresh ──
   useEffect(() => {

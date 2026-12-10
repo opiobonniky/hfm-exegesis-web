@@ -32,7 +32,11 @@ export function StudyPlanMembers({ invitationId }: { invitationId: string | null
   useEffect(() => {
     const refreshMembers = () => { void load().catch(() => {}); };
     window.addEventListener("plan-invitations:changed", refreshMembers);
-    return () => window.removeEventListener("plan-invitations:changed", refreshMembers);
+    window.addEventListener("subscription:changed", refreshMembers);
+    return () => {
+      window.removeEventListener("plan-invitations:changed", refreshMembers);
+      window.removeEventListener("subscription:changed", refreshMembers);
+    };
   }, [load]);
   const openSeats = Math.max(0, (data?.limit ?? 0) - (data?.members.length ?? 0) - 1);
   const inviteLink = (id: string) => new URL(`/sower?${new URLSearchParams({ invite: id })}`, window.location.origin).href;

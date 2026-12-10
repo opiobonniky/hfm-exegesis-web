@@ -46,4 +46,17 @@ describe("useSubscription retired-plan access", () => {
     expect(result.current.isExpired).toBe(true);
     expect(result.current.hasAccess("legacy_sower")).toBe(false);
   });
+
+  it("treats admins as having access without a personal paid plan", () => {
+    auth.subscriptionTier = "free";
+    auth.accessExpiresAt = null;
+    auth.userInfo = { userRole: 1 };
+    const { result } = renderHook(() => useSubscription());
+
+    expect(result.current.isAdminUser).toBe(true);
+    expect(result.current.isFree).toBe(false);
+    expect(result.current.isPayingUser).toBe(true);
+    expect(result.current.hasAccess("legacy_sower")).toBe(true);
+    expect(result.current.tierLabel).toBe("Admin access");
+  });
 });

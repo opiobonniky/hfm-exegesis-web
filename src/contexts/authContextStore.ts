@@ -25,7 +25,7 @@ export type AuthContextType = {
   subscriptionTier: string;
   accessExpiresAt: string | null;
   subscriptionLoading: boolean;
-  fetchSubscriptionStatus: () => Promise<void>;
+  fetchSubscriptionStatus: (silent?: boolean) => Promise<void>;
 };
 
 // Route/provider-independent so provider hot updates preserve context identity.

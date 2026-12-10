@@ -218,6 +218,13 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
         </ToastAction>,
       });
     });
+    // Family/group seat changes are broadcast to the affected member and owner.
+    // AuthContext listens for this window event and refreshes entitlement so the
+    // UI updates without requiring a sign-out.
+    const handleSubscriptionChanged = () => {
+      window.dispatchEvent(new Event("subscription:changed"));
+    };
+    socket.on("subscription:changed", handleSubscriptionChanged);
     socket.on("connect", handleConnect);
     socket.on('disconnect', handleDisconnect);
     socket.on('connect_error', handleError);
@@ -237,6 +244,7 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
       socket?.off("support:receipt", handleSupportEvent);
       socket?.off("support:ticket:updated", handleSupportEvent);
       socket?.off("support:unread", handleSupportEvent);
+      socket?.off("subscription:changed", handleSubscriptionChanged);
       socket?.off('support:presence', broadcast);
       document.removeEventListener("visibilitychange", handleVisibility);
       socket?.disconnect();

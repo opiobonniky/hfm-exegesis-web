@@ -16,8 +16,8 @@ interface StudyPlanCatalogue {
 export function PlansTierStrip() {
   const { lang, tt } = useLanguage();
   const { userInfo } = useAuth();
-  const { subscriptionTier, isExpired, refresh } = useSubscription();
-  const hasActivePlan = !!userInfo && subscriptionTier !== "free" && !isExpired;
+  const { subscriptionTier, isExpired, isAdminUser, refresh } = useSubscription();
+  const hasActivePlan = !!userInfo && (isAdminUser || (subscriptionTier !== "free" && !isExpired));
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [search] = useSearchParams();
@@ -105,6 +105,14 @@ export function PlansTierStrip() {
         </div>
       )}
       {userInfo && <StudyPlanMembers key={`${userInfo.id}:${invite ?? ""}`} invitationId={invite} />}
+      {isAdminUser && (
+        <div className="mx-auto mb-6 max-w-3xl rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
+          <p className="font-semibold text-foreground">{tt("Admin access")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {tt("Your administrator role already unlocks every project feature. You do not need to buy a plan.")}
+          </p>
+        </div>
+      )}
       {!hasActivePlan && catalogue && !plans.some(plan => available(plan.id, plan.price, plan.extra)) && (
         <p className="mx-auto mb-6 max-w-5xl text-center text-sm text-muted-foreground">
           {tt("Online checkout for these plans is not available yet.")}

@@ -93,8 +93,8 @@ export function useSubscription() {
   const isExpired =
     !isAdminUser && level > 0 && !!accessExpiresAt && new Date(accessExpiresAt).getTime() < Date.now();
 
-  /** True if the user is on the Free Reader plan (or not logged in). */
-  const isFree = level === 0;
+  /** True if the user is on the Free Reader plan (or not logged in). Admins are never "free" for UI purposes. */
+  const isFree = !isAdminUser && level === 0;
 
   /** True if the user is on Legacy Sower (yearly or monthly). */
   const isLegacySower = raw.startsWith("legacy_sower");
@@ -105,8 +105,8 @@ export function useSubscription() {
   /** True if the user is on any paid plan (or is admin). */
   const isPayingUser = isAdminUser || level > 0;
 
-  /** Human-readable label for the current tier. */
-  const tierLabel = formatTierLabel(raw);
+  /** Human-readable label for the current tier. Admins get an explicit access label. */
+  const tierLabel = isAdminUser ? "Admin access" : formatTierLabel(raw);
 
   /** Formatted expiry date string, or null if no expiry. */
   const expiresLabel = accessExpiresAt

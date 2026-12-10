@@ -45,6 +45,7 @@ const AdminSubscriptions = () => {
             subscribers={data.subscribers}
             loading={data.subsLoading}
             syncing={data.syncing}
+            onRefresh={actions.loadSubscribers}
             onSyncStripe={actions.handleSyncStripe}
             onSuspend={actions.setSuspendDialog}
             onManage={actions.setManageDialog}

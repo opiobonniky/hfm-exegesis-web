@@ -1,9 +1,10 @@
 // SubscribersTable — subscribers list tab content for admin subscriptions
-import { Users, RefreshCw, Ban, RotateCcw, Loader2, Settings2, Undo2, History } from "lucide-react";
+import { Users, RefreshCw, Ban, RotateCcw, Loader2, Settings2, Undo2, History, Search, AlertTriangle, CloudDownload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { formatReadableDate } from "../utils";
@@ -17,6 +18,7 @@ interface Props {
   subscribers: SubscribedUser[];
   loading: boolean;
   syncing: boolean;
+  onRefresh: () => void;
   onSyncStripe: () => void;
   onSuspend: (sub: SubscribedUser) => void;
   onManage: (sub: SubscribedUser) => void;
@@ -28,40 +30,99 @@ export function SubscribersTable({
   subscribers,
   loading,
   syncing,
+  onRefresh,
   onSyncStripe,
   onSuspend,
   onManage,
   onRefund,
   onHistory,
 }: Props) {
-  const [filter, setFilter] = useState("all");
-  const visible = subscribers.filter(sub => filter === "all" ||
-    (filter === "retired" ? isRetiredTier(sub.subscriptionTier) : sub.subscriptionTier === filter));
+  const [planFilter, setPlanFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+
+  const needle = search.trim().toLowerCase();
+  const visible = subscribers.filter(sub => {
+    const matchesPlan = planFilter === "all" ||
+      (planFilter === "retired" ? isRetiredTier(sub.subscriptionTier) : sub.subscriptionTier === planFilter);
+    if (!matchesPlan) return false;
+
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "active" && !sub.isSuspended && !sub.isExpired) ||
+      (statusFilter === "suspended" && sub.isSuspended) ||
+      (statusFilter === "expired" && !!sub.isExpired && !sub.isSuspended) ||
+      (statusFilter === "out_of_sync" && sub.outOfSync);
+    if (!matchesStatus) return false;
+
+    if (!needle) return true;
+    return `${sub.firstName ?? ""} ${sub.lastName ?? ""} ${sub.email ?? ""}`.toLowerCase().includes(needle);
+  });
   return (
     <Card className="border-border/50">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">{tt("Subscribers (")}{visible.length})
+          <CardTitle className="text-base">
+            {tt("Subscribers")} <span className="text-muted-foreground font-normal">({visible.length}/{subscribers.length})</span>
           </CardTitle>
-          <select aria-label={tt("Filter by plan")} className="rounded-md border bg-background px-2 py-1 text-sm"
-            value={filter} onChange={event => setFilter(event.target.value)}>
-            <option value="all">{tt("All plans")}</option>
-            {SUBSCRIPTION_TIER_OPTIONS.map(tier => <option key={tier} value={tier}>{tt(formatTierLabel(tier))}</option>)}
-            <option value="retired">{tt("Retired plans")}</option>
-          </select>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onSyncStripe}
-            disabled={syncing}
-          >
-            {syncing ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-1" />
-            ) : (
-              <RefreshCw className="w-4 h-4 mr-1" />
-            )}{tt("Sync Stripe")}</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute start-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={event => setSearch(event.target.value)}
+                placeholder={tt("Search name or email")}
+                aria-label={tt("Search subscribers by name or email")}
+                className="h-8 w-48 ps-8 text-sm"
+              />
+            </div>
+            <select aria-label={tt("Filter by plan")} className="h-8 rounded-md border bg-background px-2 text-sm"
+              value={planFilter} onChange={event => setPlanFilter(event.target.value)}>
+              <option value="all">{tt("All plans")}</option>
+              {SUBSCRIPTION_TIER_OPTIONS.map(tier => <option key={tier} value={tier}>{tt(formatTierLabel(tier))}</option>)}
+              <option value="retired">{tt("Retired plans")}</option>
+            </select>
+            <select aria-label={tt("Filter by status")} className="h-8 rounded-md border bg-background px-2 text-sm"
+              value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
+              <option value="all">{tt("All statuses")}</option>
+              <option value="active">{tt("Active")}</option>
+              <option value="suspended">{tt("Suspended")}</option>
+              <option value="expired">{tt("Expired")}</option>
+              <option value="out_of_sync">{tt("Out of sync")}</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRefresh}
+              disabled={loading}
+              title={tt("Reload this list without changing any data")}
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-1" />
+              ) : (
+                <RefreshCw className="w-4 h-4 mr-1" />
+              )}{tt("Refresh")}</Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onSyncStripe}
+              disabled={syncing}
+              title={tt("Writes Stripe subscription, tier, and expiry data into the database")}
+            >
+              {syncing ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-1" />
+              ) : (
+                <CloudDownload className="w-4 h-4 mr-1" />
+              )}{tt("Sync Stripe")}</Button>
+          </div>
         </div>
       </CardHeader>
+      <div className="mx-4 mb-3 flex items-start gap-2 rounded-lg border border-amber-200/60 bg-amber-50/50 p-2.5 text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
+        <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+        <p>
+          {tt("Refresh only reloads this list. Sync Stripe writes Stripe subscription links, tiers, and expiry dates into the database, so review the result before making manual changes.")}
+        </p>
+      </div>
       <CardContent className="p-0">
         {loading ? (
           <div className="p-4 space-y-3">
