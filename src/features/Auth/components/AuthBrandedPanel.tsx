@@ -30,7 +30,7 @@ export function AuthBrandedPanel({
   isRtl,
 }: Props) {
   return (
-    <div className="hidden lg:flex lg:w-[50%] relative overflow-hidden bg-brand-dark">
+    <div className="relative hidden w-1/2 shrink-0 overflow-hidden bg-brand-dark xl:flex">
       {/* Decorative blobs */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-primary/20 via-transparent to-transparent opacity-50" />
@@ -59,9 +59,9 @@ export function AuthBrandedPanel({
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center w-full px-16 text-center">
+      <div className="relative z-10 flex w-full flex-col items-center justify-center px-12 py-16 text-center">
         <div
-          className="anim-fade space-y-12"
+          className="anim-fade space-y-8"
           style={{ animationDelay: "0.1s" }}
         >
           {/* Logo */}
@@ -69,7 +69,7 @@ export function AuthBrandedPanel({
             <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full" />
             <Link
               to="/"
-              className="relative w-48 h-48 md:w-64 md:h-64 rounded-[3rem] bg-card/5 backdrop-blur-2xl border border-white/10 flex items-center justify-center p-8 shadow-2xl hover:border-white/20 transition-colors"
+              className="relative flex size-[clamp(8rem,23vh,15rem)] items-center justify-center rounded-[2rem] border border-white/10 bg-card/5 p-6 shadow-2xl backdrop-blur-2xl transition-colors hover:border-white/20"
             >
               <img
                 src={logoImage}
@@ -103,7 +103,7 @@ export function AuthBrandedPanel({
       </div>
 
       {/* Footer */}
-      <div className="absolute bottom-10 start-0 w-full px-16 flex justify-between items-center text-muted-foreground text-xs font-bold uppercase tracking-widest anim-fade" style={{ animationDelay: "0.5s" }}>
+      <div className="absolute bottom-5 start-0 flex w-full items-center justify-between px-12 text-xs font-bold uppercase tracking-widest text-muted-foreground anim-fade" style={{ animationDelay: "0.5s" }}>
         <span>© {new Date().getFullYear()} {APP_NAME}</span>
         <div className="flex gap-6">
           <span className="hover:text-white cursor-pointer transition-colors">{tt("Instagram")}</span>

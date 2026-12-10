@@ -11,7 +11,7 @@ export function useForgotPasswordPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { t, isRtl } = useLanguage();
+  const { t, isRtl, lang, isLoading: langLoading, setLanguage } = useLanguage();
   const emailParam = searchParams.get("email") || "";
   const [email, setEmail] = useState(emailParam);
   const [code, setCode] = useState("");
@@ -124,11 +124,11 @@ export function useForgotPasswordPage() {
   return {
     data: {
       t, isRtl, email, code, newPassword, confirmPassword, showPassword, step,
-      isLoading, focusedField, touchedFields,
+      isLoading, focusedField, touchedFields, lang, langLoading,
     },
     actions: {
       navigate, setEmail, setCode, setNewPassword, setConfirmPassword, setShowPassword,
-      setStep, setFocusedField, getFieldError, handleBlur, handleRequestReset, handleResetPassword,
+      setStep, setFocusedField, getFieldError, handleBlur, handleRequestReset, handleResetPassword, setLanguage,
     },
   };
 }

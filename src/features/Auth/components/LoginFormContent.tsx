@@ -12,6 +12,8 @@ import { AuthLogo } from "./AuthLogo";
 import FloatingInput from "./FloatingInput";
 import { LoginPageModel } from "../types";
 import { GuestReadingLink } from "./GuestReadingLink";
+import { AuthWaveHeader } from "./AuthWaveHeader";
+import { tt } from "@/components/languages/hardcodedTranslate";
 
 interface LoginFormContentProps {
   p: LoginPageModel;
@@ -19,21 +21,22 @@ interface LoginFormContentProps {
 }
 
 export function LoginFormContent({ p, logoSrc }: LoginFormContentProps) {
+  const languagePicker = { currentLang: p.currentLang, langLoading: p.langLoading, onLanguageChange: p.setLanguage, labels: p.languageLabels };
   return (
-    <AuthFormWrapper>
-      <AuthLogo src={logoSrc} linkTo="/" />
-      <AuthFormHeader title={p.title} subtitle={p.subtitle} />
-      <AuthLanguagePicker
-        currentLang={p.currentLang}
-        langLoading={p.langLoading}
-        onLanguageChange={p.setLanguage}
-        labels={p.languageLabels}
-      />
+    <AuthFormWrapper header={<AuthWaveHeader tools={<AuthLanguagePicker {...languagePicker} compact />} />}>
+      <div className="hidden xl:block"><AuthLogo src={logoSrc} size="size-24" linkTo="/" /></div>
+      <div className="xl:hidden">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{p.title}</h1>
+        <div aria-hidden="true" className="mt-2 h-1 w-9 rounded-full bg-primary" />
+      </div>
+      <div className="hidden space-y-4 xl:block">
+        <AuthFormHeader title={p.title} subtitle={p.subtitle} />
+        <AuthLanguagePicker {...languagePicker} />
+      </div>
 
       <form
         onSubmit={p.handleLogin}
-        className="space-y-4 anim-fade"
-        style={{ animationDelay: "0.2s" }}
+        className="space-y-3 xl:space-y-4"
       >
         <FloatingInput
           id="email"
@@ -48,6 +51,7 @@ export function LoginFormContent({ p, logoSrc }: LoginFormContentProps) {
           touched={false}
           type="text"
           autoComplete="username"
+          compact
         />
         <FloatingInput
           id="password"
@@ -65,18 +69,20 @@ export function LoginFormContent({ p, logoSrc }: LoginFormContentProps) {
           isPassword
           showPassword={p.showPassword}
           setShowPassword={p.setShowPassword}
+          compact
         />
         <AuthForgotPasswordLink label={p.forgotPasswordLabel} />
-        <AuthLoadingButton loading={p.isLoading}>
+        <AuthLoadingButton loading={p.isLoading} disabled={p.isGoogleLoading} className="min-h-12 h-auto px-3 py-2 xl:min-h-14">
           {p.signInLabel}
         </AuthLoadingButton>
       </form>
 
-      <div className="mt-5 space-y-4">
-        <AuthDivider label={p.signInWithGoogleLabel} />
+      <div className="space-y-3">
+        <AuthDivider label={tt("Or continue with")} />
         <RegisterGoogleButton
           label={p.signInWithGoogleLabel}
           isLoading={p.isGoogleLoading}
+          disabled={p.isLoading}
           onClick={p.handleGoogleLogin}
         />
         <p className="text-center text-sm text-muted-foreground">

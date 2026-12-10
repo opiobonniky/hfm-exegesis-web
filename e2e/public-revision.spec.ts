@@ -344,7 +344,7 @@ test("login centers Word on its own line", async ({ page }) => {
 test("account pages and web install metadata use the full app name", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/forgot-password");
-  const home = page.getByRole("link", { name: "EXEGESIS PROJECT", exact: true });
+  const home = page.getByRole("link", { name: "Exegesis Project", exact: true });
   await expect(home).toBeVisible();
   await expect(home).toHaveAttribute("href", "/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

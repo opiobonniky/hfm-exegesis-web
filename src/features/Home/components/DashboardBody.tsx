@@ -11,11 +11,7 @@ interface Props {
 
 export function DashboardBody({ model }: Props) {
   return (
-    <main className="mx-auto max-w-7xl space-y-9 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-      <StudySteps
-        steps={LANDING_STUDY_STEPS}
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-4"
-      />
+    <div className="mx-auto max-w-7xl space-y-5 px-[clamp(.75rem,3cqi,2rem)] py-5 [@container(min-width:48rem)]:space-y-7 [@container(min-width:48rem)]:py-7">
       <StatCards
         chaptersRead={model.stats.chaptersRead}
         highlights={model.stats.highlights}
@@ -23,11 +19,12 @@ export function DashboardBody({ model }: Props) {
         journalEntries={model.stats.journalEntries}
         favorites={model.stats.favorites}
       />
-      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-5 [@container(min-width:55rem)]:grid-cols-[minmax(0,1fr)_minmax(16rem,21rem)] [@container(min-width:55rem)]:gap-7">
         <DashboardMainContent model={model} />
         <DashboardSidebar model={model} />
       </div>
-      <div className="h-2" />
-    </main>
+      <StudySteps compact steps={LANDING_STUDY_STEPS}
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-2.5 [@container(min-width:48rem)]:gap-3" />
+    </div>
   );
 }

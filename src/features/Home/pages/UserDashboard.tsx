@@ -17,7 +17,7 @@ export default function UserDashboard() {
   return (
     <div
       dir={d.isRtl ? "rtl" : "ltr"}
-      className="min-h-full bg-[#f3f0e8] text-foreground dark:bg-[#0d141b]"
+      className="min-h-full min-w-0 bg-[#f3f0e8] text-foreground [container-type:inline-size] dark:bg-[#0d141b]"
     >
       <HeroSection userName={d.name} initial={d.initial} verse={d.dailyVerse} />
       <DashboardBody model={d} />

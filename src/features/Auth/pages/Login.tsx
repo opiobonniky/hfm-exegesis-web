@@ -8,7 +8,7 @@ export default function Login() {
   const p = { ...data, ...actions };
 
   return (
-    <div className="min-h-screen flex bg-background overflow-hidden" dir={p.isRtl ? "rtl" : "ltr"}>
+    <div className="flex min-h-dvh flex-col bg-background xl:flex-row" dir={p.isRtl ? "rtl" : "ltr"}>
       <LoginBrandedPanel
         isRtl={p.isRtl}
         taglineStart={p.taglineStart}

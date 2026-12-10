@@ -10,7 +10,7 @@ interface Props {
 export function AuthForgotPasswordLink({ label }: Props) {
   return (
     <div className="flex justify-end">
-      <Link to="/forgot-password" className="text-sm text-primary hover:underline font-medium">
+      <Link to="/forgot-password" className="inline-flex min-h-10 items-center text-sm font-medium text-primary hover:underline">
         {label}
       </Link>
     </div>

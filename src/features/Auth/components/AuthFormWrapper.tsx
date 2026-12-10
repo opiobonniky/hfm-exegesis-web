@@ -6,16 +6,18 @@ import { ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
+  header?: ReactNode;
   /** Extra class names on the wrapper */
   className?: string;
 }
 
-export function AuthFormWrapper({ children, className = "" }: Props) {
+export function AuthFormWrapper({ children, header, className = "" }: Props) {
   return (
-    <div className="flex-1 flex items-center justify-center p-6 lg:p-12 overflow-y-auto">
-      <div className={`w-full max-w-[420px] space-y-8 py-8 lg:py-0 ${className}`}>
+    <main className="flex min-w-0 flex-1 flex-col xl:justify-center xl:px-12 xl:py-8">
+      {header}
+      <div className={`mx-auto w-full max-w-md space-y-4 px-[clamp(1rem,5vw,1.75rem)] pb-6 pt-2 xl:space-y-6 xl:px-0 xl:py-0 ${className}`}>
         {children}
       </div>
-    </div>
+    </main>
   );
 }

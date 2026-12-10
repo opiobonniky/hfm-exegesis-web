@@ -4,6 +4,8 @@
 import { Globe, Check } from "lucide-react";
 import { LANGUAGE_NAMES, type Language } from "@/components/languages/type";
 import { getLanguageName } from "@/components/languages/localeUtils";
+import { tt } from "@/components/languages/hardcodedTranslate";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -16,6 +18,7 @@ import {
 
 interface Props {
   currentLang: string;
+  compact?: boolean;
   langLoading: boolean;
   onLanguageChange: (lang: Language) => void;
   labels: {
@@ -38,20 +41,24 @@ export function AuthLanguagePicker({
   langLoading,
   onLanguageChange,
   labels,
+  compact,
 }: Props) {
   return (
-    <div className="flex justify-center anim-fade" style={{ animationDelay: "0.15s" }}>
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-muted rounded-full border border-border/50">
-        <Globe className="w-3.5 h-3.5 text-muted-foreground/70" />
+    <div className="flex justify-center">
+      <div className={cn("inline-flex items-center gap-2 rounded-full border border-border/50 bg-muted", !compact && "px-3 py-1.5")}>
+        {!compact && <Globe aria-hidden="true" className="size-3.5 text-muted-foreground/70" />}
         <Select
           value={currentLang}
           onValueChange={(v) => onLanguageChange(v as Language)}
           disabled={langLoading}
         >
-          <SelectTrigger className="notranslate h-7 text-xs border-0 bg-transparent shadow-none p-0 gap-1 text-muted-foreground hover:text-foreground/80 focus:ring-0 [&>svg]:hidden" translate="no">
-            <SelectValue>
+          <SelectTrigger aria-label={tt("Choose language")} className={cn(
+            "notranslate border-0 bg-transparent p-0 shadow-none [&>svg:last-child]:hidden",
+            compact ? "size-11 justify-center rounded-full text-foreground" : "h-7 gap-1 text-xs text-muted-foreground",
+          )} translate="no">
+            {compact ? <Globe aria-hidden="true" className="size-[18px]" /> : <SelectValue>
               <span>{LANGUAGE_NAMES[currentLang as Language]}</span>
-            </SelectValue>
+            </SelectValue>}
           </SelectTrigger>
           <SelectContent className="notranslate min-w-[140px]" translate="no">
             {LANGUAGE_GROUPS.map((group) => (

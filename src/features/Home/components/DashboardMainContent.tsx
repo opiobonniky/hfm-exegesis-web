@@ -10,7 +10,7 @@ interface Props {
 
 export function DashboardMainContent({ model }: Props) {
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-5 [@container(min-width:48rem)]:space-y-7">
       <ExploreGrid />
       {model.currentSession && (
         <StudySessionCard

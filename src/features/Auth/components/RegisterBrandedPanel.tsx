@@ -7,6 +7,7 @@ interface RegisterBrandedPanelProps {
   title: string;
   description: string;
   year: number;
+  wideOnly?: boolean;
 }
 
 const benefits = [
@@ -15,9 +16,9 @@ const benefits = [
   { icon: Sparkles, label: "Tools that reveal context" },
 ];
 
-export function RegisterBrandedPanel({ logoSrc, title, description, year }: RegisterBrandedPanelProps) {
+export function RegisterBrandedPanel({ logoSrc, title, description, year, wideOnly = false }: RegisterBrandedPanelProps) {
   return (
-    <aside className="relative hidden overflow-hidden bg-brand-dark lg:flex lg:w-[44%] xl:w-[46%]">
+    <aside className={`relative hidden shrink-0 overflow-hidden bg-brand-dark xl:w-[46%] ${wideOnly ? "xl:flex" : "lg:flex lg:w-[44%]"}`}>
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -left-20 top-1/4 size-72 rounded-full bg-primary/15 blur-3xl" />
         <div className="absolute -right-24 bottom-8 size-80 rounded-full bg-white/5 blur-3xl" />
