@@ -1,4 +1,4 @@
-import { Users } from "lucide-react";
+import { ExternalLink, Users } from "lucide-react";
 import {
   HimFirstMediaPageLayout, HimFirstHero, HimFirstContentSection, HimFirstAnimated,
   HimFirstParagraph, HimFirstHeading, HimFirstCTAButton, HimFirstBadge,
@@ -51,6 +51,17 @@ export default function WhoWeAre() {
             <HimFirstParagraph className="mb-6">{tt("The Lord sparked the vision for the Exegesis Project and together with Him First Media Group we built an extraordinary Bible study app. It is authentic and unique, featuring distraction-free tools designed to slow us down and encourage digging deep into God's Word.")}</HimFirstParagraph>
             <HimFirstHeading level={3}>Tom Donovan</HimFirstHeading>
             <HimFirstParagraph>{tt("Tom founded Him First Media Group to put his experience in digital marketing and business development to work serving churches, ministries, and Christian businesses. Through that work, he helps others use digital tools to share the Gospel and connect with the people they serve.")}</HimFirstParagraph>
+            <HimFirstParagraph>
+              <a
+                className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-primary underline underline-offset-4 hover:text-brand-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                href="https://himfirstmedia.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {tt("Visit Him First Media Group")}
+                <ExternalLink aria-hidden="true" className="w-4 h-4" />
+              </a>
+            </HimFirstParagraph>
           </HimFirstAnimated>
 
           <HimFirstAnimated>
