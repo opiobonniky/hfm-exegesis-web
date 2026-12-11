@@ -27,9 +27,7 @@ const renderTable = (overrides = {}) => {
   const props = {
     subscribers: users,
     loading: false,
-    syncing: false,
     onRefresh: vi.fn(),
-    onSyncStripe: vi.fn(),
     onSuspend: vi.fn(),
     onManage: vi.fn(),
     onRefund: vi.fn(),
@@ -64,14 +62,12 @@ describe("SubscribersTable", () => {
     expect(screen.queryByText("Bob Blocked")).not.toBeInTheDocument();
   });
 
-  it("keeps reload and Stripe sync as separate actions", () => {
+  it("refreshes subscribers without a separate Stripe action or a source column", () => {
     const props = renderTable();
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
     expect(props.onRefresh).toHaveBeenCalledTimes(1);
-    expect(props.onSyncStripe).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Sync Stripe" }));
-    expect(props.onSyncStripe).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Sync Stripe" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Source" })).not.toBeInTheDocument();
   });
 });

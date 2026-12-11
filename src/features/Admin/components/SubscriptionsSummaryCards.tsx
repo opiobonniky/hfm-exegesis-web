@@ -1,6 +1,3 @@
-// SubscriptionsSummaryCards — summary stat strip for admin subscriptions
-import { Users, UserCheck, Ban, Clock, RefreshCw, AlertTriangle, CalendarX } from "lucide-react";
-import { AdminStatCard } from "./AdminStatCard";
 import type { SubscriptionsSummary } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
@@ -10,52 +7,39 @@ interface Props {
 }
 
 export function SubscriptionsSummaryCards({ summary, loading }: Props) {
-  if (loading || !summary) return null;
+  if (!summary) return null;
+
+  const highlights = [
+    { label: tt("Paid Subscribers"), count: summary.paid },
+    { label: tt("Active"), count: summary.active },
+    { label: tt("Expiring Soon"), count: summary.expiringSoon },
+  ];
+  const exceptions = [
+    { label: tt("Suspended"), count: summary.suspended },
+    { label: tt("Expired"), count: summary.expired },
+    { label: tt("Out of Sync"), count: summary.outOfSync },
+  ].filter(item => item.count);
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-      <AdminStatCard
-        label={tt("Paid Subscribers")}
-        value={summary.paid ?? 0}
-        icon={Users}
-        color="bg-primary/10 text-primary"
-      />
-      <AdminStatCard
-        label={tt("Active")}
-        value={summary.active ?? 0}
-        icon={UserCheck}
-        color="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400"
-      />
-      <AdminStatCard
-        label={tt("Suspended")}
-        value={summary.suspended ?? 0}
-        icon={Ban}
-        color="bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400"
-      />
-      <AdminStatCard
-        label={tt("Expired")}
-        value={summary.expired ?? 0}
-        icon={CalendarX}
-        color="bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400"
-      />
-      <AdminStatCard
-        label={tt("Expiring Soon")}
-        value={summary.expiringSoon ?? 0}
-        icon={Clock}
-        color="bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
-      />
-      <AdminStatCard
-        label={tt("Out of Sync")}
-        value={summary.outOfSync ?? 0}
-        icon={RefreshCw}
-        color="bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400"
-      />
-      <AdminStatCard
-        label={tt("Stripe Only")}
-        value={summary.stripeOnly ?? 0}
-        icon={AlertTriangle}
-        color="bg-violet-100 text-violet-700 dark:bg-violet-950/30 dark:text-violet-400"
-      />
-    </div>
+    <section aria-label={tt("Subscription overview")} aria-busy={loading} className="rounded-xl border bg-card">
+      <dl className="grid grid-cols-3">
+        {highlights.map(({ label, count }) => (
+          <div key={label} className="min-w-0 border-e px-3 py-3 last:border-e-0 sm:px-5">
+            <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
+            <dd className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">{count ?? 0}</dd>
+          </div>
+        ))}
+      </dl>
+      {exceptions.length > 0 && (
+        <dl className="flex flex-wrap gap-x-5 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground sm:px-5">
+          {exceptions.map(({ label, count }) => (
+            <div key={label} className="flex items-baseline gap-1.5">
+              <dt>{label}</dt>
+              <dd className="font-medium tabular-nums text-foreground">{count}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   );
 }

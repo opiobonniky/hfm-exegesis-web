@@ -1,5 +1,5 @@
 // useAdminSubscriptions — all state, effects, and logic for AdminSubscriptions page
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
 import type { SubscriptionTier, SubscribedUser, SubscriptionsSummary } from "../types";
@@ -7,7 +7,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 
 export function useAdminSubscriptions() {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("tiers");
+  const [activeTab, setActiveTab] = useState("subscribers");
   // Tiers
   const [tiers, setTiers] = useState<SubscriptionTier[]>([]);
   const [tiersLoading, setTiersLoading] = useState(true);
@@ -18,8 +18,9 @@ export function useAdminSubscriptions() {
   const [seeding, setSeeding] = useState(false);
   // Subscribers
   const [subscribers, setSubscribers] = useState<SubscribedUser[]>([]);
-  const [subsLoading, setSubsLoading] = useState(false);
-  const [syncing, setSyncing] = useState(false);
+  const [subsLoading, setSubsLoading] = useState(true);
+  const [subsFailed, setSubsFailed] = useState(false);
+  const subscribersRequest = useRef(0);
   const [summary, setSummary] = useState<SubscriptionsSummary | null>(null);
   const [suspendDialog, setSuspendDialog] = useState<SubscribedUser | null>(null);
   const [suspendLoading, setSuspendLoading] = useState(false);
@@ -39,19 +40,32 @@ export function useAdminSubscriptions() {
   }, [toast]);
 
   const loadSubscribers = useCallback(async () => {
+    const request = ++subscribersRequest.current;
     setSubsLoading(true);
+    setSubsFailed(false);
     try {
       const res = await adminApi.request("admin", "get-subscriptions-users", {});
-      if (res?.returnCode === 200) {
-        if (res?.returnData?.subscribedUsers) setSubscribers(res.returnData.subscribedUsers);
-        if (res?.returnData?.summary) setSummary(res.returnData.summary);
-      }
-    } catch { toast({ title: tt("Failed to load subscribers"), variant: "destructive" }); }
-    finally { setSubsLoading(false); }
-  }, [toast]);
+      if (request !== subscribersRequest.current) return;
+      if (res?.returnCode !== 200 || !res.returnData) throw new Error("Could not load subscribers");
+      setSubscribers(res.returnData.subscribedUsers ?? []);
+      setSummary(res.returnData.summary ?? null);
+    } catch {
+      if (request === subscribersRequest.current) setSubsFailed(true);
+    } finally {
+      if (request === subscribersRequest.current) setSubsLoading(false);
+    }
+  }, []);
 
   useEffect(() => { loadTiers(); }, [loadTiers]);
-  useEffect(() => { if (activeTab === "subscribers") loadSubscribers(); }, [activeTab, loadSubscribers]);
+  useEffect(() => {
+    if (activeTab !== "subscribers") return;
+    void loadSubscribers();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void loadSubscribers();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [activeTab, loadSubscribers]);
 
   const openCreateTier = useCallback(() => {
     setTierForm({ name: "", description: "", price: 0, currency: "usd", interval: "month", features: "", isActive: true, sortOrder: 0 });
@@ -94,15 +108,6 @@ export function useAdminSubscriptions() {
     finally { setSeeding(false); }
   }, [toast, loadTiers]);
 
-  const handleSyncStripe = useCallback(async () => {
-    setSyncing(true);
-    try {
-      const res = await adminApi.request("admin", "sync-stripe-users", {});
-      if (res?.returnCode === 200) { toast({ title: tt("Stripe sync completed"), description: res.returnMessage }); loadSubscribers(); }
-    } catch { toast({ title: tt("Sync failed"), variant: "destructive" }); }
-    finally { setSyncing(false); }
-  }, [toast, loadSubscribers]);
-
   const toggleSuspend = useCallback(async () => {
     if (!suspendDialog) return;
     setSuspendLoading(true);
@@ -141,13 +146,13 @@ export function useAdminSubscriptions() {
   return {
     data: {
       activeTab, tiers, tiersLoading, tierDialog, tierForm, tierSaving, deleteTier, seeding,
-      subscribers, subsLoading, syncing, summary, suspendDialog, suspendLoading,
+      subscribers, subsLoading, subsFailed, summary, suspendDialog, suspendLoading,
       manageDialog, manageLoading, refundDialog, refundLoading, historyUser,
     },
     actions: {
       setActiveTab, setTierDialog, setTierForm, setDeleteTier, setSuspendDialog,
       setManageDialog, saveManage, setRefundDialog, confirmRefund, openCreateTier,
-      openEditTier, saveTier, confirmDeleteTier, handleSeed, handleSyncStripe, toggleSuspend,
+      openEditTier, saveTier, confirmDeleteTier, handleSeed, toggleSuspend,
       loadTiers, loadSubscribers, setHistoryDialog,
     },
   };

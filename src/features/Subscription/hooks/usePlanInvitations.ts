@@ -6,7 +6,7 @@ type Invitation = { id: string; ownerName: string };
 
 export function usePlanInvitations() {
   const { userInfo, isAuthenticated } = useAuth();
-  const token = isAuthenticated ? userInfo?.token : undefined;
+  const token = isAuthenticated && userInfo?.userRole !== 1 ? userInfo?.token : undefined;
   const [snapshot, setSnapshot] = useState<{ token: string; invitations: Invitation[] }>();
 
   useEffect(() => {

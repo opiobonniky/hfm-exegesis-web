@@ -48,12 +48,13 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { userUnreadCount, adminUnreadCount } = useSupportRealtime();
+  const isAdmin = userInfo?.userRole === 1;
   const planInvitations = usePlanInvitations();
-  const supportUnreadCount = userInfo?.userRole === 1
-    ? adminUnreadCount
-    : userUnreadCount;
-  const isAdminDashboard = userInfo?.userRole === 1 &&
+  const supportUnreadCount = isAdmin ? adminUnreadCount : userUnreadCount;
+  const isAdminDashboard = isAdmin &&
     (location.pathname === routes.landing.path || location.pathname === routes.adminDashboard.path);
+  const planLabel = isAdmin ? tt("Subscriptions") : tt("My Plan");
+  const pendingInvitations = isAdmin ? 0 : planInvitations.length;
 
   const pageTitle = useMemo(() => {
     if (location.pathname === routes.landing.path) {
@@ -108,16 +109,16 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             <div className="ms-auto flex items-center gap-1">
               {isAdminDashboard && <AdminDashboardSearch />}
               <Button variant="ghost" size="sm" className="relative gap-2" asChild>
-                <Link to={routes.sower.path}
-                  title={tt("My Plan")}
-                  aria-label={planInvitations.length
-                    ? tt("My Plan ({count} pending)").replace("{count}", String(planInvitations.length))
-                    : tt("My Plan")}>
+                 <Link to={isAdmin ? routes.adminSubscriptions.path : routes.sower.path}
+                   title={planLabel}
+                   aria-label={pendingInvitations
+                     ? tt("My Plan ({count} pending)").replace("{count}", String(pendingInvitations))
+                     : planLabel}>
                   <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden md:inline">{tt("My Plan")}</span>
-                  {planInvitations.length > 0 && (
+                   <span className="hidden md:inline">{planLabel}</span>
+                   {pendingInvitations > 0 && (
                     <span aria-hidden="true" className="min-w-4 rounded-full bg-primary px-1 text-center text-xs text-primary-foreground">
-                      {Math.min(planInvitations.length, 99)}
+                       {Math.min(pendingInvitations, 99)}
                     </span>
                   )}
                 </Link>
@@ -149,7 +150,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             </div>
           </header>
           <div data-scroll-root className="flex-1 min-h-0 overflow-auto pb-16 md:pb-0">
-            {location.pathname === routes.landing.path && planInvitations.length > 0 && (
+            {location.pathname === routes.landing.path && pendingInvitations > 0 && (
               <aside aria-label={tt("Pending plan invitations")} className="mx-4 mt-4 rounded-xl border bg-card p-4 lg:mx-6">
                 <h2 className="mb-2 font-semibold">{tt("Pending plan invitations")}</h2>
                 <ul className="space-y-2">

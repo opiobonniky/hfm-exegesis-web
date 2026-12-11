@@ -39,6 +39,9 @@ export function ProtectedRoute() {
   // Billing and invitations must remain reachable after a plan-led sign-in,
   // even if the reader has not completed the optional setup flow yet.
   const isPlanPage = location.pathname === routes.sower.path;
+  if (isAdmin && isPlanPage) {
+    return <Navigate to={routes.adminSubscriptions.path} replace />;
+  }
 
   if (
     !isAdmin && !isForceChangePage && !isPlanPage &&

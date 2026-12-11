@@ -14,8 +14,9 @@ function visit(path: string) {
   render(<MemoryRouter initialEntries={[path]}><Routes>
     <Route path="/" element={<p>Blocked</p>} />
     <Route path="/login" element={<p>Login</p>} />
+    <Route path="/admin/subscriptions" element={<p>Subscriptions</p>} />
     <Route path="/force-change-password" element={<p>Change password</p>} />
-    <Route element={<ProtectedRoute />}><Route path={path} element={<p>Allowed</p>} /></Route>
+    <Route element={<ProtectedRoute />}><Route path={path.split("?")[0]} element={<p>Allowed</p>} /></Route>
   </Routes></MemoryRouter>);
 }
 it.each(['/add-daily-exegesis', '/add-daily-verse', '/admin/users/123', '/edit-reading-plan/123'])('blocks ordinary users from %s', path => {
@@ -57,6 +58,11 @@ it('still requires a temporary password change before My Plan', () => {
   Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 0, mustChangePassword: true } });
   visit('/sower');
   expect(screen.getByText('Change password')).toBeInTheDocument();
+});
+it('redirects admin visits to My Plan to the subscription manager', () => {
+  Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 1, mustChangePassword: false } });
+  visit('/sower?invite=old-link');
+  expect(screen.getByText('Subscriptions')).toBeInTheDocument();
 });
 it('has no guest-enabled admin routes or duplicate configured paths', () => {
   const configs = Object.values(routes);

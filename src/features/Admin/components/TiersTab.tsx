@@ -1,5 +1,7 @@
 // TiersTab — tiers list tab content for admin subscriptions
-import { CreditCard } from "lucide-react";
+import { ChevronDown, Plus, RefreshCw } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SubscriptionTierCard } from "./SubscriptionTierCard";
@@ -9,54 +11,93 @@ import { useEffect, useState } from "react";
 import { sendGetRequest } from "@/services/api";
 import { isRetiredTier } from "../constants/subscriptions";
 import { formatTierLabel } from "@/hooks/useSubscription";
+import { useLanguage } from "@/components/languages/languageProvider";
+import { displayNumber } from "@/services/numberLocale/format";
+import type { StudyPlanCatalogue } from "@/features/Subscription/types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   tiers: SubscriptionTier[];
   loading: boolean;
   counts?: Record<string, number>;
+  seeding: boolean;
+  onSeed: () => void;
+  onCreate: () => void;
   onEdit: (tier: SubscriptionTier) => void;
   onDelete: (id: string) => void;
 }
 
-export function TiersTab({ tiers, loading, counts, onEdit, onDelete }: Props) {
-  const [catalogue, setCatalogue] = useState<{
-    plans: { id: string; price: number; includedMembers: number; extraPrice?: number; checkoutAvailable: boolean }[];
-  }>();
+export function TiersTab({ tiers, loading, counts, seeding, onSeed, onCreate, onEdit, onDelete }: Props) {
+  const { lang } = useLanguage();
+  const [catalogue, setCatalogue] = useState<StudyPlanCatalogue>();
   const [catalogueFailed, setCatalogueFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    void sendGetRequest<NonNullable<typeof catalogue>>("subscriptions", "study-plans").then(result => {
+    void sendGetRequest<StudyPlanCatalogue>("subscriptions", "study-plans").then(result => {
       if (!active) return;
       if (result.returnCode === 200 && result.returnData) setCatalogue(result.returnData);
       else setCatalogueFailed(true);
     }).catch(() => { if (active) setCatalogueFailed(true); });
     return () => { active = false; };
   }, []);
-  const catalogueIds = new Set(catalogue?.plans.map(plan => `${plan.id}_monthly`));
+  const catalogueIds = new Set([
+    ...(catalogue?.plans.map(plan => `${plan.id}_monthly`) ?? []),
+    ...(catalogue?.annualPlans?.map(plan => plan.id) ?? []),
+  ]);
   const otherTiers = tiers.filter(tier => !catalogueIds.has(tier.id));
+  const money = (cents: number) => displayNumber(cents / 100, lang, { style: "currency", currency: "USD" });
+
   return (
     <>
-      <Card className="border-border/50">
-        <CardHeader><CardTitle className="text-base">{tt("Study Plans")}</CardTitle></CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
-          {!catalogue && <p role="status">{tt(catalogueFailed ? "Could not load the study plans" : "Loading study plans…")}</p>}
-          {catalogue?.plans.map(plan => (
-            <div key={plan.id} className="space-y-1 rounded-lg border p-4">
-              <h3 className="font-semibold">{tt(formatTierLabel(`${plan.id}_monthly`))}</h3>
-              <p className="font-medium">${(plan.price / 100).toFixed(2)} / {tt("month")}</p>
-              <p>{tt("Included seats")}: {plan.includedMembers}</p>
-              {plan.extraPrice !== undefined && <p>{tt("Additional seat per month")}: ${(plan.extraPrice / 100).toFixed(2)}</p>}
-              {counts && <p>{tt("Subscribers")}: {counts[plan.id] ?? counts[`${plan.id}_monthly`] ?? 0}</p>}
-              <p className="text-sm text-muted-foreground">{tt(plan.checkoutAvailable ? "Checkout available" : "Checkout unavailable")}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    <Card className="border-border/50">
-      <CardHeader>
-        <CardTitle className="text-base">{tt("Other and retired tiers")} ({otherTiers.length})</CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
+      <section aria-labelledby="study-plan-heading" className="space-y-3">
+        <h3 id="study-plan-heading" className="text-base font-semibold">{tt("Study Plans")}</h3>
+        {!catalogue && <p role="status" className="text-sm text-muted-foreground">
+          {tt(catalogueFailed ? "Could not load the study plans" : "Loading study plans…")}
+        </p>}
+        <div className="grid gap-3 lg:grid-cols-3">
+          {catalogue?.plans.map(plan => {
+            const annual = catalogue.annualPlans?.find(item => item.id === plan.id);
+            return (
+              <Card key={plan.id} className="min-w-0">
+                <CardHeader className="space-y-2 p-4">
+                  <CardTitle className="text-base">{tt(formatTierLabel(`${plan.id}_monthly`))}</CardTitle>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <Badge variant="secondary">{tt("Included seats")}: {plan.includedMembers}</Badge>
+                    {counts && <span>{tt("Subscribers")}: {counts[plan.id] ?? counts[`${plan.id}_monthly`] ?? 0}</span>}
+                  </div>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-x-3 border-t p-4">
+                  {[{ label: tt("Monthly"), price: plan }, { label: tt("Annual"), price: annual }].map(({ label, price }) => (
+                    <div key={label} className="space-y-1">
+                      <p className="text-xs text-muted-foreground">{label}</p>
+                      <p className="text-lg font-semibold tabular-nums">{price ? money(price.price) : "—"}</p>
+                      {price?.extraPrice !== undefined && <p className="text-xs text-muted-foreground">
+                        {tt("{price} per extra seat").replace("{price}", money(price.extraPrice))}
+                      </p>}
+                      <p className="text-xs text-muted-foreground">
+                        {tt(price?.checkoutAvailable ? "Checkout available" : "Checkout unavailable")}
+                      </p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+      <details className="group rounded-xl border bg-card">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl p-4 text-sm font-medium">
+          <span>{tt("Other and retired tiers")} ({otherTiers.length})</span>
+          <ChevronDown className="size-4 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="flex flex-wrap gap-2 border-t px-4 py-3">
+          <Button variant="outline" size="sm" disabled={seeding} onClick={onSeed} className="gap-2">
+            <RefreshCw className={cn("size-4", seeding && "animate-spin")} aria-hidden="true" />{tt("Seed Defaults")}
+          </Button>
+          <Button size="sm" onClick={onCreate} className="gap-2">
+            <Plus className="size-4" aria-hidden="true" />{tt("New Tier")}
+          </Button>
+        </div>
         {loading ? (
           <div className="p-4 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -64,11 +105,7 @@ export function TiersTab({ tiers, loading, counts, onEdit, onDelete }: Props) {
             ))}
           </div>
         ) : otherTiers.length === 0 ? (
-          <div className="flex flex-col items-center py-16 text-center px-4">
-            <CreditCard className="w-10 h-10 mb-3 text-muted-foreground/40" />
-            <p className="font-medium">{tt("No tiers created yet")}</p>
-            <p className="text-xs text-muted-foreground mt-1">{tt("Click \"Seed Defaults\" or create one manually")}</p>
-          </div>
+          <p className="px-4 pb-4 text-sm text-muted-foreground">{tt("No other tiers configured.")}</p>
         ) : (
           <div className="divide-y divide-border/40">
             {otherTiers.map((tier) => (
@@ -89,8 +126,7 @@ export function TiersTab({ tiers, loading, counts, onEdit, onDelete }: Props) {
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </details>
     </>
   );
 }

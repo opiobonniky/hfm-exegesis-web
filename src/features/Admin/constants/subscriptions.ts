@@ -2,8 +2,8 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 // ─── Admin Subscriptions Constants ────────────────────────────────────────────
 
 export const SUBSCRIPTION_TABS = [
-  { value: "tiers", label: tt("Subscription Tiers"), icon: "ShieldCheck" },
   { value: "subscribers", label: tt("Subscribers"), icon: "Users" },
+  { value: "tiers", label: tt("Plans"), icon: "ShieldCheck" },
 ] as const;
 
 export const SUBSCRIPTION_PAGE_SIZE = 20;

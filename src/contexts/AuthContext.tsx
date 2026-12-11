@@ -242,7 +242,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [fetchSubscriptionStatus]);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async ({ reloadPage = false } = {}) => {
     if (logoutInProgress.current) return;
     logoutInProgress.current = true;
 
@@ -264,8 +264,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         title: "Signed out",
         description: "You have been logged out.",
       });
-      navigate(routes.login.path, { replace: true });
       logoutInProgress.current = false;
+      if (reloadPage) {
+        // Leave the admin dashboard document so its role-aware root cannot render the landing page.
+        window.location.replace(routes.login.path);
+      } else {
+        navigate(routes.login.path, { replace: true });
+      }
     }
   }, [navigate]);
 

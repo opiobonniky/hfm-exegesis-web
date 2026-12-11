@@ -21,7 +21,7 @@ export type AuthContextType = {
   startGuest: () => void;
   loading: boolean;
   authLoading: boolean;
-  logout: () => Promise<void>;
+  logout: (options?: { reloadPage?: boolean }) => Promise<void>;
   subscriptionTier: string;
   accessExpiresAt: string | null;
   subscriptionLoading: boolean;

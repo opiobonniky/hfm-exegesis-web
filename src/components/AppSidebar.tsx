@@ -612,7 +612,8 @@ export function AppSidebar() {
         >
           {/* {─ Sign Out Button ─} */}
           <button
-            onClick={logout}
+            type="button"
+            onClick={() => void logout({ reloadPage: isAdmin })}
             className={cn(
               "door-hover flex items-center w-full rounded-xl border border-transparent transition-all duration-200",
               "text-primary-foreground/65 hover:border-red-300/25 hover:bg-gradient-to-r hover:from-red-300/15 hover:to-transparent hover:text-red-100",

@@ -19,12 +19,12 @@ interface Props {
 export function AdminSubscriptionsTabs({ activeTab, onTabChange, children }: Props) {
   return (
     <Tabs value={activeTab} onValueChange={onTabChange} className="space-y-4">
-      <TabsList className="overflow-x-auto flex-nowrap w-full justify-start">
+      <TabsList aria-label="Subscriptions" className="h-auto w-full justify-stretch p-1 sm:w-auto">
         {SUBSCRIPTION_TABS.map((tab) => {
           const Icon = ICON_MAP[tab.icon] || Layers;
           return (
-            <TabsTrigger key={tab.value} value={tab.value} className="whitespace-nowrap">
-              <Icon className="w-4 h-4 mr-1.5 hidden sm:inline text-foreground/60" />
+            <TabsTrigger key={tab.value} value={tab.value} className="min-h-9 flex-1 gap-2 px-4">
+              <Icon className="size-4" aria-hidden="true" />
               {tab.label}
             </TabsTrigger>
           );

@@ -20,13 +20,8 @@ const AdminSubscriptions = () => {
   const { isRtl } = useLanguage();
   const { data, actions } = useAdminSubscriptions();
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6" dir={isRtl ? "rtl" : "ltr"}>
-      <AdminSubscriptionsHeader
-        activeTab={data.activeTab}
-        seeding={data.seeding}
-        onSeed={actions.handleSeed}
-        onCreateTier={actions.openCreateTier}
-      />
+    <div className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8" dir={isRtl ? "rtl" : "ltr"}>
+      <AdminSubscriptionsHeader />
 
       <AdminSubscriptionsTabs activeTab={data.activeTab} onTabChange={actions.setActiveTab}>
         <TabsContent value="tiers" className="space-y-4">
@@ -34,6 +29,9 @@ const AdminSubscriptions = () => {
             tiers={data.tiers}
             loading={data.tiersLoading}
             counts={data.summary?.tierCounts}
+            seeding={data.seeding}
+            onSeed={actions.handleSeed}
+            onCreate={actions.openCreateTier}
             onEdit={actions.openEditTier}
             onDelete={(id) => actions.setDeleteTier(id)}
           />
@@ -44,9 +42,8 @@ const AdminSubscriptions = () => {
           <SubscribersTable
             subscribers={data.subscribers}
             loading={data.subsLoading}
-            syncing={data.syncing}
+            loadFailed={data.subsFailed}
             onRefresh={actions.loadSubscribers}
-            onSyncStripe={actions.handleSyncStripe}
             onSuspend={actions.setSuspendDialog}
             onManage={actions.setManageDialog}
             onRefund={actions.setRefundDialog}
