@@ -2,6 +2,8 @@
 
 ## Project documentation
 
+- [Current green-revision implementation plan](docs/green-revisions-implementation-plan.md): Bible overview navigation, annual pricing, approved copy and Stripe test dependencies.
+
 - [Google login setup: exact console values, hosting checks, and deployment steps](docs/google-redirect-login.md).
 
 - [Complete web manual](docs/APPLICATION_GUIDE.md): browser features, reading and
