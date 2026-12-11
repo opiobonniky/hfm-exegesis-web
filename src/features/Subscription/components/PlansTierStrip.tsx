@@ -18,8 +18,9 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   const { subscriptionTier, isExpired, isAdminUser, refresh } = useSubscription();
   const hasActivePlan = !!userInfo && (isAdminUser || (subscriptionTier !== "free" && !isExpired));
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const [search] = useSearchParams();
+  const [interval, setInterval] = useState<"month" | "year">(() => state?.billing === "year" ? "year" : "month");
   const invite = readPlanInvite(search);
   const checkoutResult = search.get("subscription");
   const inviteLinks = invite ? planInviteLinks(invite, window.location.origin) : null;
@@ -43,6 +44,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
     style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   });
   const features = tt("Bible reading, verse explanations, word studies, reading plans, devotionals, and journaling.");
+  const periodPlans = interval === "year" ? catalogue?.annualPlans : catalogue?.plans;
   const plans = [
     {
       id: "individual", title: tt("Individual"), price: 10, members: tt("For one person"),
@@ -50,32 +52,41 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
       choose: tt("Choose Individual"),
     },
     {
-      id: "family", title: tt("Family"), price: 29, members: tt("Includes up to {count} members").replace("{count}", displayNumber(5, lang)),
+      id: "family", title: tt("Family"), price: 29, members: tt("Includes up to {count} members, including the owner").replace("{count}", displayNumber(5, lang)),
       extra: 4.99,
       description: tt("Study together as a family. Each member gets a private account and journal."),
       choose: tt("Choose Family"),
     },
     {
-      id: "group", title: tt("Group"), price: 59, members: tt("Includes up to {count} members").replace("{count}", displayNumber(50, lang)),
+      id: "group", title: tt("Group"), price: 59, members: tt("Includes up to {count} members, including the owner").replace("{count}", displayNumber(50, lang)),
       extra: 2.99,
       description: tt("Tools for a small church or Bible study group, with private member journals."),
       choose: tt("Choose Group"),
     },
-  ];
-  const available = (id: string, price: number, extra?: number) => catalogue?.plans.some(plan =>
+  ].map(plan => {
+    const published = periodPlans?.find(item => item.id === plan.id);
+    return { ...plan,
+      price: published ? published.price / 100 : interval === "year" ? Math.round(plan.price * 100 * 12 * .85) / 100 : plan.price,
+      extra: published?.extraPrice !== undefined ? published.extraPrice / 100 :
+        plan.extra === undefined ? undefined : interval === "year" ? Math.round(plan.extra * 100 * 12 * .85) / 100 : plan.extra,
+    };
+  });
+  const available = (id: string, price: number, extra?: number) => periodPlans?.some(plan =>
     plan.id === id && plan.price === Math.round(price * 100) && plan.extraPrice === (extra === undefined ? undefined : Math.round(extra * 100)) &&
     plan.checkoutAvailable);
 
   const checkout = async (id: string) => {
     if (!userInfo) {
-      navigate(`/login?${new URLSearchParams({ next: "plans", ...(invite ? { invite } : {}) })}`);
+      navigate(`/login?${new URLSearchParams({ next: "plans", ...(invite ? { invite } : {}) })}`, {
+        state: { billing: interval, plan: id },
+      });
       return;
     }
     setBusy(id);
     setError("");
     try {
       const result = await sendPostRequest<{ url: string }>("subscriptions", "create-checkout-session", {
-        tier: id, interval: "month", extraMembers: Number(counts[id] || 0),
+        tier: id, interval, extraMembers: Number(counts[id] || 0),
         ...(pathname === "/sower" && { returnTo: "/sower" }),
       });
       if (result.returnCode !== 200 || !result.returnData?.url) throw new Error(result.returnMessage);
@@ -88,7 +99,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   };
 
   const planCard = (plan: (typeof plans)[number]) => {
-    const current = hasActivePlan && subscriptionTier === `${plan.id}_monthly`;
+    const current = hasActivePlan && subscriptionTier === (interval === "month" ? `${plan.id}_monthly` : plan.id);
     const extra = plan.extra !== undefined;
     return (
       <article key={plan.id} className={cn("flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-3 [overflow-wrap:anywhere] sm:p-5", current && "border-primary")}>
@@ -99,14 +110,16 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
           )}
         </div>
         <p className="text-2xl font-bold text-foreground">
-          {money(plan.price)} <span className="text-sm font-medium text-muted-foreground">{tt("per month")}</span>
+          {money(plan.price)} <span className="text-sm font-medium text-muted-foreground">{interval === "year" ? tt("billed yearly") : tt("per month")}</span>
         </p>
+        {interval === "year" && <p className="text-xs text-muted-foreground">{tt("Equivalent to {price} per month.").replace("{price}", money(plan.price / 12))}</p>}
         <p className="text-sm font-semibold text-foreground">{plan.members}</p>
         {extra && (
           <p className="text-xs text-muted-foreground">
-            {tt("Additional members are {price} each per month.").replace("{price}", money(plan.extra))}
+            {(interval === "year" ? tt("Additional members are {price} each per year.") : tt("Additional members are {price} each per month.")).replace("{price}", money(plan.extra ?? 0))}
           </p>
         )}
+        {plan.id === "individual" && <p className="text-xs text-muted-foreground">{tt("Additional members are not available on Individual.")}</p>}
         <p className="text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
         <p className="text-xs leading-relaxed text-muted-foreground">{features}</p>
         {!hasActivePlan && extra && available(plan.id, plan.price, plan.extra) && (
@@ -116,7 +129,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
               min={0} step={1} max={catalogue?.maxExtraMembers} value={counts[plan.id] ?? "0"}
               onChange={event => setCounts(previous => ({ ...previous, [plan.id]: event.target.value }))} />
             <span className="mt-1 block text-xs text-muted-foreground">
-              {tt("Monthly total: {price}").replace("{price}", money(plan.price + Number(counts[plan.id] || 0) * plan.extra))}
+              {(interval === "year" ? tt("Annual total: {price}") : tt("Monthly total: {price}")).replace("{price}", money(plan.price + Number(counts[plan.id] || 0) * (plan.extra ?? 0)))}
             </span>
           </label>
         )}
@@ -202,6 +215,10 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
       {checkoutResult === "success" && <p role="status" className="mb-6 text-center">{tt("Checkout completed. Plan access is confirmed after payment.")}</p>}
       {checkoutResult === "cancelled" && <p role="status" className="mb-6 text-center">{tt("Checkout was canceled. You can choose a plan when ready.")}</p>}
       {error && <p role="alert" className="mb-6 text-center text-destructive">{error}</p>}
+      <div role="group" aria-label={tt("Billing interval")} className="mb-5 flex flex-wrap justify-center gap-3">
+        <Button variant={interval === "month" ? "default" : "outline"} aria-pressed={interval === "month"} onClick={() => setInterval("month")}>{tt("Monthly")}</Button>
+        <Button variant={interval === "year" ? "default" : "outline"} aria-pressed={interval === "year"} onClick={() => setInterval("year")}>{tt("Annual — save 15%")}</Button>
+      </div>
       {hasActivePlan ? (
         <details className="mx-auto max-w-5xl rounded-2xl border bg-card px-3 sm:px-4">
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-foreground">{tt("Compare other plans")}</summary>

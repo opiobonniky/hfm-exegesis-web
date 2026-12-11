@@ -3,6 +3,7 @@ import {
   createGoogleRedirect as createLocalGoogleRedirect,
   finishGoogleRedirect as finishLocalGoogleRedirect,
   googleReturnSearch as localGoogleReturnSearch,
+  googleReturnState,
 } from "./googleRedirect";
 
 vi.mock("@/firebaseConfiguration/config", () => ({ firebaseConfig: { apiKey: "public-key" } }));
@@ -30,6 +31,15 @@ it("creates a direct callback to the login origin and preserves the plan destina
     customParameter: { prompt: "select_account" },
   });
   expect(localGoogleReturnSearch()).toBe("?next=plans&invite=INVITE");
+});
+
+it("stores plan selection for the callback without adding it to the URL", async () => {
+  window.history.replaceState({}, "", "/login?next=plans");
+  fetchMock.mockResolvedValueOnce(reply({ authUri: chooser, sessionId: "session-id" }));
+  await createLocalGoogleRedirect({ billing: "year", plan: "family" });
+  expect(googleReturnState()).toEqual({ billing: "year", plan: "family" });
+  expect(localGoogleReturnSearch()).toBe("?next=plans");
+  expect(window.location.search).not.toContain("billing");
 });
 
 it("uses the production callback without a localhost-only branch or auth helper iframe", async () => {

@@ -3,7 +3,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { routes } from "./Routes/routes";
 import { hasIncompleteOnboarding } from "@/features/Onboarding/services/onboardingService";
 import { isSupportNotificationPath, PENDING_SUPPORT_LINK } from '@/services/notificationRouting';
-import { readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 
 export function ProtectedRoute() {
   const { isAuthenticated, isGuest, loading, userInfo } = useAuth();
@@ -37,11 +36,12 @@ export function ProtectedRoute() {
 
   const isAdmin = userInfo?.userRole === 1;
   const isAdminOnlyRoute = config?.adminOnly;
-  const isPlanInvitation = location.pathname === routes.sower.path &&
-    !!readPlanInvite(new URLSearchParams(location.search));
+  // Billing and invitations must remain reachable after a plan-led sign-in,
+  // even if the reader has not completed the optional setup flow yet.
+  const isPlanPage = location.pathname === routes.sower.path;
 
   if (
-    !isAdmin && !isForceChangePage && !isPlanInvitation &&
+    !isAdmin && !isForceChangePage && !isPlanPage &&
     hasIncompleteOnboarding({
       id: userInfo?.id,
       email: userInfo?.email,

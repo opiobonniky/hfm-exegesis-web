@@ -9,10 +9,10 @@ import { sendPostRequest } from "@/services/api";
 import { routes } from "@/components/Routes/routes";
 import { getDeviceInfo, getClientIP } from "@/lib/utils";
 import { getPostAuthDestination, loadOnboardingState } from "@/features/Onboarding/services/onboardingService";
-import { postLoginPath } from "@/features/Auth/utils/postLoginPath";
+import { postLoginPath, postLoginState } from "@/features/Auth/utils/postLoginPath";
 import { readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 import {
-  googleReturnSearch, createGoogleRedirect, finishGoogleRedirect, GOOGLE_CALLBACK_PATH,
+  googleReturnSearch, googleReturnState, createGoogleRedirect, finishGoogleRedirect, GOOGLE_CALLBACK_PATH,
 } from "../services/googleRedirect";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
@@ -21,11 +21,20 @@ const GOOGLE_REDIRECT_PENDING = "google_login_redirect_pending";
 export function useLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [returnSearch] = useState(googleReturnSearch);
+  // Only OAuth callbacks should restore Google's saved query. Normal sign-in
+  // must use the current router URL, not a stale/abandoned Google attempt.
+  const [googleSearch] = useState(googleReturnSearch);
+  const [googleState] = useState(googleReturnState);
+  const returnSearch = location.pathname === GOOGLE_CALLBACK_PATH ? googleSearch : location.search;
   const search = new URLSearchParams(returnSearch);
   // A plan choice signs the reader in first, then continues on the protected
   // My Plan page where checkout and seat management live.
   const signedInPath = postLoginPath(search);
+  const signedInState = postLoginState(search, location.pathname === GOOGLE_CALLBACK_PATH ? googleState : location.state);
+  const navigateSignedIn = (replace = false) => {
+    if (!replace && !signedInPath.startsWith("/sower")) navigate(signedInPath);
+    else navigate(signedInPath, { replace, ...(signedInPath.startsWith("/sower") && { state: signedInState }) });
+  };
   const invite = search.get("next") === "plans" ? readPlanInvite(search) : null;
   const { toast } = useToast();
   const { setUserInfo, userInfo, loading: authLoading } = useAuth();
@@ -45,8 +54,8 @@ export function useLoginPage() {
   const [passwordFocused, setPasswordFocused] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && userInfo) navigate(signedInPath, { replace: true });
-  }, [userInfo, authLoading, navigate, signedInPath]);
+    if (!authLoading && userInfo) navigateSignedIn(true);
+  }, [userInfo, authLoading, navigate, signedInPath, returnSearch, location.state]);
 
   useEffect(() => {
     document.body.style.background = "linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%)";
@@ -66,18 +75,19 @@ export function useLoginPage() {
       const { returnCode, returnData, returnMessage } = responseBackend;
       if (returnCode === 200 && returnData) {
         const ui = { token: returnData.token, tokenType: returnData.tokenType, id: returnData.id, username: returnData.username, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, profilePhotoUrl: returnData.profilePhotoUrl, userRole: returnData.userRole, roleName: returnData.roleName };
-        const destination = invite ? "app" : await getPostAuthDestination(ui);
+        const destination = search.get("next") === "plans" ? "app" : await getPostAuthDestination(ui);
         setUserInfo(ui);
-        navigate(destination === "onboarding" ? routes.onboarding.path : signedInPath);
+        if (destination === "onboarding") navigate(routes.onboarding.path);
+        else navigateSignedIn();
       } else if (returnCode === 201 && returnData?.needsRegistration) {
-        navigate(routes.googleRegister.path, { state: { registrationProof: returnData.registrationProof, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, photoUrl: returnData.photoUrl } });
+        navigate(routes.googleRegister.path, { state: { registrationProof: returnData.registrationProof, email: returnData.email, firstName: returnData.firstName, lastName: returnData.lastName, photoUrl: returnData.photoUrl, ...(signedInPath.startsWith("/sower") && { postAuthPath: signedInPath, postAuthState: signedInState }) } });
       } else {
         toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: returnMessage || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
       }
     } catch (error: any) {
       toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
     } finally { setIsGoogleLoading(false); }
-  }, [setUserInfo, navigate, toast, t, signedInPath, invite]);
+  }, [setUserInfo, navigate, toast, t, signedInPath, returnSearch, location.state, googleState]);
 
   const redirectChecked = useRef(false);
   useEffect(() => {
@@ -117,13 +127,10 @@ export function useLoginPage() {
           navigate(routes.forceChangePassword.path, { replace: true });
           return;
         }
-        const destination = invite ? "app" : await getPostAuthDestination(res.returnData);
+        const destination = search.get("next") === "plans" ? "app" : await getPostAuthDestination(res.returnData);
         setUserInfo(res.returnData);
-        navigate(
-          destination === "onboarding"
-            ? routes.onboarding.path
-            : signedInPath,
-        );
+        if (destination === "onboarding") navigate(routes.onboarding.path);
+        else navigateSignedIn();
       } else if (res?.returnCode === 405 && res.returnData?.needsVerification) {
         const verificationEmail = (res.returnData.email || email).trim().toLowerCase();
         if (invite) {
@@ -145,13 +152,13 @@ export function useLoginPage() {
     } catch (err: any) {
       toast({ title: err?.message || "Login failed", variant: "destructive" });
     } finally { setIsLoading(false); }
-  }, [email, password, toast, setUserInfo, navigate, signedInPath, invite]);
+  }, [email, password, toast, setUserInfo, navigate, signedInPath, invite, returnSearch, location.state, googleState]);
 
   // Open Google's account-listing page in this tab, never a popup or prompt.
   const handleGoogleLogin = useCallback(async () => {
     setIsGoogleLoading(true);
     try {
-      const uri = await createGoogleRedirect();
+      const uri = await createGoogleRedirect(signedInState);
       sessionStorage.setItem(GOOGLE_REDIRECT_PENDING, "true");
       window.location.assign(uri);
     } catch (error: any) {
@@ -159,7 +166,7 @@ export function useLoginPage() {
       setIsGoogleLoading(false);
       toast({ title: t.auth?.googleLoginFailed || "Google Login Failed", description: error.message || t.auth?.unableToSignInGoogle || "Unable to sign in with Google.", variant: "destructive" });
     }
-  }, [toast, t]);
+  }, [toast, t, returnSearch, location.state, googleState]);
 
   const handleEmailChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);

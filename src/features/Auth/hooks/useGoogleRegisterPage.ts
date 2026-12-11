@@ -8,8 +8,9 @@ import { getDeviceInfo, getClientIP } from "@/lib/utils";
 import { routes } from "@/components/Routes/routes";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { finishRegistration, registrationFieldError } from "../registration";
+import { postLoginState } from "../utils/postLoginPath";
 
-export interface GoogleRegistrationIdentity { registrationProof?: string; email?: string; firstName?: string; lastName?: string; photoUrl?: string }
+export interface GoogleRegistrationIdentity { registrationProof?: string; email?: string; firstName?: string; lastName?: string; photoUrl?: string; postAuthPath?: string; postAuthState?: unknown }
 export function useGoogleRegisterPage() {
   const navigate = useNavigate(); const location = useLocation(); const { toast } = useToast(); const { setUserInfo } = useAuth(); const { t, isRtl } = useLanguage();
   const state = location.state as GoogleRegistrationIdentity | null;
@@ -40,8 +41,9 @@ export function useGoogleRegisterPage() {
       navigate(
         res.returnData.userRole === 1
           ? "/admin"
-          : `${routes.onboarding.path}?new=1`,
-        { replace: true },
+           : state?.postAuthPath && /^\/sower(?:\?|$)/.test(state.postAuthPath)
+             ? state.postAuthPath : `${routes.onboarding.path}?new=1`,
+        { replace: true, state: postLoginState(new URLSearchParams(), state?.postAuthState) },
       );
     } catch (err) { setError(err instanceof Error ? err.message : "Network error. Please try again."); }
     finally { busy.current = false; setLoading(false); }

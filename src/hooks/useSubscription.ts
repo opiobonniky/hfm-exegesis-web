@@ -9,7 +9,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { displayDate } from "@/services/numberLocale/format";
 
-export type SubscriptionTier = "free" | "legacy_sower" | "covenant_sower" | "individual_monthly" | "family_monthly" | "group_monthly";
+export type SubscriptionTier = "free" | "legacy_sower" | "covenant_sower" | "individual_monthly" | "family_monthly" | "group_monthly" | "individual" | "family" | "group";
 
 /**
  * Map a raw tier string (possibly with _monthly suffix) to a numeric level.
@@ -57,6 +57,9 @@ export function formatTierLabel(tier: string): string {
     case "covenant_sower":
     case "covenant_sower_monthly":
       return "Free Reader (retired plan)";
+    case "individual": return "Individual (annual)";
+    case "family": return "Family (annual)";
+    case "group": return "Group (annual)";
     case "individual_monthly": return "Individual";
     case "family_monthly": return "Family";
     case "group_monthly": return "Group";

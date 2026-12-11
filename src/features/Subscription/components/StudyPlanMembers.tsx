@@ -18,6 +18,7 @@ interface Members {
   membership: { id: string; ownerName: string; active: boolean } | null;
   invitations: { id: string; ownerName: string; expiresAt?: string }[];
   personalPlanBlocksAcceptance?: boolean;
+  billingInterval?: "month" | "year";
 }
 
 interface Props {
@@ -112,7 +113,8 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
   }, [load]);
 
   const planId = subscriptionTier.replace(/_monthly$/, "");
-  const plan = catalogue?.plans.find(item => item.id === planId);
+  const annual = data?.billingInterval === "year" || (subscriptionTier !== "free" && !subscriptionTier.endsWith("_monthly"));
+  const plan = (annual ? catalogue?.annualPlans : catalogue?.plans)?.find(item => item.id === planId);
   const money = (cents: number) => displayNumber(cents / 100, lang, {
     style: "currency", currency: "USD", minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   });
@@ -231,7 +233,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2 [@container(min-width:22rem)]:grid-cols-3">
             <Stat label={tt("Plan")} value={formatTierLabel(subscriptionTier)} />
-            {plan && <Stat label={tt("Monthly total")} value={money(currentMonthly)} />}
+            {plan && <Stat label={annual ? tt("Annual total") : tt("Monthly total")} value={money(currentMonthly)} />}
             {data.limit > 0 && <Stat label={tt("Seats used")} value={`${reservedSeats} / ${data.limit}`} />}
           </div>
           {accessExpiresAt && !/^(legacy|covenant)_sower/.test(subscriptionTier) && (
@@ -253,7 +255,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             <div className="min-w-0">
               <p className="text-sm font-semibold">{tt("Additional seats")}</p>
               <p className="text-xs text-muted-foreground">
-                {tt("Each additional seat is {price} per month.").replace("{price}", money(plan.extraPrice))}
+                {(annual ? tt("Each additional seat is {price} per year.") : tt("Each additional seat is {price} per month.")).replace("{price}", money(plan.extraPrice))}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -272,14 +274,14 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
                 .replace("{price}", money(plan.extraPrice))}
             </span>
             <span aria-live="polite" className="font-semibold">
-              {money(nextMonthly)}<span className="font-normal text-muted-foreground"> {tt("/month")}</span>
+              {money(nextMonthly)}<span className="font-normal text-muted-foreground"> {annual ? tt("/year") : tt("/month")}</span>
             </span>
           </div>
           {delta !== 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
               {delta > 0
-                ? tt("Adds {amount} per month.").replace("{amount}", money(delta))
-                : tt("Removes {amount} per month.").replace("{amount}", money(Math.abs(delta)))}
+                ? (annual ? tt("Adds {amount} per year.") : tt("Adds {amount} per month.")).replace("{amount}", money(delta))
+                : (annual ? tt("Removes {amount} per year.") : tt("Removes {amount} per month.")).replace("{amount}", money(Math.abs(delta)))}
             </p>
           )}
           <div className="mt-3">
@@ -300,11 +302,11 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
                 </AlertDialogHeader>
                 <dl className="grid grid-cols-2 gap-2 rounded-xl border border-primary/20 bg-primary/10 p-3 sm:gap-4 sm:p-4">
                   <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <dt className="text-sm text-muted-foreground">{tt("Current monthly total")}</dt>
+                    <dt className="text-sm text-muted-foreground">{annual ? tt("Current annual total") : tt("Current monthly total")}</dt>
                     <dd className="mt-1 font-semibold">{money(currentMonthly)}</dd>
                   </div>
                   <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <dt className="text-sm font-medium text-foreground">{tt("New monthly total")}</dt>
+                    <dt className="text-sm font-medium text-foreground">{annual ? tt("New annual total") : tt("New monthly total")}</dt>
                     <dd className="mt-1 text-xl font-bold text-primary">{money(nextMonthly)}</dd>
                   </div>
                 </dl>

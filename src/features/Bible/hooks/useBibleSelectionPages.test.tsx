@@ -35,7 +35,7 @@ describe("Bible selection page hooks", () => {
     mocks.search = "";
   });
 
-  it("opens on the selected book's testament and routes a book to its overview", () => {
+  it("opens on the selected book's testament and routes a book directly to chapters", () => {
     mocks.search = "book=John";
     const { result } = renderHook(() => useBibleBookSelectionPage());
 
@@ -44,9 +44,7 @@ describe("Bible selection page hooks", () => {
 
     act(() => result.current.actions.selectBook("1 Corinthians"));
 
-    expect(mocks.navigate).toHaveBeenCalledWith("/book-overview", {
-      state: { book: "1 Corinthians" },
-    });
+    expect(mocks.navigate).toHaveBeenCalledWith("/bible-chapters?book=1%20Corinthians");
   });
 
   it("searches across both testaments", () => {

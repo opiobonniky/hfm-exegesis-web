@@ -68,7 +68,7 @@ export const getBookTestament = (bookName: string): "Old" | "New" => {
   return index >= 0 && index < OT_COUNT ? "Old" : "New";
 };
 
-export function useBookOverview() {
+export function useBookOverview(selectedBook?: string) {
   const { lang } = useLanguage();
   const packState = useSyncExternalStore(subscribePublicPacks, () => getPublicPackState('overview', lang));
   const [searchParams] = useSearchParams();
@@ -77,7 +77,7 @@ export function useBookOverview() {
   // The book travels in router state so the address bar stays at
   // `/book-overview`; the query keeps older links working.
   const overviewState = (location.state || {}) as { book?: string; returnUrl?: string };
-  const bookName = overviewState.book || searchParams.get("book") || "Genesis";
+  const bookName = selectedBook || overviewState.book || searchParams.get("book") || "Genesis";
   const [prologue, setPrologue] = useState<BookPrologue | null>(null);
   const [loading, setLoading] = useState(true);
   const [resumeChapter, setResumeChapter] = useState<number | null>(null);

@@ -43,12 +43,15 @@ export interface PlansShellProps {
 
 /** Backend-supplied study-plan catalogue used for prices and seat maths. */
 export interface StudyPlanCatalogue {
+  annualPlans?: StudyPlanCatalogue["plans"];
   plans: {
     id: string;
     price: number;
     includedMembers: number;
     extraPrice?: number;
     checkoutAvailable: boolean;
+    interval?: "month" | "year";
+    currency?: string;
   }[];
   maxExtraMembers: number;
 }

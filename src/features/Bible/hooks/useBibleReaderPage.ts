@@ -19,7 +19,6 @@ import {
 } from "../constants";
 import { useBibleReader } from "./useBibleReader";
 import { useSearchReaderAction } from "./useSearchReaderAction";
-import { hasSeenBookOverview } from "../services/bookOverviewSeen";
 import { getVerseExplanation } from "../services/verseExplanation";
 import type {
   LabStage,
@@ -68,19 +67,6 @@ export function useBibleReaderPage() {
   const audio = useAudioPlayer();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-redirect to BookOverview for first-time book opens
-  useEffect(() => {
-    const book = searchParams.get("book") || reader.selectedBook;
-    if (book && !hasSeenBookOverview(book)) {
-      // Build the return URL so BookOverview can send user back here. The book
-      // itself rides in router state, so the address bar has no `?book=`.
-      const returnUrl = window.location.pathname + window.location.search;
-      navigate("/book-overview", {
-        replace: true,
-        state: { book, returnUrl },
-      });
-    }
-  }, [searchParams, reader.selectedBook, navigate]);
   const lastFocusedVerseRef = useRef<string | null>(null);
   const scrollAnimationRef = useRef<number | null>(null);
   const pendingChapterRef = useRef<string | null>((() => {

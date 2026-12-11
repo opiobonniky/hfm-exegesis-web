@@ -5,6 +5,10 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { routes } from './Routes/routes';
 
 const auth = vi.hoisted(() => ({ isAuthenticated: true, isGuest: false, loading: false, userInfo: { userRole: 0, mustChangePassword: false } }));
+const onboarding = vi.hoisted(() => ({ incomplete: false }));
+vi.mock('@/features/Onboarding/services/onboardingService', () => ({
+  hasIncompleteOnboarding: () => onboarding.incomplete,
+}));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
 function visit(path: string) {
   render(<MemoryRouter initialEntries={[path]}><Routes>
@@ -38,6 +42,21 @@ it.each([0, 1])('returns a signed-out role %i user to login', role => {
 it('keeps the temporary-password interlock ahead of admin access', () => {
   Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 1, mustChangePassword: true } });
   visit('/admin/users'); expect(screen.getByText('Change password')).toBeInTheDocument();
+});
+it('allows My Plan after sign-in even when setup is incomplete', () => {
+  Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 0, mustChangePassword: false } });
+  onboarding.incomplete = true;
+  try {
+    visit('/sower');
+    expect(screen.getByText('Allowed')).toBeInTheDocument();
+  } finally {
+    onboarding.incomplete = false;
+  }
+});
+it('still requires a temporary password change before My Plan', () => {
+  Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 0, mustChangePassword: true } });
+  visit('/sower');
+  expect(screen.getByText('Change password')).toBeInTheDocument();
 });
 it('has no guest-enabled admin routes or duplicate configured paths', () => {
   const configs = Object.values(routes);

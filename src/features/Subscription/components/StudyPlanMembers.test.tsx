@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sendPostRequest } from "@/services/api";
 import { StudyPlanMembers } from "./StudyPlanMembers";
 import type { StudyPlanCatalogue } from "../types";
+const owner = vi.hoisted(() => ({ tier: "family_monthly" }));
 
 vi.mock("@/components/languages/languageProvider", () => ({
   useLanguage: () => ({ tt: (value: string) => value, lang: "en" }),
@@ -10,7 +11,7 @@ vi.mock("@/components/languages/languageProvider", () => ({
 
 vi.mock("@/hooks/useSubscription", () => ({
   useSubscription: () => ({
-    subscriptionTier: "family_monthly",
+    subscriptionTier: owner.tier,
     refresh: vi.fn().mockResolvedValue(undefined),
     isExpired: false,
     accessExpiresAt: null,
@@ -39,6 +40,7 @@ const members = Array.from({ length: 6 }, (_, index) => ({
 const mockedSend = vi.mocked(sendPostRequest);
 
 beforeEach(() => {
+  owner.tier = "family_monthly";
   mockedSend.mockReset();
   mockedSend.mockResolvedValue({
     returnCode: 200,
@@ -47,6 +49,25 @@ beforeEach(() => {
 });
 
 describe("StudyPlanMembers", () => {
+  it("prices and confirms an annual owner's seats using the annual period", async () => {
+    owner.tier = "family";
+    render(<StudyPlanMembers invitationId={null} catalogue={{
+      ...catalogue, annualPlans: [
+        { id: "family", price: 29580, extraPrice: 5090, includedMembers: 5, interval: "year", checkoutAvailable: true },
+      ],
+    }} />);
+    expect(await screen.findByText("Annual total")).toBeInTheDocument();
+    expect(screen.getByText("Annual total").parentElement).toHaveTextContent("$397.60");
+    expect(screen.queryByText("Monthly total")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Add a seat" }));
+    expect(screen.getByText("Adds $50.90 per year.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review seat change" }));
+    const dialog = within(screen.getByRole("alertdialog", { name: "Add additional seats" }));
+    expect(dialog.getByText("Current annual total")).toBeInTheDocument();
+    expect(dialog.getByText("New annual total")).toBeInTheDocument();
+    expect(dialog.getByText("$448.50")).toBeInTheDocument();
+    expect(mockedSend).not.toHaveBeenCalledWith("subscriptions", "members/quantity", expect.anything());
+  });
   it("recovers from a failed members request without leaving the plan stuck loading", async () => {
     mockedSend.mockResolvedValueOnce({ returnCode: 503, returnMessage: "Service unavailable", success: false });
     render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);

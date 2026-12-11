@@ -1,6 +1,6 @@
 # Web implementation plan — current green-background revisions
 
-Reviewed: December 11, 2026. **Plan only; no product or billing changes made.**
+Updated: December 11, 2026. **Implemented locally and sandbox-tested; not deployed.**
 
 Source: [Internal Revision](https://docs.google.com/document/d/10TXB4lwFnHZZWQMaWYxO56jLgJwclQzAqpE9xQoSqjc/edit?tab=t.o8fr1z10fnx5).
 Checked the live tab's authenticated HTML export: green is `#00ff00` (`c5`).
@@ -216,9 +216,57 @@ committed in app as `fd68b391`; emulator runtime acceptance remains pending.
 
 ### Execution checklist
 
-- [ ] Confirm brand spelling and annual billing policies.
-- [ ] Implement/test Book Overview as an optional chapter-picker tab.
-- [ ] Implement/test approved Who We Are spelling and translations.
-- [ ] Implement/test backend cadence support and approved annual test prices.
-- [ ] Implement/test verified annual web catalogue, checkout and owner totals.
+- [x] Confirm brand spelling and annual billing policies.
+- [x] Implement/test Book Overview as an optional chapter-picker tab.
+- [x] Apply approved Who We Are spelling and register translation source copy.
+- [x] Implement/test backend cadence support and approved annual test prices.
+- [x] Implement/test verified annual web catalogue, checkout and owner totals.
 - [ ] Complete sandbox acceptance and approved cross-platform rollout.
+
+### Execution results
+
+The sections above preserve the planning-time inventory. The user subsequently
+approved **Him First Media Group**, and 15% off annual additional seats as well
+as base plans. Annual purchases are for new subscriptions; existing subscribers
+continue through billing management without an automatic migration.
+
+Five annual prices were added to existing products in test account
+`acct_1Tp7RYIIs4gajCgJ`:
+
+| Environment key | Test price ID | Annual amount |
+| --- | --- | ---: |
+| `STRIPE_INDIVIDUAL_YEARLY_PRICE_ID` | `price_1UlMhgIIs4gajCgJc19WIz7e` | $102.00 |
+| `STRIPE_FAMILY_YEARLY_PRICE_ID` | `price_1UlMhhIIs4gajCgJoniVIKU4` | $295.80 |
+| `STRIPE_GROUP_YEARLY_PRICE_ID` | `price_1UlMhiIIs4gajCgJmulwYrQE` | $601.80 |
+| `STRIPE_FAMILY_EXTRA_MEMBER_YEARLY_PRICE_ID` | `price_1UlMhiIIs4gajCgJSq01xPtt` | $50.90 |
+| `STRIPE_GROUP_EXTRA_MEMBER_YEARLY_PRICE_ID` | `price_1UlMhjIIs4gajCgJA1NZe2du` | $30.50 |
+
+These historical test mappings were superseded by the new sandbox and live
+catalogs. See `backend/docs/stripe-test-live-setup.md` for the current accounts,
+pricing, and cutover status. No existing subscriptions were changed or archived.
+
+- Web typecheck and production build passed. **145 focused tests passed** across
+  36 Bible, Subscription, Auth and entitlement suites
+  (`/tmp/opencode/green-web-tests.log`).
+- Browser smoke checks on localhost verified annual cards while an existing
+  monthly owner's totals stayed monthly, direct Exodus chapters, optional
+  overview content, and returning to/selecting a chapter.
+- Backend focused subscription/gating suite: **74 tests passed**.
+  `scripts/verify-annual-stripe-test.mjs --run`, with an explicitly configured
+  disposable localhost `E2E_DATABASE_URL`, passed actual test-mode Checkout
+  total validation ($397.60 for Family plus two seats), successful test payment,
+  signed webhook replay/idempotency, annual tier/expiry/capacity persistence,
+  inherited member access, prorated seat addition, scheduled cancellation
+  preserving access, and final cancellation revoking access.
+  Test customer/subscription/Checkout and local test users were cleaned up.
+- UI-pack extraction/check passed; added source keys use the established
+  translation workflow. Per-language visual/output acceptance remains pending.
+- Broader web run: **120 suites passed, 1 failed** (677 tests passed, 1 failed),
+  in `src/components/ui/date-picker.test.tsx`.
+- Broader backend run: **104 suites passed, 3 failed**; failures in reader-stream
+  routes, translation detect limits and invitation-email logo expectations.
+  These files were not changed for this feature. Full suites are not claimed
+  green.
+- Remaining acceptance: annual renewal/failed-payment sandbox scenarios,
+  full language/offline/mobile-device checks, store payment compliance, and
+  production cutover and live payment validation. No push or deployment was performed.

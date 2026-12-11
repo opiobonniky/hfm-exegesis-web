@@ -16,6 +16,9 @@ export const SUBSCRIPTION_TIER_OPTIONS = [
   "individual_monthly",
   "family_monthly",
   "group_monthly",
+  "individual",
+  "family",
+  "group",
 ] as const;
 
 export const isRetiredTier = (tier: string) => /^(legacy|covenant)_sower(?:_monthly)?$/.test(tier);

@@ -7,6 +7,7 @@ interface PendingRedirect {
   sessionId: string;
   state: string;
   returnSearch: string;
+  returnState?: unknown;
   createdAt: number;
 }
 
@@ -27,6 +28,10 @@ function pending(): PendingRedirect | null {
 
 export function googleReturnSearch() {
   return pending()?.returnSearch ?? window.location.search;
+}
+
+export function googleReturnState() {
+  return pending()?.returnState;
 }
 
 async function firebaseRequest(action: string, body: object) {
@@ -54,7 +59,7 @@ async function firebaseRequest(action: string, body: object) {
 }
 
 /** Firebase exchanges the code server-side; no client secret belongs in the SPA. */
-export async function createGoogleRedirect(): Promise<string> {
+export async function createGoogleRedirect(returnState?: unknown): Promise<string> {
   const data = await firebaseRequest("createAuthUri", {
     providerId: "google.com",
     continueUri: `${window.location.origin}${GOOGLE_CALLBACK_PATH}`,
@@ -72,6 +77,7 @@ export async function createGoogleRedirect(): Promise<string> {
     sessionId: data.sessionId,
     state,
     returnSearch: window.location.search,
+    returnState,
     createdAt: Date.now(),
   } satisfies PendingRedirect));
   return uri.href;
