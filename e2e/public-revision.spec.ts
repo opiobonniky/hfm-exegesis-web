@@ -364,7 +364,7 @@ test("guests can return home from the Bible reader without losing the reader his
 
   await page.goto("/");
   await page.getByRole("button", { name: "Continue as guest" }).click();
-  await page.getByRole("button", { name: "Continue to Reader" }).click();
+  await expect(page).toHaveURL(/\/bible-reader(?:\?|$)/);
   await page.goto(readerUrl);
   await expect(page).toHaveURL(readerUrl);
   await guestNav.getByRole("link", { name: "Home" }).click();

@@ -9,6 +9,17 @@ import { installDomStabilityGuards } from "@/lib/domStability";
 // removes them. See @/lib/domStability.
 installDomStabilityGuards();
 
+// The app can paint with fallback fonts even when a network blocks Google Fonts.
+function loadWebFonts() {
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap";
+  document.head.append(stylesheet);
+}
+
+if (document.readyState === "complete") loadWebFonts();
+else window.addEventListener("load", loadWebFonts, { once: true });
+
 // ── Service worker management ────────────────────────────────────────────────
 // Migrate legacy caching workers once in development. Do not unregister the
 // messaging worker on every navigation: that breaks background subscriptions.

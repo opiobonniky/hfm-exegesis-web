@@ -1,12 +1,10 @@
-import { useEffect, Suspense } from "react";
+import { lazy, useEffect, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/components/languages/languageProvider";
-import { AppLayout } from "@/components/AppLayout";
-import PublicLayout from "@/components/PublicLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { RouteSuspense } from "@/components/RouteSuspense";
 import { SubscriptionExpiredHandler } from "@/components/SubscriptionExpiredHandler";
@@ -26,6 +24,9 @@ import {
 import { SupportRealtimeProvider } from "@/features/support/contexts/SupportRealtimeContext";
 import { hasIncompleteOnboarding } from "@/features/Onboarding/services/onboardingService";
 import { LabSetupReminder } from "@/features/Onboarding/components/LabSetupReminder";
+
+const AppLayout = lazy(() => import("@/components/AppLayout").then(({ AppLayout }) => ({ default: AppLayout })));
+const PublicLayout = lazy(() => import("@/components/PublicLayout"));
 
 const RouteLoader = () => (
   <div className="min-h-screen bg-background">
