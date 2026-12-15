@@ -18,7 +18,7 @@ import type {
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { routePaths } from "@/components/Routes/routes";
 import { usePassagePreview } from './usePassagePreview';
-import { canonicalBook, parseStudies, parseReferences, validPassage, collectionError, nonEmptyReferences, nonEmptyStudies } from '../helpers/editorContent';
+import { canonicalBook, canonicalStrongsText, parseStudies, parseReferences, validPassage, collectionError, nonEmptyReferences, nonEmptyStudies } from '../helpers/editorContent';
 import {
   getExplanationFieldErrors,
   getExplanationStepErrors,
@@ -608,7 +608,10 @@ export function useAddExplanation() {
         bibleVersion: form.bibleVersion,
         exegesis: form.exegesis,
         studyMetadata: { ...form.studyMetadata, takeaways: form.studyMetadata.takeaways.map(item => item.trim()).filter(Boolean) },
-        wordStudies: nonEmptyStudies(form.wordStudies),
+        wordStudies: nonEmptyStudies(form.wordStudies).map(row => ({
+          ...row,
+          strongsId: canonicalStrongsText(row.strongsId || '') || (row.strongsId || '').trim(),
+        })),
         practicalApps: form.practicalApps,
         crossReferences: nonEmptyReferences(form.crossReferences).map((row, sortOrder) => ({ ...row, sortOrder })),
         themes: form.themes,

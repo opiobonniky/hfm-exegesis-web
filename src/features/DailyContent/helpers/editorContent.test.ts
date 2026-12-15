@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseReferences, serializeReferences, parseStudies, serializeStudies, validPassage, collectionError, nonEmptyReferences, parseTakeaways, studyFieldErrors, nonEmptyStudies } from './editorContent';
+import { parseReferences, serializeReferences, parseStudies, serializeStudies, validPassage, collectionError, nonEmptyReferences, parseTakeaways, studyFieldErrors, nonEmptyStudies, strongsTokens, canonicalStrongsText } from './editorContent';
 import { parseList, parseWordStudies } from './contentDetailHelpers';
 
 describe('legacy daily content compatibility', () => {
@@ -70,18 +70,24 @@ describe('legacy daily content compatibility', () => {
     expect(rows.every(row => row.surfaceText.includes('ʾănî ʾĕlōhîm') && row.customDefinition === 'The covenant God')).toBe(true);
     expect(parseStudies(serializeStudies(rows))).toEqual(rows);
   });
-  it('displays an unresolved canonical ID and keeps compound canonical links in one row', () => {
+  it('canonicalizes zero-padded IDs and keeps compound canonical links in one row', () => {
     const fields = { surfaceText: 'Know', customDefinition: 'Know intimately' };
     const studies = [
       { ...fields, strongsId: 'H03045A', strongsIds: ['H03045A'], strongs: null },
       { ...fields, strongsId: null, strongsIds: ['H03045A', 'H3045'], strongs: null },
     ];
     expect(parseStudies(studies)).toEqual([
-      { ...fields, strongsId: 'H03045A' },
-      { ...fields, strongsId: 'H03045A/H3045' },
+      { ...fields, strongsId: 'H3045A' },
+      { ...fields, strongsId: 'H3045A/H3045' },
     ]);
-    expect(parseWordStudies(studies)[1].strongs).toBe('H03045A/H3045');
+    expect(parseWordStudies(studies)[1].strongs).toBe('H3045A/H3045');
     expect(studyFieldErrors({ ...fields, strongsId: 'CH3045' }).strongsId).not.toBe('');
+    expect(studyFieldErrors({ ...fields, strongsId: 'H000' }).strongsId).not.toBe('');
+    expect(studyFieldErrors({ ...fields, strongsId: 'H589/H000' }).strongsId).not.toBe('');
+  });
+  it('normalizes Strong’s IDs before saving', () => {
+    expect(strongsTokens('H0905/h08147/H430a/H000')).toEqual(['H905', 'H8147', 'H430A']);
+    expect(canonicalStrongsText('H589/H0430')).toBe('H589/H430');
   });
   it.each([['Genesis', '3', '6', '10', true], ['Genesis', '', '6', '', false], ['', '3', '6', '', false], ['Genesis', '3', '10', '6', false], ['Genesis', '3', '6-10', '', false]])('validates %s %s:%s-%s', (book, chapter, start, end, valid) => {
     expect(validPassage(String(book), String(chapter), String(start), String(end))).toBe(valid);

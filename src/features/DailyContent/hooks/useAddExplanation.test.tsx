@@ -414,13 +414,13 @@ it('reopens and saves ranges and structured studies without losing existing IDs 
   expect(result.current.data.form.verseEnd).toBe('10');
   expect(result.current.data.form.crossReferences[0].commentary).toBe('Editorial commentary');
   expect(result.current.data.form.wordStudies).toEqual([
-    { surfaceText: 'Know', strongsId: 'H3045/H03045A', customDefinition: 'Know intimately', sortOrder: 0 },
+    { surfaceText: 'Know', strongsId: 'H3045/H3045A', customDefinition: 'Know intimately', sortOrder: 0 },
   ]);
   vi.useFakeTimers();
   await act(async () => { await result.current.actions.handleSave(); });
   expect(mocks.post).toHaveBeenLastCalledWith('bible', 'add-verse-explanation', expect.objectContaining({ id: 44, sharedStudyVersion: 7, verseEnd: 10,
     crossReferences: [expect.objectContaining({ verseEnd: 3, commentary: 'Editorial commentary' })],
-    wordStudies: [expect.objectContaining({ strongsId: 'H3045/H03045A', customDefinition: 'Know intimately' })],
+    wordStudies: [expect.objectContaining({ strongsId: 'H3045/H3045A', customDefinition: 'Know intimately' })],
   }), { timeout: 40000 });
   act(() => vi.advanceTimersByTime(500)); // flush the pending redirect before the next test
 });

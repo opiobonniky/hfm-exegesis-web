@@ -70,11 +70,19 @@ export const serializeReferences = (rows: ReferenceEntry[]) => rows.length ? JSO
 export interface StudyEntry { surfaceText: string; strongsId: string; customDefinition: string; sortOrder?: number }
 /** Deliberately permissive: accepts real-world variants such as `G11`, `g11`,
  *  zero-padded `H0853`, suffix letters `H430a`, multiple IDs split by
- *  `/ , ; & +` or a dash, and IDs embedded in extra text. Only input with no
- *  recognizable Strong's token at all is treated as invalid. */
-export const STRONGS_ID_TOKEN = /\b[HG]0*\d+[a-z]?\b/gi;
+ *  `/ , ; & +` or a dash, and IDs embedded in extra text. Valid tokens are
+ *  canonicalized (uppercase, no leading zeros) to match the database key. */
+export const STRONGS_ID_TOKEN = /\b[HG]\d+[a-z]?\b/gi;
+const STRONGS_ID_PATTERN = /^[HG][1-9][0-9]*[A-Z]?$/;
+const canonicalStrongsKey = (value: string) => value.trim().toUpperCase()
+  .replace(/^([HG])0*(\d+)([A-Z]?)$/, '$1$2$3');
+const strongsCandidates = (value: string) =>
+  [...new Set((value.match(STRONGS_ID_TOKEN) || []).map(canonicalStrongsKey))];
 export const strongsTokens = (value: string) =>
-  [...new Set(value.match(STRONGS_ID_TOKEN)?.map(id => id.toUpperCase()) || [])];
+  strongsCandidates(value).filter(id => STRONGS_ID_PATTERN.test(id));
+export const hasInvalidStrongsIds = (value: string) =>
+  strongsCandidates(value).some(id => !STRONGS_ID_PATTERN.test(id));
+export const canonicalStrongsText = (value: string) => strongsTokens(value).join('/');
 const canonicalStrongsIds = (value: unknown) => Array.isArray(value)
   ? strongsTokens(value.filter((id): id is string => typeof id === 'string').join('/'))
   : [];
@@ -125,7 +133,9 @@ export function studyFieldErrors(row: StudyEntry) {
   if (isEmptyStudy(row)) return { surfaceText: '', strongsId: '', customDefinition: '' };
   return {
     surfaceText: row.surfaceText.trim() ? '' : 'Enter the word or surface text.',
-    strongsId: id && !strongsTokens(id).length ? 'Use a valid Strong’s ID, for example H7503 or G11, or leave this field empty.' : '',
+    strongsId: id && (!strongsTokens(id).length || hasInvalidStrongsIds(id))
+      ? 'Use a valid Strong’s ID, for example H7503 or G11, or leave this field empty.'
+      : '',
     customDefinition: row.customDefinition.trim() ? '' : 'Enter the definition or contextual meaning.',
   };
 }
