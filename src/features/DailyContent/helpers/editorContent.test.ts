@@ -89,6 +89,11 @@ describe('legacy daily content compatibility', () => {
     expect(strongsTokens('H0905/h08147/H430a/H000')).toEqual(['H905', 'H8147', 'H430A']);
     expect(canonicalStrongsText('H589/H0430')).toBe('H589/H430');
   });
+  it.each([{ strongsId: 'H589/H000' }, { strongsIds: ['H589', 'H000'] }])('preserves invalid mixed IDs for editor validation: %j', input => {
+    const studies = parseStudies([{ surfaceText: 'I', customDefinition: 'first-person pronoun', ...input }]);
+    expect(studies.map(row => row.strongsId)).toEqual(['H589/H000']);
+    expect(collectionError(studies, [])).toContain('Use a valid Strong’s ID');
+  });
   it.each([['Genesis', '3', '6', '10', true], ['Genesis', '', '6', '', false], ['', '3', '6', '', false], ['Genesis', '3', '10', '6', false], ['Genesis', '3', '6-10', '', false]])('validates %s %s:%s-%s', (book, chapter, start, end, valid) => {
     expect(validPassage(String(book), String(chapter), String(start), String(end))).toBe(valid);
   });

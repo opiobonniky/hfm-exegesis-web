@@ -76,6 +76,10 @@ export const STRONGS_ID_TOKEN = /\b[HG]\d+[a-z]?\b/gi;
 const STRONGS_ID_PATTERN = /^[HG][1-9][0-9]*[A-Z]?$/;
 const canonicalStrongsKey = (value: string) => value.trim().toUpperCase()
   .replace(/^([HG])0*(\d+)([A-Z]?)$/, '$1$2$3');
+export const canonicalStrongsId = (value: string) => {
+  const key = canonicalStrongsKey(value);
+  return STRONGS_ID_PATTERN.test(key) ? key : '';
+};
 const strongsCandidates = (value: string) =>
   [...new Set((value.match(STRONGS_ID_TOKEN) || []).map(canonicalStrongsKey))];
 export const strongsTokens = (value: string) =>
@@ -102,6 +106,8 @@ export function parseStudies(value: unknown): StudyEntry[] {
       const item = entry as Record<string, unknown>;
       row = { surfaceText: String(item.surfaceText || item.word || ''), strongsId: studyStrongsText(item),
         customDefinition: String(item.customDefinition || item.definition || '') };
+      const rawIds = Array.isArray(item.strongsIds) ? item.strongsIds.join('/') : '';
+      if (hasInvalidStrongsIds(rawIds)) return [{ ...row, strongsId: rawIds }];
       // A shared-study row can link to several IDs. Reopen it as one row so a
       // save does not duplicate the word or split its links.
       if (canonicalStrongsIds(item.strongsIds).length) return [row];
@@ -110,7 +116,7 @@ export function parseStudies(value: unknown): StudyEntry[] {
       row = { surfaceText, strongsId, customDefinition: definition.join(' | ') };
     }
     const ids = strongsTokens(row.strongsId);
-    if (!ids.length) return [row];
+    if (!ids.length || hasInvalidStrongsIds(row.strongsId)) return [row];
     const transliteration = row.strongsId.match(/^(.*?)\s*[-–—]\s*Strong['’]?s\s+/i)?.[1]?.trim();
     return ids.map(strongsId => ({ ...row, strongsId,
       surfaceText: transliteration ? `${row.surfaceText} · ${transliteration}` : row.surfaceText }));

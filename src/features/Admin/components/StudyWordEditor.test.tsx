@@ -23,25 +23,36 @@ beforeEach(() => {
 describe('two-step study word entry', () => {
   it('saves the dictionary word first, then links it to a verse without old resource tabs', async () => {
     const saved = vi.fn();
-    mocks.update.mockResolvedValue({ returnCode: 200, returnData: { strongsId: 'H7225' } });
+    mocks.update.mockResolvedValue({ returnCode: 200, returnData: { strongsId: 'H0905A' } });
     mocks.saveAttachment.mockResolvedValue({ returnCode: 200 });
     render(<StudyWordEditor word={null} onClose={vi.fn()} onSaved={saved} />);
     expect(screen.getByRole('heading', { name: 'Word identity' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save verse attachment' })).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Strong’s ID/), { target: { value: 'H7225' } });
+    const id = screen.getByLabelText(/Strong’s ID/);
+    expect(id).not.toHaveAttribute('maxlength');
+    fireEvent.change(id, { target: { value: 'h00905a' } });
     fireEvent.change(screen.getByLabelText(/Short definition/), { target: { value: 'beginning' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save dictionary entry' }));
     await screen.findByText('Link to a Bible verse');
-    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ strongsId: 'H7225', shortDefinition: 'beginning', language: 'hebrew' }));
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ strongsId: 'H905A', shortDefinition: 'beginning', language: 'hebrew' }));
     await screen.findByText('In the beginning God created the heavens and the earth.');
     fireEvent.change(screen.getByLabelText('From word'), { target: { value: '0' } });
     fireEvent.change(screen.getByLabelText('To word'), { target: { value: '2' } });
     expect(screen.getByLabelText('Word or phrase in this verse')).toHaveValue('In the beginning');
     fireEvent.change(screen.getByLabelText(/Meaning in this verse/), { target: { value: 'The beginning of creation' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save verse attachment' }));
-    await waitFor(() => expect(mocks.saveAttachment).toHaveBeenCalledWith(expect.objectContaining({ strongsId: 'H7225', bookName: 'Genesis', chapter: 1, verse: 1, translation: 'Berean', surfaceText: 'In the beginning', adminExplanation: 'The beginning of creation' })));
+    await waitFor(() => expect(mocks.saveAttachment).toHaveBeenCalledWith(expect.objectContaining({ strongsId: 'H0905A', bookName: 'Genesis', chapter: 1, verse: 1, translation: 'Berean', surfaceText: 'In the beginning', adminExplanation: 'The beginning of creation' })));
     expect(screen.queryByRole('tab', { name: 'Resources' })).not.toBeInTheDocument();
+  });
+
+  it('rejects a mixed ID without calling the dictionary API', () => {
+    render(<StudyWordEditor word={null} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/Strong’s ID/), { target: { value: 'H589/H000' } });
+    fireEvent.change(screen.getByLabelText(/Short definition/), { target: { value: 'I' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save dictionary entry' }));
+    expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' }));
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it('keeps the editor open and reports a failed save', async () => {

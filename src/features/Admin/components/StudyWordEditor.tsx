@@ -12,6 +12,7 @@ import { wordStudyApi } from '../services/studyToolsApi';
 import type { WordEntry } from '../types';
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { StudyWordPassageFields } from './StudyWordPassageFields';
+import { canonicalStrongsId } from '@/features/DailyContent/helpers/editorContent';
 
 const emptyWord = {
   strongsId: '', originalWord: '', transliteration: '', pronunciation: '', shortDefinition: '',
@@ -65,13 +66,14 @@ export function StudyWordEditor({ word, onClose, onSaved }: {
   }, [word?.strongsId]);
 
   const saveWord = async () => {
-    if (!/^[GH]\d{1,5}$/i.test(form.strongsId.trim()) || !form.shortDefinition.trim()) {
+    const strongsId = canonicalStrongsId(form.strongsId);
+    if (!strongsId || !form.shortDefinition.trim()) {
       report(tt('Enter a valid Strong’s ID and a short definition')); return;
     }
     setBusy(true);
     try {
-      const result = await wordStudyApi.update({ ...form, strongsId: form.strongsId.trim().toUpperCase(),
-        language: form.strongsId.trim().toUpperCase().startsWith('H') ? 'hebrew' : 'greek' });
+      const result = await wordStudyApi.update({ ...form, strongsId,
+        language: strongsId.startsWith('H') ? 'hebrew' : 'greek' });
       if (result.returnCode !== 200) throw new Error(result.returnMessage || 'Could not save word');
       const id = result.returnData.strongsId;
       setSavedId(id); setForm(previous => ({ ...previous, strongsId: id }));
@@ -124,7 +126,7 @@ export function StudyWordEditor({ word, onClose, onSaved }: {
   const input = (key: keyof WordForm, label: string, placeholder: string, hint?: string, original = false) =>
     <Field label={label} hint={hint} required={['strongsId', 'shortDefinition'].includes(key)}>
       <Input value={form[key]} placeholder={tt(placeholder)} onChange={event => update(key, event.target.value)}
-        disabled={key === 'strongsId' && Boolean(savedId)} maxLength={key === 'strongsId' ? 6 : 1000}
+        disabled={key === 'strongsId' && Boolean(savedId)} maxLength={key === 'strongsId' ? undefined : 1000}
         autoComplete="off" spellCheck={false} dir={original ? 'auto' : undefined}
         className={original ? 'h-14 font-serif text-2xl' : 'h-11'} />
     </Field>;
