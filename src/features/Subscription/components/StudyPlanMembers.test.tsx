@@ -49,6 +49,16 @@ beforeEach(() => {
 });
 
 describe("StudyPlanMembers", () => {
+  it("keeps billing available after grace expires without offering seat purchases", async () => {
+    owner.tier = "free";
+    mockedSend.mockResolvedValue({ returnCode: 200, returnData: {
+      limit: 0, members: [], membership: null, invitations: [], renewalGraceUntil: "2020-01-01T00:00:00Z",
+    } } as never);
+    render(<StudyPlanMembers invitationId={null} catalogue={catalogue} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Access paused.");
+    expect(screen.getByRole("button", { name: "Manage billing" })).toBeEnabled();
+    expect(screen.queryByText("Additional seats")).toBeNull();
+  });
   it("prices and confirms an annual owner's seats using the annual period", async () => {
     owner.tier = "family";
     render(<StudyPlanMembers invitationId={null} catalogue={{

@@ -16,7 +16,9 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   const { userInfo } = useAuth();
   const signedIn = !!userInfo;
   const { subscriptionTier, isExpired, isAdminUser, refresh } = useSubscription();
+  const [billingIssue, setBillingIssue] = useState(false);
   const hasActivePlan = !!userInfo && (isAdminUser || (subscriptionTier !== "free" && !isExpired));
+  const canSubscribe = !hasActivePlan && !(signedIn && billingIssue);
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const [search] = useSearchParams();
@@ -122,7 +124,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
         {plan.id === "individual" && <p className="text-xs text-muted-foreground">{tt("Additional members are not available on Individual.")}</p>}
         <p className="text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
         <p className="text-xs leading-relaxed text-muted-foreground">{features}</p>
-        {!hasActivePlan && extra && available(plan.id, plan.price, plan.extra) && (
+        {canSubscribe && extra && available(plan.id, plan.price, plan.extra) && (
           <label className="mt-1 text-sm">
             {tt("Additional members")}
             <input className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-base" type="number"
@@ -133,7 +135,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
             </span>
           </label>
         )}
-        {!hasActivePlan && (
+        {canSubscribe && (
           <Button className="mt-auto h-auto min-h-11 w-full whitespace-normal py-2" disabled={!available(plan.id, plan.price, plan.extra) || !!busy ||
             !/^\d*$/.test(counts[plan.id] ?? "") || Number(counts[plan.id] || 0) > (catalogue?.maxExtraMembers ?? 0)}
             onClick={() => void checkout(plan.id)}>{plan.choose}</Button>
@@ -196,6 +198,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
         <StudyPlanMembers
           key={`${userInfo.id}:${invite ?? ""}`}
           invitationId={invite}
+          onBillingIssue={setBillingIssue}
           catalogue={catalogue}
         />
       )}
@@ -219,7 +222,7 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
         <Button variant={interval === "month" ? "default" : "outline"} aria-pressed={interval === "month"} onClick={() => setInterval("month")}>{tt("Monthly")}</Button>
         <Button variant={interval === "year" ? "default" : "outline"} aria-pressed={interval === "year"} onClick={() => setInterval("year")}>{tt("Annual — save 15%")}</Button>
       </div>
-      {hasActivePlan ? (
+      {!canSubscribe ? (
         <details className="mx-auto max-w-5xl rounded-2xl border bg-card px-3 sm:px-4">
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-foreground">{tt("Compare other plans")}</summary>
           <div className={cn(planGrid, "pb-3")}>{plans.map(planCard)}</div>

@@ -13,6 +13,7 @@ import type { StudyPlanCatalogue } from "../types";
 import { monthlyFor, seatPricing } from "../utils/seatPricing";
 
 interface Members {
+  renewalGraceUntil?: string | null;
   limit: number;
   members: { id: string; email: string; acceptedAt: string | null; withinLimit: boolean }[];
   membership: { id: string; ownerName: string; active: boolean } | null;
@@ -22,6 +23,7 @@ interface Members {
 }
 
 interface Props {
+  onBillingIssue?: (failed: boolean) => void;
   invitationId: string | null;
   catalogue?: StudyPlanCatalogue;
 }
@@ -64,10 +66,13 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function StudyPlanMembers({ invitationId, catalogue }: Props) {
+export function StudyPlanMembers({ invitationId, catalogue, onBillingIssue }: Props) {
   const { tt, lang } = useLanguage();
   const { subscriptionTier, refresh, isExpired, accessExpiresAt } = useSubscription();
   const [data, setData] = useState<Members>();
+  useEffect(() => {
+    if (data) onBillingIssue?.(!!data.renewalGraceUntil);
+  }, [data, onBillingIssue]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
@@ -200,7 +205,8 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
   };
 
   const ownsPlan = !!data?.limit || (subscriptionTier !== "free" && !isExpired && !data?.membership?.active);
-  const hasPlan = ownsPlan || !!data?.membership || !!data?.invitations.length;
+  const deadline = data?.renewalGraceUntil;
+  const hasPlan = ownsPlan || !!deadline || !!data?.membership || !!data?.invitations.length;
   if (!hasPlan && !invitationId && loadState !== "error") return null;
 
   const invitations = [...(data?.invitations ?? [])].sort((left, right) =>
@@ -213,7 +219,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
           <h2 className="text-lg font-bold leading-tight">{tt("My plan")}</h2>
           <p className="mt-1 text-sm leading-5 text-muted-foreground">{tt("Seats, members, and billing in one place.")}</p>
         </div>
-        {(ownsPlan || (data?.personalPlanBlocksAcceptance && invitations.length > 0)) &&
+        {(ownsPlan || deadline || (data?.personalPlanBlocksAcceptance && invitations.length > 0)) &&
            <Button variant="outline" className="h-auto min-h-11 whitespace-normal py-2" disabled={busy} onClick={() => void manage()}>{tt("Manage billing")}</Button>}
       </div>
 
@@ -224,6 +230,13 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
           <Button variant="outline" onClick={() => void load()}>{tt("Retry")}</Button>
         </div>
       )}
+      {deadline && <p role="alert" className="text-sm">
+        {tt("Renewal payment failed. Update your payment method in billing.")}{" "}
+        {new Date(deadline).getTime() <= Date.now() ? tt("Access paused.") :
+          tt("Access continues until {date}.").replace("{date}", displayDate(deadline, lang, {
+            year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+          }))}
+      </p>}
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {paymentUrl.startsWith("https://") && (
         <a className="inline-flex text-sm font-semibold underline" href={paymentUrl}>{tt("Complete payment to activate the new seats")}</a>
@@ -236,7 +249,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
             {plan && <Stat label={annual ? tt("Annual total") : tt("Monthly total")} value={money(currentMonthly)} />}
             {data.limit > 0 && <Stat label={tt("Seats used")} value={`${reservedSeats} / ${data.limit}`} />}
           </div>
-          {accessExpiresAt && !/^(legacy|covenant)_sower/.test(subscriptionTier) && (
+          {!deadline && accessExpiresAt && !/^(legacy|covenant)_sower/.test(subscriptionTier) && (
             <p className="text-xs text-muted-foreground">
               {tt("Renews {date}").replace("{date}", displayDate(accessExpiresAt, lang))}
             </p>
@@ -249,7 +262,7 @@ export function StudyPlanMembers({ invitationId, catalogue }: Props) {
         </div>
       )}
 
-      {ownsPlan && data && !!plan?.extraPrice && (
+      {ownsPlan && !deadline && data && !!plan?.extraPrice && (
         <div className="rounded-xl border bg-muted/20 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
