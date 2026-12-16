@@ -6,7 +6,7 @@
  */
 
 export const FREE_BIBLE_IDS_BY_LANGUAGE: Record<string, string[]> = {
-  en: ["Berean", "KJV", "ASV", "YLT", "Darby", "Tyndale", "GW", "EASY"],
+  en: ["Berean", "NKJV", "KJV", "ASV", "YLT", "Darby", "Tyndale", "GW", "EASY"],
   es: ["Spanish"],
   fr: ["French"],
   ar: ["Arabic"],
@@ -59,6 +59,15 @@ export function getBibleCatalogLanguage(langCode: string): string {
   return code === "fil" ? "tl" : names[code] || code;
 }
 
+const PREFERRED_ENGLISH_EDS = ['Berean', 'NKJV'];
+
+function englishEditionRank(id: string): number {
+  const normalized =
+    id === 'BSB' ? 'Berean' : id === 'NKJ' ? 'NKJV' : id;
+  const index = PREFERRED_ENGLISH_EDS.indexOf(normalized);
+  return index === -1 ? PREFERRED_ENGLISH_EDS.length : index;
+}
+
 /** Restrict picker options to the UI language, using catalog metadata first. */
 export function filterBibleTranslationsByLanguage<T extends { id: string; language?: string | null; languageName?: string | null }>(
   translations: T[],
@@ -66,10 +75,16 @@ export function filterBibleTranslationsByLanguage<T extends { id: string; langua
 ): T[] {
   const language = getBibleCatalogLanguage(langCode.toLowerCase());
   const legacyIds = FREE_BIBLE_IDS_BY_LANGUAGE[language] || [];
-  return translations.filter((translation) =>
+  const filtered = translations.filter((translation) =>
     translation.language || translation.languageName
       ? getBibleCatalogLanguage(translation.language || translation.languageName || '') === language
       : legacyIds.includes(translation.id === 'BSB' ? 'Berean' : translation.id),
+  );
+  if (language !== 'en') return filtered;
+  // Keep the English list stable on Berean, NKJV, then the remaining catalog
+  // order even when a cached catalog predates the backend's ordering.
+  return [...filtered].sort(
+    (a, b) => englishEditionRank(a.id) - englishEditionRank(b.id),
   );
 }
 

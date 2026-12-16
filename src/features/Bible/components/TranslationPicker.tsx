@@ -41,11 +41,11 @@ export default function TranslationPicker({
       (tr) => !search || tr.name.toLowerCase().includes(search.toLowerCase()),
     )
     .sort((a, b) => {
-      // Pin the currently active translation to the very top
+      // Pin the currently active translation to the very top and otherwise
+      // preserve the catalogue order (Berean, NKJV, then the rest).
       const aActive = a.id === selectedId ? 0 : 1;
       const bActive = b.id === selectedId ? 0 : 1;
-      if (aActive !== bActive) return aActive - bActive;
-      return a.name.localeCompare(b.name);
+      return aActive - bActive;
     });
   return (
     <Popover open={open} onOpenChange={onOpenChange}>

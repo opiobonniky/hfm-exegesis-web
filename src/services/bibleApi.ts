@@ -351,11 +351,12 @@ export const mapTranslationId = (frontendId: string): string => {
     AMPClassic: "AmplifiedClassic",
     EASY: "EASY",
     Passion: "Passion",
-    // The Living Bible and New King James Version were withdrawn for licence
-    // reasons. Saved links still resolve to the public-domain Tyndale text.
+    // The Living Bible remains mapped to the public-domain Tyndale text.
+    // NKJV resolves to its own edition (or the backend's Tyndale fallback
+    // when no NKJV source is configured).
     TL: "Tyndale",
-    NKJ: "Tyndale",
-    NKJV: "Tyndale",
+    NKJ: "NKJV",
+    NKJV: "NKJV",
     LIVING: "Tyndale",
     Tyndale: "Tyndale",
     ERV: "ERV",
@@ -376,7 +377,8 @@ export const mapFrontendId = (backendId: string): string => {
     NIV: "NIV",
     ESV: "ESV",
     NASB: "NASB",
-    NKJ: "NKJ",
+    NKJ: "NKJV",
+    NKJV: "NKJV",
     NLT: "NLT",
     CSB: "CSB",
     HCSB: "HCSB",

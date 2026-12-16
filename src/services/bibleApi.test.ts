@@ -12,6 +12,14 @@ describe('Bible XML edition identity', () => {
       expect(mapFrontendId(id)).toBe(id);
     },
   );
+  it('resolves NKJV aliases to the NKJV edition, not Tyndale', () => {
+    expect(mapTranslationId('NKJV')).toBe('NKJV');
+    expect(mapTranslationId('NKJ')).toBe('NKJV');
+    expect(mapFrontendId('NKJV')).toBe('NKJV');
+    expect(mapFrontendId('NKJ')).toBe('NKJV');
+    expect(mapTranslationId('TL')).toBe('Tyndale');
+    expect(mapTranslationId('Tyndale')).toBe('Tyndale');
+  });
   it('requests chapter content only from the selected XML-backed edition endpoint', async () => {
     const chapters = [{ chapterNumber: 1, verses: [{ verseNumber: 1, text: 'Version-specific text' }] }];
     vi.mocked(api.post).mockResolvedValue({ data: { success: true, data: chapters } });

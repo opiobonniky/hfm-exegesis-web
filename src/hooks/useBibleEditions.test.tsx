@@ -16,7 +16,7 @@ it('defaults to BSB/Berean, not the first catalogue entry, and filters to the UI
   const { result } = renderHook(() => useBibleEditions('en'));
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.version).toBe('Berean');
-  expect(result.current.options.map(row => row.value)).toEqual(['KJV', 'Berean']);
+  expect(result.current.options.map(row => row.value)).toEqual(['Berean', 'KJV']);
   expect(result.current.selectedLabel).toBe('BSB — Berean Standard Bible');
 });
 
@@ -61,7 +61,7 @@ it('preserves a saved foreign-language edition without offering foreign choices'
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.version).toBe('French');
   expect(result.current.selectedLabel).toContain('Louis Segond');
-  expect(result.current.options.map(row => row.value)).toEqual(['KJV', 'Berean']);
+  expect(result.current.options.map(row => row.value)).toEqual(['Berean', 'KJV']);
   expect(result.current.outsideLanguage).toBe(true);
 });
 
