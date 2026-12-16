@@ -8,18 +8,12 @@ import {
   type Highlight,
   type ChapterData,
   type SpeechItem,
-  renderVerseWithStrongs,
+  renderVerseText,
 } from "@/lib/bibleHelpers";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayDigits } from '@/services/numberLocale/format';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-
-export interface VerseWordEntry {
-  text: string;
-  strongsId: string | null;
-  hasData: boolean;
-}
 
 export interface PromptEntry {
   id: number;
@@ -47,8 +41,6 @@ export interface VerseDisplayProps {
   highlights: Record<string, Highlight>;
   favorites: Set<string>;
   verseNotes: Record<string, string>;
-  /** Strong's data per verse key */
-  verseWordsMap: Record<string, VerseWordEntry[]>;
   /** Explanations */
   verseExplanationMap: Record<string, ExplanationEntry>;
   verseExplanationPrompts: Record<string, PromptEntry[]>;
@@ -73,21 +65,11 @@ export interface VerseDisplayProps {
   /** Callbacks */
   onToggleVerseSelection: (verseKey: string) => void;
   onToggleExplanation: (verseKey: string) => void;
-  onWordTap: (strongsId: string, wordText: string) => void;
   onRemoveHighlight?: (verseKey: string) => void;
   onDailyVerseRef?: (verseKey: string) => void;
   onCloseDailyVerseRef?: (verseKey: string) => void;
   dailyVerseRefMap?: Record<string, any>;
 }
-
-// ── Helpers ──────────────────────────────────────────────────────────────────────
-
-const getStrongsForVerse = (
-  verseKey: string,
-  verseWordsMap: Record<string, VerseWordEntry[]>,
-): VerseWordEntry[] => {
-  return verseWordsMap[verseKey] || [];
-};
 
 // ── Component ──────────────────────────────────────────────────────────────────
 
@@ -99,7 +81,6 @@ export default function VerseDisplay({
   highlights,
   favorites,
   verseNotes,
-  verseWordsMap,
   verseExplanationMap,
   verseExplanationPrompts,
   chapterPrompts,
@@ -118,7 +99,6 @@ export default function VerseDisplay({
   verseRefs,
   onToggleVerseSelection,
   onToggleExplanation,
-  onWordTap,
   onRemoveHighlight,
   onDailyVerseRef,
   onCloseDailyVerseRef,
@@ -239,10 +219,6 @@ export default function VerseDisplay({
                   const explanation = verseExplanationMap[verseKey];
                   const prompts = verseExplanationPrompts[verseKey] || [];
                   const dailyRef = getDailyRef(verseKey);
-                  const strongsWords = getStrongsForVerse(
-                    verseKey,
-                    verseWordsMap,
-                  );
 
                   return (
                     <div
@@ -289,12 +265,7 @@ export default function VerseDisplay({
                           }
                           onClick={() => onToggleVerseSelection(verseKey)}
                         >
-                          {renderVerseWithStrongs(
-                            v.text,
-                            verseKey,
-                            strongsWords,
-                            onWordTap,
-                          )}
+                          {renderVerseText(v.text)}
                         </div>
 
                         {/* ── Verse metadata badges ── */}

@@ -36,12 +36,6 @@ export interface TranslationOption {
   year?: string | null;
 }
 
-export interface StrongsWord {
-  text: string;
-  strongsId: string | null;
-  hasData: boolean;
-}
-
 /* ============================================================================
  * Constants
  * ========================================================================== */
@@ -113,59 +107,6 @@ export function renderVerseText(
   }
 
   return result;
-}
-
-/**
- * Render verse with Strong's words.
- */
-export function renderVerseWithStrongs(
-  text: string,
-  verseKey: string,
-  strongsWords: StrongsWord[],
-  onWordTap: (strongsId: string, wordText: string) => void,
-): React.ReactNode[] {
-  const wordsWithStrongs = strongsWords.filter(
-    (w) => w.strongsId && w.hasData,
-  );
-
-  if (!wordsWithStrongs.length) {
-    return renderVerseText(text);
-  }
-
-  const parts = text.split(/(\s+)/);
-
-  return parts.map((part, index) => {
-    const cleanWord = part
-      .replace(/[^a-zA-ZÀ-ÿ'-]+/g, "")
-      .toLowerCase();
-
-    const match = wordsWithStrongs.find(
-      (w) => w.text.toLowerCase() === cleanWord,
-    );
-
-    if (!match?.strongsId) {
-      return (
-        <React.Fragment key={`${verseKey}-${index}`}>
-          {part}
-        </React.Fragment>
-      );
-    }
-
-    return (
-      <button
-        key={`${verseKey}-${index}`}
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onWordTap(match.strongsId, match.text);
-        }}
-        title="Study this word"
-        className="inline border-b border-dotted border-primary/40 hover:border-primary hover:text-primary transition-colors cursor-help rounded-sm focus:outline-none focus:ring-1 focus:ring-primary/20"
-      >
-        {part}
-      </button>
-    );
-  });
 }
 
 /**
