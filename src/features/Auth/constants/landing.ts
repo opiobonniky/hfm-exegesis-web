@@ -10,7 +10,7 @@ import {
   NotebookPen,
   Sparkles,
 } from "lucide-react";
-import { tt } from "@/components/languages/hardcodedTranslate";
+import { tt } from "../../../components/languages/hardcodedTranslate";
 import type { LandingFeatureItem, LandingPlanColumn, LandingPlanItem, LandingStepItem } from "../types";
 
 export const LANDING_HERO = {

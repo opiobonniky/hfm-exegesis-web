@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { fireEvent, render, screen, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WordStudyEditor } from './WordStudyEditor';
+import { sendPostRequest } from '@/services/api';
 
 vi.mock('@/components/languages/hardcodedTranslate', () => ({ tt: (text: string) => text }));
 vi.mock('@/services/strongsApi', () => ({ getStrongsEntry: vi.fn() }));
+vi.mock('@/services/api', () => ({ sendPostRequest: vi.fn() }));
 afterEach(cleanup);
 
 describe('word study field errors', () => {
@@ -34,4 +36,19 @@ describe('word study field errors', () => {
     expect(screen.getAllByRole('textbox').every(field => field.getAttribute('aria-invalid') === 'false')).toBe(true);
     expect(screen.queryByText(/Enter the definition/)).toBeNull();
   });
+});
+
+it('previews the completed heading without overwriting the admin’s text', async () => {
+  vi.mocked(sendPostRequest).mockResolvedValueOnce({
+    success: true, returnCode: 200, returnData: { surfaceText: 'Praise — יָדָה (yadah)' },
+  });
+  const row = { surfaceText: 'Praise - yadah', strongsId: 'H03034', customDefinition: 'To give thanks.' };
+  const onChange = vi.fn();
+  const { rerender } = render(<WordStudyEditor value={[row]} onChange={onChange} previewHeadword />);
+  expect(await screen.findByText('Praise — יָדָה (yadah)')).toBeVisible();
+  expect(sendPostRequest).toHaveBeenCalledWith('bible', 'preview-word-study-headword',
+    { surfaceText: row.surfaceText, strongsId: 'H3034' }, { includeLanguage: false });
+  expect(onChange).not.toHaveBeenCalled();
+  rerender(<WordStudyEditor value={[{ ...row, surfaceText: 'Praise — יוֹדֶה' }]} onChange={onChange} previewHeadword />);
+  expect(screen.queryByText('Praise — יָדָה (yadah)')).not.toBeInTheDocument();
 });

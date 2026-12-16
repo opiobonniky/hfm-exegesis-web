@@ -75,12 +75,19 @@ function formatWordStudy(
   strongsIds: string[],
 ) {
   const surface = surfaceText?.trim() ?? '';
-  // The last spaced dash separates the transliteration from the surface label.
-  // Keep hyphens inside words and double dashes used between synonyms.
-  const separator = [...surface.matchAll(/[ \t]+[-–—][ \t]+/g)].at(-1);
-  const label = (separator ? surface.slice(0, separator.index) : surface).replace(/[ \t]+\/[ \t]+/g, ' -- ');
-  const transliteration = separator && surface.slice(separator.index + separator[0].length).trim();
   const definition = customDefinition?.trim();
+  // A single spaced hyphen or typographic dash is explicit. Use the last
+  // one so hyphenated labels and earlier synonym separators stay together.
+  const dashes = [...surface.matchAll(/(?<![-–—])[-–—](?![-–—])/gu)];
+  const explicit = dashes.filter(({ index, 0: dash }) =>
+    index > 0 && index < surface.length - 1 &&
+    (dash !== '-' || /\s/u.test(surface[index - 1]) || /\s/u.test(surface[index + 1]))).at(-1);
+  // A tight ASCII hyphen can be part of a word. Treat it as a separator
+  // when the suffix looks like a titled transliteration or original script.
+  const compact = !explicit && surface.match(/^(.+?)(?<![-–—])-(?![-–—])(?=[\p{Lu}\p{Script=Hebrew}\p{Script=Greek}])(.+)$/u);
+  const gloss = explicit ? surface.slice(0, explicit.index) : compact ? compact[1] : surface;
+  const label = gloss.trim().replace(/[ \t]+\/[ \t]+/g, ' -- ');
+  const transliteration = explicit ? surface.slice(explicit.index + 1).trim() : compact ? compact[2].trim() : '';
   if (!transliteration || /^[ \t]*(?:Greek|Hebrew|Transliteration):/im.test(definition ?? '')) {
     return { label, explanation: definition };
   }

@@ -7,11 +7,10 @@ import {
   Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle,
 } from "@/components/ui/sheet";
 import type { LucideIcon } from "lucide-react";
-import type {
-  ExplanationWordStudy,
-  VerseExplanationDrawerProps,
-} from "../types";
-import { parseJsonList } from "../utils/readerPresentation";
+import type { ExplanationWordStudy, VerseExplanationDrawerProps } from "../types";
+import { explanationReferenceLabel, parseJsonList } from "../utils/readerPresentation";
+import { studyStrongsText } from "@/features/DailyContent/helpers/editorContent";
+import { wordStudyLabel } from "@/utilities/wordStudyLabel";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useLanguage } from '@/components/languages/languageProvider';
 import { displayDigits } from '@/services/numberLocale/format';
@@ -78,10 +77,16 @@ export default function VerseExplanationDrawer({
 }: VerseExplanationDrawerProps) {
   const { lang } = useLanguage();
   // Parse structured fields
-  const wordStudies = parseJsonList<ExplanationWordStudy>(explanation?.wordStudies);
+  const wordStudies = parseJsonList<ExplanationWordStudy>(explanation?.wordStudies).filter(Boolean);
   const practicalApps = parseJsonList(explanation?.practicalApplications);
   const keyThemes = parseJsonList(explanation?.keyThemes);
-  const crossRefs = parseJsonList(explanation?.crossReferences);
+  const crossRefs = parseJsonList(explanation?.crossReferences).filter(Boolean).map(reference =>
+    typeof reference === "string" ? reference : [
+      `${tt(reference.bookName)} ${displayDigits(explanationReferenceLabel(reference), lang)}`,
+      reference.referenceText,
+      reference.commentary,
+    ].filter(Boolean).join(" — "),
+  );
   const takeaways = parseJsonList(explanation?.takeaways);
 
   return (
@@ -143,15 +148,19 @@ export default function VerseExplanationDrawer({
               {wordStudies.length > 0 && (
                 <Section icon={GraduationCap} label={tt("Word Study")}>
                   <div className="space-y-3">
-                    {wordStudies.map((ws, i) => (
-                      <div key={i} className="p-3 rounded-lg bg-muted/30 border border-border/50">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-bold text-foreground">{ws.word}</span>
-                          {ws.strongs && <span className="text-[10px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded">{ws.strongs}</span>}
+                    {wordStudies.map((ws, i) => {
+                      const strongs = studyStrongsText({ ...ws });
+                      const definition = ws.customDefinition || ws.definition;
+                      return (
+                        <div key={i} className="p-3 rounded-lg bg-muted/30 border border-border/50">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span dir="auto" translate={ws.displaySurfaceText ? "no" : undefined} className="text-sm font-bold text-foreground">{wordStudyLabel(ws)}</span>
+                            {strongs && <span translate="no" dir="ltr" className="text-[10px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded">{strongs}</span>}
+                          </div>
+                          {definition && <p className="text-xs text-muted-foreground leading-relaxed">{definition}</p>}
                         </div>
-                        {ws.definition && <p className="text-xs text-muted-foreground leading-relaxed">{ws.definition}</p>}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </Section>
               )}

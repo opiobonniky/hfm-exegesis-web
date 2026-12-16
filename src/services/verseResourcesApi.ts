@@ -43,6 +43,9 @@ export interface WordStudyEntry {
   meaning: string;
   strongs?: string;
   surfaceText?: string;
+  displaySurfaceText?: string;
+  surfaceTextGloss?: string;
+  surfaceTextOriginal?: string;
   originalWord?: string;
   pronunciation?: string;
   partOfSpeech?: string;

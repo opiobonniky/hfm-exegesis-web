@@ -2,7 +2,6 @@ import { useStrongsDictionaryPage } from "../hooks/useStrongsDictionaryPage";
 import {
   StrongsDictionaryShell,
   StrongsHeader,
-  StrongsOverviewStats,
   StrongsSelectionPanel,
   StrongsStudyGrid,
   StrongsStudyWorkspace,
@@ -13,46 +12,34 @@ export default function StrongsDictionaryPage() {
   const p = { ...data, ...actions };
 
   return (
-    <StrongsDictionaryShell>
-      <StrongsHeader onBack={p.goBack} />
-      <StrongsOverviewStats />
+    <StrongsDictionaryShell onBack={p.goBack} onRefresh={p.mode === "verse" ? undefined : p.refresh}
+      refreshing={p.browseLoading}>
+      <StrongsHeader />
       <StrongsStudyGrid>
         <StrongsStudyWorkspace
           mode={p.mode}
-          searchCount={p.searchCount}
           langFilter={p.langFilter}
           onSetLangFilter={p.setLangFilter}
           onSetMode={p.setMode}
-          searchTab={{
-            searchQuery: p.searchQuery,
-            searchResults: p.searchResults,
-            searchLoading: p.searchLoading,
-            selectedWord: p.selectedWord,
-            isFavorited: p.isFavorited,
-            setSearchQuery: p.setSearchQuery,
-            executeSearch: p.executeSearch,
-            setSelectedWord: p.setSelectedWord,
-            toggleFavorite: p.toggleFavorite,
-            loadMoreSearch: p.loadMoreSearch,
-          }}
           browseTab={{
-            selectedBook: p.selectedBook,
-            loadSelectedBook: p.loadSelectedBook,
+            searchQuery: p.searchQuery,
+            setSearchQuery: p.setSearchQuery,
+            passage: p.passage,
             browseWords: p.browseWords,
             browseLoading: p.browseLoading,
             browseFailed: p.browseFailed,
             retryBrowse: p.retryBrowse,
             browseCount: p.browseCount,
+            browseHasNext: p.browseHasNext,
             selectedWord: p.selectedWord,
             isFavorited: p.isFavorited,
-            setSelectedBook: p.setSelectedBook,
+            setPassage: p.setPassage,
             setSelectedWord: p.setSelectedWord,
             toggleFavorite: p.toggleFavorite,
             loadMoreBrowse: p.loadMoreBrowse,
           }}
           favoritesTab={{
             favorites: p.favorites,
-            favLoading: p.favLoading,
             selectedWord: p.selectedWord,
             isFavorited: p.isFavorited,
             setSelectedWord: p.setSelectedWord,

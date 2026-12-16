@@ -5,7 +5,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 interface Props {
   title: string; scrolled: boolean; refreshing: boolean;
   refreshLabel?: string;
-  onBack: () => void; onRefresh: () => void;
+  onBack: () => void; onRefresh?: () => void;
 }
 
 export function DevotionStickyHeader({ title, scrolled, refreshing, onBack, onRefresh, refreshLabel = tt('Refresh devotion') }: Props) {
@@ -15,9 +15,9 @@ export function DevotionStickyHeader({ title, scrolled, refreshing, onBack, onRe
         <Button variant="ghost" size="icon" onClick={onBack} aria-label={tt('Go back')}><ChevronLeft className="devotion-back-icon w-5 h-5" /></Button>
         <p className="text-sm font-medium truncate">{title}</p>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" onClick={onRefresh} disabled={refreshing} aria-label={refreshLabel}>
+          {onRefresh && <Button variant="ghost" size="icon" onClick={onRefresh} disabled={refreshing} aria-label={refreshLabel}>
             <RefreshCw aria-hidden="true" className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-          </Button>
+          </Button>}
         </div>
       </div>
     </header>

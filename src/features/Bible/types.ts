@@ -125,24 +125,51 @@ export interface ReaderHighlight {
 
 export interface ExplanationWordStudy {
   word?: string;
-  strongs?: string;
+  surfaceText?: string | null;
+  displaySurfaceText?: string;
+  surfaceTextGloss?: string;
+  surfaceTextOriginal?: string;
+  strongs?: string | { strongsId?: string; originalWord?: string | null; transliteration?: string | null } | null;
+  strongsId?: string | null;
+  strongsIds?: string[];
+  customDefinition?: string;
   definition?: string;
 }
 
+export interface ExplanationCrossReference {
+  bookName: string;
+  chapter: number | string;
+  verseNumber: number | string;
+  verseEnd?: number | string | null;
+  referenceText?: string | null;
+  commentary?: string | null;
+}
+
 export interface VerseExplanationData {
+  exegesis?: { explanationText?: string | null; applicationText?: string | null } | null;
+  studyMetadata?: {
+    introduction?: string | null;
+    backgroundAuthor?: string | null;
+    backgroundBook?: string | null;
+    backgroundContext?: string | null;
+    finalThoughts?: string | null;
+    takeaways?: string | string[] | null;
+  } | null;
   verseIntroduction?: string;
   explanation?: string;
   application?: string;
   backgroundAuthor?: string;
   backgroundBook?: string;
   backgroundContext?: string;
-  wordStudies?: string;
+  wordStudies?: string | ExplanationWordStudy[];
   practicalApplications?: string;
   keyThemes?: string;
-  crossReferences?: string;
+  crossReferences?: string | Array<string | ExplanationCrossReference>;
+  practicalApps?: Array<{ applicationText?: string | null }>;
+  themes?: Array<{ themeName?: string | null }>;
   learnMore?: string;
   finalThoughts?: string;
-  takeaways?: string;
+  takeaways?: string | string[];
 }
 
 export interface VerseExplanationDrawerProps {

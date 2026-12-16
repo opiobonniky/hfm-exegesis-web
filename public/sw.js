@@ -81,6 +81,7 @@ try {
 // Assets to pre-cache on install
 const PRECACHE_URLS = [
   "/",
+  "/app-shell.html",
   "/manifest.json",
   "/exegesis-icon-16x16.png",
   "/exegesis-icon-32x32.png",
@@ -235,10 +236,10 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => {
-          // Offline: serve cached version or root
+          // Offline: use the plain shell on deep links, never the public homepage.
           return caches.match(request).then((cached) => {
             if (cached) return cached;
-            return caches.match("/");
+            return caches.match(url.pathname === "/" ? "/" : "/app-shell.html");
           });
         }),
     );

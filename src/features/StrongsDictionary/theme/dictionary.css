@@ -1,0 +1,66 @@
+.strongs-reader .strongs-controls { margin-bottom: 18px; }
+.strongs-reader .strongs-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: auto;
+  padding: 4px;
+  background: var(--prologue-note);
+  border: 1px solid var(--prologue-line);
+  border-radius: 14px;
+}
+.strongs-reader .strongs-tabs button {
+  gap: 6px;
+  min-height: 42px;
+  padding: 5px;
+  color: var(--prologue-muted);
+  white-space: normal;
+  line-height: 1.15;
+}
+.strongs-reader .strongs-tabs button[data-state="active"] {
+  background: var(--prologue-paper);
+  color: var(--prologue-ink);
+}
+.strongs-entry { padding: 12px 16px; }
+.strongs-entry[data-selected="true"] { border-color: hsl(var(--primary) / .5); }
+.strongs-id { border-radius: 6px; background: hsl(var(--primary) / .09); color: var(--prologue-ink); padding: 3px 6px; }
+.strongs-word-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-block: 5px;
+}
+.strongs-term {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 clamp(17px, 2.4vw, 24px)/1.25 'Spectral', Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.strongs-term > span:first-child { min-width: 0; }
+.strongs-term > small, .strongs-term small { display: block; font: italic 13px/1.35 'Hanken Grotesk', sans-serif; color: var(--prologue-muted); }
+.strongs-original { justify-content: flex-end; text-align: right; }
+.strongs-original-text { min-width: 0; }
+.strongs-original-text small { margin-top: 2px; }
+.strongs-listen {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  color: var(--prologue-ink);
+  background: hsl(var(--primary) / .09);
+}
+.strongs-listen:hover, .strongs-listen[aria-busy="true"] { background: hsl(var(--primary) / .17); }
+.strongs-listen:focus-visible, .strongs-open:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.strongs-explanation { color: var(--prologue-muted); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.strongs-entry-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 5px; font-size: 13px; color: var(--prologue-muted); }
+.strongs-open { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; min-height: 32px; color: var(--prologue-ink); }
+.strongs-open:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+  .strongs-reader .strongs-tabs svg { display: none; }
+  .strongs-entry { padding-inline: 12px; }
+}

@@ -34,7 +34,7 @@ export const parseList = (val: any): string[] => {
 
 /** Parse word studies from JSON array or newline-separated format */
 export const parseWordStudies = (val: any): Array<{ word: string; strongs?: string; definition?: string }> => {
-  return parseStudies(val).map(row => ({ word: row.surfaceText, strongs: row.strongsId, definition: row.customDefinition }));
+  return parseStudies(val, { display: true }).map(row => ({ word: row.surfaceText, strongs: row.strongsId, definition: row.customDefinition }));
 };
 
 /** Parse tags from comma-separated string or JSON array */

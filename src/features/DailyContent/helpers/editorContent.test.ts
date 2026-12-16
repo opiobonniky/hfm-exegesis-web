@@ -89,6 +89,16 @@ describe('legacy daily content compatibility', () => {
     expect(strongsTokens('H0905/h08147/H430a/H000')).toEqual(['H905', 'H8147', 'H430A']);
     expect(canonicalStrongsText('H589/H0430')).toBe('H589/H430');
   });
+  it('uses the localized word study label for readers and the canonical heading for editing', () => {
+    const row = {
+      surfaceText: 'Repos — Nachath', canonicalSurfaceText: 'Rest–Nachath',
+      displaySurfaceText: 'Repos — Nachath', strongsId: 'H5183',
+      customDefinition: 'Le repos.',
+    };
+    expect(parseWordStudies([row])).toEqual([{ word: 'Repos — Nachath', strongs: 'H5183', definition: 'Le repos.' }]);
+    expect(parseStudies([row])[0].surfaceText).toBe('Rest–Nachath');
+    expect(parseWordStudies(JSON.stringify([{ word: 'Handful – Mela', surfaceTextGloss: 'Poignée', surfaceTextOriginal: 'Mela' }]))[0].word).toBe('Poignée — Mela');
+  });
   it.each([{ strongsId: 'H589/H000' }, { strongsIds: ['H589', 'H000'] }])('preserves invalid mixed IDs for editor validation: %j', input => {
     const studies = parseStudies([{ surfaceText: 'I', customDefinition: 'first-person pronoun', ...input }]);
     expect(studies.map(row => row.strongsId)).toEqual(['H589/H000']);

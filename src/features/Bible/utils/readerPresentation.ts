@@ -5,10 +5,12 @@ import {
   GraduationCap,
   Heart,
 } from "lucide-react";
+import type { ExplanationCrossReference } from "../types";
 
 export function parseJsonList<T = string>(
-  raw: string | undefined | null,
+  raw: string | T[] | undefined | null,
 ): T[] {
+  if (Array.isArray(raw)) return raw;
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -16,6 +18,11 @@ export function parseJsonList<T = string>(
   } catch {
     return [];
   }
+}
+
+export function explanationReferenceLabel(reference: ExplanationCrossReference) {
+  const { chapter, verseNumber, verseEnd } = reference;
+  return `${chapter}:${verseNumber}${verseEnd ? `–${verseEnd}` : ""}`;
 }
 
 export function getReaderLabel(

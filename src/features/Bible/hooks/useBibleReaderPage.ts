@@ -61,7 +61,7 @@ export function useBibleReaderPage() {
   const guestGate = useGuestReadingGate();
   const protect = guestGate.protect;
   const [searchParams] = useSearchParams();
-  const { isRtl, t } = useLanguage();
+  const { isRtl, t, lang } = useLanguage();
   const { data: readerData, actions: readerActions } = useBibleReader();
   const reader = { ...readerData, ...readerActions };
   const audio = useAudioPlayer();
@@ -156,6 +156,7 @@ export function useBibleReaderPage() {
       drawerVerse.book,
       drawerVerse.chapter,
       drawerVerse.verse,
+      lang,
     )
       .then((result) => {
         if (!cancelled) setExplanation(result);
@@ -169,7 +170,7 @@ export function useBibleReaderPage() {
     return () => {
       cancelled = true;
     };
-  }, [drawerOpen, drawerVerse]);
+  }, [drawerOpen, drawerVerse, lang]);
 
   useLayoutEffect(() => {
     if (chapters.length === 0) {

@@ -1,4 +1,5 @@
 # SPA fallback for Netlify / Cloudflare Pages.
-# The app uses BrowserRouter, so /bible/john/3 must serve index.html.
+# The homepage is pre-rendered. Deep links use the plain SPA shell.
 # Existing files (assets, /sw.js, /manifest.json) are served by the host first.
-/*    /index.html   200
+/     /index.html     200
+/*    /app-shell.html 200

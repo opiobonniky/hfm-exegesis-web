@@ -13,6 +13,6 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Everything else is a client-side route; let React Router resolve it.
-  RewriteRule ^ index.html [L]
+  # DirectoryIndex serves index.html at /. Deep links use the plain SPA shell.
+  RewriteRule ^ app-shell.html [L]
 </IfModule>

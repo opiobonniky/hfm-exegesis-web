@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { useLandingPage } from "../hooks/useLandingPage";
 import {
   AboutSection,
@@ -15,6 +16,10 @@ import { LANDING_FEATURES, LANDING_HERO, LANDING_PLAN_COLUMNS, LANDING_SECTIONS,
 
 export default function Landing() {
   const { data, actions } = useLandingPage();
+
+  useLayoutEffect(() => {
+    document.getElementById("public-home-preview")?.remove();
+  }, []);
 
   return (
     <LandingShell>

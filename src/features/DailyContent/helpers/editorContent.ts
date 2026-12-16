@@ -1,4 +1,5 @@
 import { BIBLE_BOOK_CHAPTERS } from '@/features/Bible/constants';
+import { wordStudyLabel } from '@/utilities/wordStudyLabel';
 
 export function canonicalBook(value: string) {
   const name = value.trim().replace(/\s+/g, ' ');
@@ -99,13 +100,14 @@ export function studyStrongsText(row: Record<string, unknown>): string {
 }
 export const isEmptyStudy = (row: StudyEntry) => !row.surfaceText.trim() && !row.strongsId.trim() && !row.customDefinition.trim();
 export const nonEmptyStudies = (rows: StudyEntry[]) => rows.filter(row => !isEmptyStudy(row));
-export function parseStudies(value: unknown): StudyEntry[] {
+export function parseStudies(value: unknown, { display = false } = {}): StudyEntry[] {
   return unpack(value).flatMap(entry => {
     let row: StudyEntry;
     if (entry && typeof entry === 'object') {
       const item = entry as Record<string, unknown>;
-      row = { surfaceText: String(item.surfaceText || item.word || ''), strongsId: studyStrongsText(item),
-        customDefinition: String(item.customDefinition || item.definition || '') };
+      row = { surfaceText: display ? wordStudyLabel(item) : String(item.canonicalSurfaceText || item.surfaceText || item.word || ''),
+        strongsId: studyStrongsText(item),
+        customDefinition: String(item.customDefinition || item.definition || item.contextualMeaning || '') };
       const rawIds = Array.isArray(item.strongsIds) ? item.strongsIds.join('/') : '';
       if (hasInvalidStrongsIds(rawIds)) return [{ ...row, strongsId: rawIds }];
       // A shared-study row can link to several IDs. Reopen it as one row so a

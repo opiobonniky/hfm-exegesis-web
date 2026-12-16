@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { createLaunchSignupHandler } from "./launch/signup-server.mjs";
+import { publicHomePreview } from "./scripts/public-home-preview";
 
 function launchPreview() {
   return {
@@ -44,6 +45,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    publicHomePreview(),
     launchPreview(),
     mode === "development" && componentTagger(),
   ].filter(Boolean),

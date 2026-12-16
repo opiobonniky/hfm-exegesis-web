@@ -35,12 +35,7 @@ export function HeroSection({
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-24">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
-            className="min-w-0 text-center lg:text-left"
-          >
+          <div className="min-w-0 text-center lg:text-left">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest">
               {eyebrow}
             </span>
@@ -73,7 +68,7 @@ export function HeroSection({
             <p className="mt-6 text-xs sm:text-sm text-white/65 font-medium max-w-xl mx-auto lg:mx-0">
               {support}
             </p>
-          </motion.div>
+          </div>
 
           <motion.div
             initial={{ opacity: 0, y: 40, scale: 0.97 }}

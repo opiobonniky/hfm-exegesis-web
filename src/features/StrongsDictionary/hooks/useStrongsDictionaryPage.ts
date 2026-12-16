@@ -1,15 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
-import { getRequestLanguage, sendPostRequest } from "@/services/api";
-import { browseBookWords, searchStrongs, toStrongsWord } from "../services/strongsDictionaryService";
+import { getRequestLanguage } from "@/services/api";
+import { useAuth } from "@/contexts/authContextStore";
+import { browseBookWords, searchStrongs, toStrongsWord, type WordsPage } from "../services/strongsDictionaryService";
+import { readBrowseCache, writeBrowseCache } from "../services/browseCache";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useLanguage } from "@/components/languages/languageProvider";
+import type { BrowsePassage } from "../components/BrowsePassageFields";
 
 export interface ContextualStudy {
   surfaceText: string | null;
   surfaceTextGloss?: string | null;
   surfaceTextOriginal?: string | null;
+  displaySurfaceText?: string | null;
   customDefinition: string | null;
   sortOrder: number;
   reference: {
@@ -39,102 +43,49 @@ export interface StrongsWord {
   nextStudyOffset?: number | null;
   contentLanguage?: string;
   browseBook?: string;
+  studyChapter?: number;
+  studyVerse?: number;
+  verseScoped?: boolean;
 }
 
 const SEARCH_PAGE_SIZE = 2;
 
 export function useStrongsDictionaryPage() {
   const { toast } = useToast();
+  const { userInfo } = useAuth();
+  const savedKey = `strongs-saved:v1:${userInfo?.id || userInfo?.username || "guest"}`;
   // Subscribe to UI-pack changes so the backend prose language is recomputed
   // when an offline pack takes over (until then Google owns English source).
   useLanguage();
   const lang = getRequestLanguage();
-  const [mode, setMode] = useState<"search" | "browse" | "favorites">("search");
+  const [mode, setMode] = useState<"browse" | "verse" | "favorites">("browse");
   const [langFilter, setLangFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<StrongsWord[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [searchCount, setSearchCount] = useState(0);
-  const [searchPage, setSearchPage] = useState(0);
-  const [selectedBook, setSelectedBook] = useState("");
+  const [passage, setPassage] = useState<BrowsePassage>({ book: "" });
   const [browseWords, setBrowseWords] = useState<StrongsWord[]>([]);
   const [browseLoading, setBrowseLoading] = useState(false);
   const [browseFailed, setBrowseFailed] = useState(false);
   const [browseCount, setBrowseCount] = useState(0);
   const [browseOffset, setBrowseOffset] = useState<number | null>(null);
+  const [browseScope, setBrowseScope] = useState("");
   const [favorites, setFavorites] = useState<StrongsWord[]>([]);
-  const [favLoading, setFavLoading] = useState(false);
   const [selectedWord, setSelectedWord] = useState<StrongsWord | null>(null);
-  const searchRequestRef = useRef(0);
-  const searchPageRef = useRef(0);
-  const searchFilterRef = useRef("all");
-  const submittedQueryRef = useRef("");
-  const completedSearchKeyRef = useRef("");
-  const browseRequestRef = useRef(0);
-  const browseBusyRef = useRef(false);
   const browseAbortRef = useRef<AbortController | null>(null);
+  const failedOffset = useRef(0);
+  const query = searchQuery.trim();
+  const { book, chapter, verse } = passage;
+  const scope = JSON.stringify([book, langFilter, lang, query, chapter, verse]);
 
-  searchPageRef.current = searchPage;
-  searchFilterRef.current = langFilter;
-
-  const executeSearch = useCallback(
-    async (queryOverride?: string, reset = true) => {
-      const query = (queryOverride ?? submittedQueryRef.current).trim();
-      if (!query) return;
-      const page = reset ? 0 : searchPageRef.current + 1;
-      submittedQueryRef.current = query;
-      const language =
-        searchFilterRef.current === "all"
-          ? ""
-          : searchFilterRef.current;
-      const searchKey = `${query.toLowerCase()}|${language}|${lang}|${page}`;
-      if (reset && completedSearchKeyRef.current === searchKey) return;
-      const requestId = ++searchRequestRef.current;
-      setSearchLoading(true);
-      try {
-        const res = await searchStrongs({
-          query,
-          language: language || undefined,
-          lang,
-          limit: SEARCH_PAGE_SIZE,
-          offset: page * SEARCH_PAGE_SIZE,
-        });
-        if (requestId !== searchRequestRef.current) return;
-        if (res.returnCode === 200) {
-          const data = res.returnData;
-          const words = (data?.data || []).map(word => toStrongsWord(word, lang));
-          setSearchResults((previous) =>
-            reset ? words : [...previous, ...words],
-          );
-          setSearchCount(data?.total || 0);
-          setSearchPage(page);
-          completedSearchKeyRef.current = searchKey;
-        }
-      } catch {
-        if (requestId === searchRequestRef.current) {
-          toast({
-            title: tt("Error"),
-            description: tt("Search failed"),
-            variant: "destructive",
-          });
-        }
-      } finally {
-        if (requestId === searchRequestRef.current) setSearchLoading(false);
-      }
-    },
-    [lang, toast],
-  );
-
-  const browseByBook = useCallback(
-    async (reset = true, bookOverride?: string) => {
-      const book = bookOverride || selectedBook;
-      if (!book || (!reset && (browseBusyRef.current || browseOffset == null))) return;
+  const loadBrowse = useCallback(
+    async (offset = 0) => {
+      const reset = offset === 0;
+      if (!reset && browseAbortRef.current) return;
       browseAbortRef.current?.abort();
       const controller = new AbortController();
       browseAbortRef.current = controller;
-      const requestId = ++browseRequestRef.current;
-      browseBusyRef.current = true;
-      const offset = reset ? 0 : browseOffset!;
+      failedOffset.current = offset;
+      const cacheKey = `page:${JSON.stringify(chapter ? [book, langFilter, lang, chapter, verse] : [book, langFilter, lang])}`;
+      setBrowseScope(scope);
       setBrowseLoading(true);
       setBrowseFailed(false);
       if (reset) {
@@ -142,88 +93,80 @@ export function useStrongsDictionaryPage() {
         setBrowseCount(0);
         setBrowseOffset(null);
       }
-      try {
-        const data = await browseBookWords(book, langFilter, lang, offset, controller.signal);
-        if (requestId !== browseRequestRef.current) return;
-        const words = data.data.map(word => toStrongsWord(word, lang, book));
-        setBrowseWords(previous => reset ? words : [...previous, ...words]);
+      const publish = (data: WordsPage) => {
+        const words = data.data.map(word => ({
+          ...toStrongsWord(word, lang, book || undefined), studyChapter: chapter, studyVerse: verse,
+        }));
+        setBrowseWords(previous => {
+          if (reset) return words;
+          const existing = new Set(previous.map(word => word.strongsNumber));
+          return [...previous, ...words.filter(word => !existing.has(word.strongsNumber))];
+        });
         setBrowseCount(data.total);
         setBrowseOffset(data.hasNext && words.length ? data.nextOffset ?? offset + words.length : null);
+      };
+      const cached = reset && !query ? readBrowseCache<WordsPage>(cacheKey) : undefined;
+      if (cached) publish(cached);
+      try {
+        const data = query && !book
+          ? await searchStrongs({ query, language: langFilter, lang, limit: SEARCH_PAGE_SIZE, offset }, controller.signal)
+          : await browseBookWords(book, langFilter, lang, offset, controller.signal, book ? { chapter, verse, q: query } : undefined);
+        if (controller.signal.aborted) return;
+        if (reset && !query) writeBrowseCache(cacheKey, data);
+        publish(data);
       } catch {
-        if (requestId !== browseRequestRef.current || controller.signal.aborted) return;
-        setBrowseFailed(true);
+        if (!controller.signal.aborted) setBrowseFailed(true);
       } finally {
-        if (requestId === browseRequestRef.current) {
-          browseBusyRef.current = false;
+        if (browseAbortRef.current === controller) {
+          browseAbortRef.current = null;
           setBrowseLoading(false);
         }
       }
     },
-    [selectedBook, langFilter, lang, browseOffset],
+    [book, chapter, verse, langFilter, lang, query, scope],
   );
 
-  const loadSelectedBook = useCallback(
-    (book: string) => browseByBook(true, book),
-    [browseByBook],
-  );
-
-  const refreshBrowse = useRef<() => void>(() => {});
-  refreshBrowse.current = () => { if (mode === 'browse' && selectedBook) void browseByBook(true); };
-  useEffect(() => { refreshBrowse.current(); }, [mode, langFilter, lang]);
-  const refreshSearch = useRef(executeSearch);
-  refreshSearch.current = executeSearch;
   useEffect(() => {
     setSelectedWord(null);
-    setSearchResults([]);
-    setSearchCount(0);
-    if (mode === "search" && submittedQueryRef.current) {
-      completedSearchKeyRef.current = "";
-      void refreshSearch.current();
-    } else {
-      ++searchRequestRef.current;
-      setSearchLoading(false);
-    }
-  }, [mode, langFilter, lang]);
-  useEffect(() => {
-    const refresh = () => refreshBrowse.current();
-    window.addEventListener('focus', refresh);
-    return () => { window.removeEventListener('focus', refresh); ++browseRequestRef.current; browseAbortRef.current?.abort(); };
-  }, []);
+    if (mode !== "browse") return;
+    const timer = query ? window.setTimeout(() => void loadBrowse(), 300) : undefined;
+    if (!query) void loadBrowse();
+    const onFocus = () => { if (!query) void loadBrowse(); };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", onFocus);
+      browseAbortRef.current?.abort();
+      browseAbortRef.current = null;
+    };
+  }, [mode, loadBrowse, query]);
 
-  const loadFavorites = useCallback(async () => {
-    setFavLoading(true);
+  const loadFavorites = useCallback(() => {
     try {
-      const res = await sendPostRequest("strongs", "get-favorites", {});
-      if (res.data?.returnCode === 200) setFavorites(res.data.returnData || []);
+      const saved = JSON.parse(localStorage.getItem(savedKey) || "[]");
+      setFavorites(Array.isArray(saved) ? saved : []);
     } catch {
-      /* ignore */
-    } finally {
-      setFavLoading(false);
+      setFavorites([]);
     }
-  }, []);
+  }, [savedKey]);
 
   useEffect(() => {
-    if (mode === "favorites") loadFavorites();
-  }, [mode, loadFavorites]);
+    loadFavorites();
+  }, [loadFavorites]);
 
   const toggleFavorite = useCallback(
-    async (word: StrongsWord) => {
+    (word: StrongsWord) => {
+      const next = favorites.some(favorite => favorite.strongsNumber === word.strongsNumber)
+        ? favorites.filter(favorite => favorite.strongsNumber !== word.strongsNumber)
+        : [...favorites, word];
       try {
-        await sendPostRequest("strongs", "toggle-favorite", {
-          strongsNumber: word.strongsNumber,
-        });
-        if (favorites.some((f) => f.strongsNumber === word.strongsNumber)) {
-          setFavorites((prev) =>
-            prev.filter((f) => f.strongsNumber !== word.strongsNumber),
-          );
-        } else {
-          setFavorites((prev) => [...prev, word]);
-        }
+        localStorage.setItem(savedKey, JSON.stringify(next));
+        setFavorites(next);
       } catch {
-        /* ignore */
+        toast({ title: tt("Could not save word"), variant: "destructive" });
       }
     },
-    [favorites],
+    [favorites, savedKey, toast],
   );
 
   const isFavorited = useCallback(
@@ -231,15 +174,15 @@ export function useStrongsDictionaryPage() {
     [favorites],
   );
 
-  const loadMoreSearch = () => {
-    executeSearch(undefined, false);
-  };
-
   const loadMoreBrowse = () => {
-    browseByBook(false);
+    if (browseScope === scope && browseOffset != null) void loadBrowse(browseOffset);
   };
   const retryBrowse = () => {
-    browseByBook(browseOffset == null);
+    void loadBrowse(failedOffset.current);
+  };
+  const refresh = () => {
+    if (mode === "browse") void loadBrowse();
+    if (mode === "favorites") loadFavorites();
   };
 
   const navigate = useNavigate();
@@ -253,29 +196,23 @@ export function useStrongsDictionaryPage() {
     setLangFilter,
     searchQuery,
     setSearchQuery,
-    searchResults: searchResults.filter(word => word.contentLanguage === lang),
-    searchLoading,
-    searchCount,
-    executeSearch,
-    loadMoreSearch,
-    selectedBook,
-    setSelectedBook,
-    loadSelectedBook,
-    browseWords: browseWords.filter(word => word.contentLanguage === lang && word.browseBook === selectedBook),
-    browseLoading,
-    browseFailed,
+    passage,
+    setPassage,
+    browseWords: browseScope === scope ? browseWords : [],
+    browseLoading: mode === "browse" && (browseLoading || browseScope !== scope),
+    browseFailed: browseScope === scope && browseFailed,
     browseCount,
+    browseHasNext: browseScope === scope && browseOffset != null && browseWords.length < browseCount,
     loadMoreBrowse,
     retryBrowse,
+    refresh,
     favorites,
-    favLoading,
     selectedWord,
     setSelectedWord,
     toggleFavorite,
     isFavorited,
   }, actions: {
-    setLangFilter, setSearchQuery, executeSearch, loadMoreSearch,
-    setSelectedBook, loadSelectedBook, loadMoreBrowse, setSelectedWord, toggleFavorite,
+    setLangFilter, setSearchQuery, setPassage, loadMoreBrowse, setSelectedWord, toggleFavorite,
   } };
 }
 

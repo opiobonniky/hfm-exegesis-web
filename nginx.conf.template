@@ -1,5 +1,5 @@
 # Rendered by the nginx image entrypoint (envsubst) so the listener tracks
-# Railway's $PORT. Unknown paths fall back to index.html for client routing.
+# Railway's $PORT. Unknown paths fall back to the plain SPA shell.
 map $http_upgrade $exegesis_connection {
     default upgrade;
     '' close;
@@ -77,8 +77,8 @@ server {
         try_files $uri =404;
     }
 
-    # index.html must always be revalidated so new deploys are picked up.
-    location = /index.html {
+    # HTML must always be revalidated so new deploys are picked up.
+    location ~ ^/(index|app-shell)\.html$ {
         add_header Cache-Control "no-cache";
         add_header X-Content-Type-Options nosniff always;
         add_header X-Frame-Options DENY always;
@@ -87,6 +87,6 @@ server {
     }
 
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ /app-shell.html;
     }
 }

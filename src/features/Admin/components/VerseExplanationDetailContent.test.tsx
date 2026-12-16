@@ -28,6 +28,9 @@ it("displays stored Strong's IDs without requiring dictionary entries", () => {
       { surfaceText: "Earth – Erets", strongsId: "H776", strongs: null, customDefinition: "Hebrew: Erets\nLand or ground.", sortOrder: 4 },
       { surfaceText: "Well-being -- Welfare", strongsId: null, strongs: null, customDefinition: "A state of flourishing.", sortOrder: 5 },
       { surfaceText: "Fear-Inspiring — Reverent - Yare", strongsId: "H3372", strongs: null, customDefinition: "To stand in awe.", sortOrder: 6 },
+      ...["House -Bayit", "House - Bayit", "House- Bayit", "House-Bayit", "House–Bayit", "House—Bayit"].map((surfaceText, index) => ({
+        surfaceText, strongsId: "H1004", strongs: null, customDefinition: "A dwelling.", sortOrder: index + 7,
+      })),
     ],
   };
 
@@ -37,7 +40,7 @@ it("displays stored Strong's IDs without requiring dictionary entries", () => {
     </MemoryRouter>,
   );
 
-  expect(screen.getByRole("heading", { name: "Strong's Word Studies (7)" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Strong's Word Studies (13)" })).toBeInTheDocument();
   for (const id of ["H1980", "H1035", "H3899", "H5281"]) {
     expect(screen.getByText(id)).toBeInTheDocument();
   }
@@ -49,4 +52,6 @@ it("displays stored Strong's IDs without requiring dictionary entries", () => {
   expect(screen.getByText("Well-being -- Welfare")).toBeInTheDocument();
   expect(screen.getByText("Fear-Inspiring — Reverent")).toBeInTheDocument();
   expect(screen.getByText(/Hebrew: Yare/)).toBeInTheDocument();
+  expect(screen.getAllByText("House")).toHaveLength(6);
+  expect(screen.getAllByText("Hebrew: Bayit A dwelling.")).toHaveLength(6);
 });

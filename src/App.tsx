@@ -1,4 +1,4 @@
-import { lazy, useEffect, Suspense } from "react";
+import { lazy, useEffect, useLayoutEffect, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,11 +28,14 @@ import { LabSetupReminder } from "@/features/Onboarding/components/LabSetupRemin
 const AppLayout = lazy(() => import("@/components/AppLayout").then(({ AppLayout }) => ({ default: AppLayout })));
 const PublicLayout = lazy(() => import("@/components/PublicLayout"));
 
-const RouteLoader = () => (
-  <div className="min-h-screen bg-background">
-    <PageSkeleton />
-  </div>
-);
+const RouteLoader = () => {
+  if (document.querySelector("#public-home-preview:not([hidden])")) return null;
+  return (
+    <div className="min-h-screen bg-background">
+      <PageSkeleton />
+    </div>
+  );
+};
 
 const AuthLoader = ({ children }: { children: React.ReactNode }) => {
   const { loading } = useAuth();
@@ -53,6 +56,10 @@ const dashboardAliasPaths = [
 const RoleAwareRoot = () => {
   const { isAuthenticated, userInfo } = useAuth();
   const Landing = routes.landing.component;
+
+  useLayoutEffect(() => {
+    if (isAuthenticated) document.getElementById("public-home-preview")?.remove();
+  }, [isAuthenticated]);
 
   if (!isAuthenticated) {
     return <Landing />;

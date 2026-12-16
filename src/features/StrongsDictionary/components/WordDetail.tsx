@@ -9,6 +9,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayDigits } from '@/services/numberLocale/format';
 import { routePaths } from "@/components/Routes/routes";
 import { useBrowseWordDetails } from "../hooks/useBrowseWordDetails";
+import { studyHeading, WordHeadings } from "./WordCard";
 
 interface WordDetailProps {
   word: StrongsWord;
@@ -39,7 +40,7 @@ function LinkedPassage({ reference }: { reference: NonNullable<ContextualStudy["
 }
 
 export function WordDetail({ word: preview, isFavorited, onToggleFavorite }: WordDetailProps) {
-  const detail = useBrowseWordDetails(preview);
+  const detail = useBrowseWordDetails(preview, !preview.verseScoped);
   const word = detail.word ?? preview;
   const studies = word.contextualStudies || [];
   const studyCount = word.contextualStudyCount ?? studies.length;
@@ -58,17 +59,13 @@ export function WordDetail({ word: preview, isFavorited, onToggleFavorite }: Wor
                 <Languages className="h-3 w-3" /> {word.language}
               </Badge>
             </div>
-            <CardTitle className="text-3xl font-black tracking-tight sm:text-4xl">
-              {word.hebrewWord || studies[0]?.surfaceTextGloss || studies[0]?.surfaceText || word.strongsNumber}
-            </CardTitle>
-            {word.transliteration && (
-              <p className="mt-2 text-sm italic text-muted-foreground">{word.transliteration}</p>
-            )}
+            <CardTitle className="sr-only">{tt("Word study")} {word.strongsNumber}</CardTitle>
           </div>
           <Button variant="secondary" size="icon" onClick={() => onToggleFavorite(word)} aria-label={tt("Save word")}>
             <Star className={cn("h-5 w-5", isFavorited ? "fill-amber-400 text-amber-400" : "text-muted-foreground")} />
           </Button>
         </div>
+        <WordHeadings word={word} />
       </CardHeader>
       <CardContent className="space-y-6 p-5 sm:p-6">
         <div className="grid grid-cols-2 gap-3">
@@ -112,7 +109,7 @@ export function WordDetail({ word: preview, isFavorited, onToggleFavorite }: Wor
               {studies.map((study, index) => (
                 <article key={`${study.reference?.bookName || "study"}-${index}`} className="rounded-2xl border bg-card p-4 shadow-sm">
                 {study.reference && <LinkedPassage reference={study.reference} />}
-                {(study.surfaceTextGloss || study.surfaceText) && <p className="mt-2 font-semibold">{study.surfaceTextGloss || study.surfaceText}</p>}
+                {studyHeading(study).surface && <p className="mt-2 font-semibold">{studyHeading(study).surface}</p>}
                 {study.customDefinition && <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">{study.customDefinition}</p>}
                 {!!study.themes?.length && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -126,7 +123,7 @@ export function WordDetail({ word: preview, isFavorited, onToggleFavorite }: Wor
         ) : !detail.loading && <p className="text-sm text-muted-foreground">{tt("No linked verse studies yet.")}</p>}
         {detail.loading && <p role="status" className="text-sm text-muted-foreground">{tt("Loading word study…")}</p>}
         {!detail.loading && (detail.failed || detail.word?.nextStudyOffset != null) && (
-          <Button variant="outline" onClick={() => detail.load(detail.word?.nextStudyOffset ?? 0)}>
+          <Button variant="outline" onClick={() => detail.load(detail.failed ? detail.offset : detail.word?.nextStudyOffset ?? 0)}>
             {detail.failed ? tt("Retry") : tt("Load More")}
           </Button>
         )}

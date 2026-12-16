@@ -1,7 +1,7 @@
 // ─── Auth Types ────────────────────────────────────────────────────────────────
 
 import type { RefObject } from "react";
-import type { Language } from "@/components/languages/type";
+import type { Language } from "../../components/languages/type";
 
 export interface User {
   id: string;

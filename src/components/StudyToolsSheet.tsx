@@ -29,6 +29,7 @@ import { getChapterStudyTools, type ChapterStudyTools } from "@/services/studyTo
 import { getBookPrologue, type BookPrologue } from "@/services/bookProloguesApi";
 import { getVerseResources, type VerseResourceData } from "@/services/verseResourcesApi";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { wordStudyLabel } from "@/utilities/wordStudyLabel";
 
 // ── Types ──
 
@@ -514,28 +515,32 @@ export default function StudyToolsSheet({
                     </span>
                   </div>
                   <div className="space-y-1.5">
-                    {verseResources.wordStudies.map((ws, i) => (
-                      <div
-                        key={i}
-                        className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-2.5"
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="w-5 h-5 rounded-md bg-violet-500/10 flex items-center justify-center text-[9px] font-extrabold text-violet-600 dark:text-violet-400 shrink-0">
-                            {ws.word.charAt(0).toUpperCase()}
-                          </span>
-                          <span className="text-xs font-bold text-foreground">{ws.word}</span>
-                          <span className="text-[10px] text-muted-foreground italic">{ws.transliteration}</span>
-                          {ws.strongs && (
-                            <Badge variant="outline" className="text-[8px] font-mono px-1 py-0">
-                              {ws.strongs}
-                            </Badge>
-                          )}
+                    {verseResources.wordStudies.map((ws, i) => {
+                      const heading = wordStudyLabel(ws);
+                      return (
+                        <div
+                          key={i}
+                          className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-2.5"
+                        >
+                          <div className="flex items-center gap-2 mb-1">
+                            <span translate="no" className="w-5 h-5 rounded-md bg-violet-500/10 flex items-center justify-center text-[9px] font-extrabold text-violet-600 dark:text-violet-400 shrink-0">
+                              {heading.charAt(0).toUpperCase()}
+                            </span>
+                            <span dir="auto" translate={ws.displaySurfaceText ? "no" : undefined} className="text-xs font-bold text-foreground">{heading}</span>
+                            {ws.transliteration !== ws.surfaceTextOriginal &&
+                              <span translate="no" className="text-[10px] text-muted-foreground italic">{ws.transliteration}</span>}
+                            {ws.strongs && (
+                              <Badge translate="no" dir="ltr" variant="outline" className="text-[8px] font-mono px-1 py-0">
+                                {ws.strongs}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-foreground/70 leading-5">
+                            {ws.meaning}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-foreground/70 leading-5">
-                          {ws.meaning}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

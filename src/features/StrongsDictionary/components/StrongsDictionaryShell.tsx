@@ -1,13 +1,26 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { DevotionStickyHeader } from "@/features/DailyContent/components/DevotionStickyHeader";
+import { useLanguage } from "@/components/languages/languageProvider";
+import { tt } from "@/components/languages/hardcodedTranslate";
+import "@/features/DailyContent/theme/userDevotions.css";
+import "../theme/dictionary.css";
 
 interface StrongsDictionaryShellProps {
   children: ReactNode;
+  onBack: () => void;
+  onRefresh?: () => void;
+  refreshing: boolean;
 }
 
-export function StrongsDictionaryShell({ children }: StrongsDictionaryShellProps) {
+export function StrongsDictionaryShell({ children, onBack, onRefresh, refreshing }: StrongsDictionaryShellProps) {
+  const { isRtl } = useLanguage();
+  const [scrolled, setScrolled] = useState(false);
   return (
-    <div className="min-h-full w-full bg-gradient-to-b from-primary/[0.06] via-background to-background px-4 py-5 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-[1600px]">{children}</div>
+    <div className="book-prologue-view user-devotions strongs-reader h-full overflow-y-auto" dir={isRtl ? "rtl" : "ltr"}
+      onScroll={event => setScrolled(event.currentTarget.scrollTop > 4)}>
+      <DevotionStickyHeader title={tt("Word study")} scrolled={scrolled} refreshing={refreshing}
+        onBack={onBack} onRefresh={onRefresh} refreshLabel={tt("Refresh dictionary")} />
+      <main className="prologue-page-shell">{children}</main>
     </div>
   );
 }
@@ -18,7 +31,7 @@ interface StrongsStudyGridProps {
 
 export function StrongsStudyGrid({ children }: StrongsStudyGridProps) {
   return (
-    <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.42fr)]">
+    <div>
       {children}
     </div>
   );

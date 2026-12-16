@@ -2,9 +2,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 const LANG_FILTERS = [
-  { label: tt("All"), value: "all" },
-  { label: tt("Hebrew"), value: "hebrew" },
-  { label: tt("Greek"), value: "greek" },
+  { label: "All", value: "all" },
+  { label: "Hebrew", value: "hebrew" },
+  { label: "Greek", value: "greek" },
 ];
 
 interface LanguageFilterProps {
@@ -15,12 +15,12 @@ interface LanguageFilterProps {
 export function LanguageFilter({ value, onChange }: LanguageFilterProps) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-40">
+      <SelectTrigger className="w-32 sm:w-40" aria-label={tt("Original language")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {LANG_FILTERS.map((f) => (
-          <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+          <SelectItem key={f.value} value={f.value}>{tt(f.label)}</SelectItem>
         ))}
       </SelectContent>
     </Select>

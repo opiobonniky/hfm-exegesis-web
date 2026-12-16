@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import api, { sendGetRequest, sendPostRequest } from './api';
 import { installUiDictionary } from '@/components/languages/uiCopy';
+import { getVerseExplanation } from '@/features/Bible/services/verseExplanation';
 
 describe('web prose translation boundary', () => {
   const adapter = vi.fn(async config => ({
@@ -24,6 +25,13 @@ describe('web prose translation boundary', () => {
   it('preserves mutation payloads that explicitly opt out of language handling', async () => {
     await sendPostRequest('journal', 'save', { notes: 'मेरे नोट्स' }, { includeLanguage: false });
     expect(JSON.parse(adapter.mock.calls[0][0].data)).toEqual({ notes: 'मेरे नोट्स' });
+  });
+
+  it('requests localized verse word-study headings even without an installed UI dictionary', async () => {
+    await getVerseExplanation('Ecclesiastes', 4, 6, 'hi');
+    expect(JSON.parse(adapter.mock.calls[0][0].data)).toEqual({
+      bookName: 'Ecclesiastes', chapter: 4, verseNumber: 6, lang: 'hi',
+    });
   });
 
   it('requests target-language commentary after an offline UI pack takes over', async () => {
