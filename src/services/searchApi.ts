@@ -1,3 +1,4 @@
+import { activeBible } from "@/services/activeBible";
 import { sendPostRequest, sendGetRequest } from "./api";
 import { loadOfflineBible } from './offlineBibles';
 
@@ -96,7 +97,7 @@ export const searchApi = {
       offset?: number;
     },
   ): Promise<SearchResponse> => {
-    const translationId = options?.translation || "Berean";
+    const translationId = options?.translation || activeBible();
     const offline = await loadOfflineBible(translationId);
     if (offline) {
       const limit = Math.max(1, Math.min(50, options?.limit ?? 5));

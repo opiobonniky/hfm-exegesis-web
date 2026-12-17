@@ -1,3 +1,4 @@
+import { activeBible, useActiveBible } from "@/services/activeBible";
 // Home useUserDashboard — useUserDashboard state and API logic
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -65,6 +66,7 @@ export function useUserDashboard() {
   // start) while requests are still in flight.
   const aliveRef = useRef(true);
 
+  const edition = useActiveBible();
   const fetchAll = useCallback(async () => {
     aliveRef.current = true;
     setLoading(true);
@@ -96,7 +98,7 @@ export function useUserDashboard() {
       console.error(e);
       return;
     }
-    if (!aliveRef.current) return;
+    if (!aliveRef.current || edition !== activeBible()) return;
 
     const [verseRes, statsRes, plansRes, journalRes, readHistoryRes, journalListRes, activityRes] = results;
 
@@ -175,12 +177,14 @@ export function useUserDashboard() {
         if (aliveRef.current && res.returnCode === 200) setDailyExegesis(res.returnData);
       }),
       homeApi.getTodaysDevotion().then((res) => {
-        if (aliveRef.current && res.returnCode === 200) setDailyDevotion(res.returnData);
+        if (aliveRef.current && edition === activeBible() && res.returnCode === 200) setDailyDevotion(res.returnData);
       }),
     ]);
-  }, []);
+  }, [edition]);
 
   useEffect(() => {
+    setDailyVerse(null);
+    setDailyDevotion(null);
     aliveRef.current = true;
     fetchAll();
     return () => { aliveRef.current = false; };

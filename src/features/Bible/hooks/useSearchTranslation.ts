@@ -1,3 +1,4 @@
+import { activeBible, hasActiveBible, selectBible, useActiveBible } from "@/services/activeBible";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bibleApi, mapTranslationId, type Translation } from "@/services/bibleApi";
 import { filterBibleTranslationsByLanguage, getPreferredBibleId } from "../services/freeBibleTranslations";
@@ -10,6 +11,10 @@ export function useSearchTranslation(language: string, requested: string | null)
   const [loading, setLoading] = useState(true);
   const [retryToken, setRetryToken] = useState(0);
   const initialLanguage = useRef(language);
+  const edition = useActiveBible();
+  useEffect(() => {
+    if (!loading && !error && catalog.some(item => item.id === edition)) setTranslationState(edition);
+  }, [edition, catalog, loading, error]);
   useEffect(() => {
     let cancelled = false;
     setLoading(true); setError(null); setTranslationState(null);
@@ -17,16 +22,17 @@ export function useSearchTranslation(language: string, requested: string | null)
       if (cancelled) return;
       setCatalog(items);
       const local = filterBibleTranslationsByLanguage(items, language);
-      let stored = "";
-      try { stored = localStorage.getItem("preferred_translation") || ""; } catch { /* optional */ }
+      const stored = activeBible();
       const explicit = language === initialLanguage.current && requested ? mapTranslationId(requested) : "";
       if (explicit && !items.some(item => item.id === explicit)) throw new Error("The requested Bible edition is unavailable. Please select an available edition.");
       const selected = items.find(item => item.id === explicit)
+        || (hasActiveBible() && language === initialLanguage.current && items.find(item => item.id === stored))
         || local.find(item => item.id === mapTranslationId(stored))
         || local.find(item => item.id === mapTranslationId(getPreferredBibleId(language)))
         || local[0];
       if (!selected) throw new Error("No Bible edition is available for this language.");
       setTranslationState(selected.id);
+      selectBible(selected.id);
     }).catch(cause => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : "Unable to load Bible editions.");
     }).finally(() => { if (!cancelled) setLoading(false); });
@@ -35,7 +41,7 @@ export function useSearchTranslation(language: string, requested: string | null)
   const setTranslation = useCallback((id: string) => {
     if (!catalog.some(item => item.id === id)) return;
     setTranslationState(id); setError(null);
-    // Search selection is local to this search; only Settings changes the default.
+    selectBible(id);
   }, [catalog]);
   const entry = catalog.find(item => item.id === translation);
   const translations = filterBibleTranslationsByLanguage(catalog, language);

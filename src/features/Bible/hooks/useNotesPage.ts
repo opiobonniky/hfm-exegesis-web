@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
-import { ensureDataLoaded, getVerseText } from "@/utilities/bibleUtils";
+import { useSavedPassages } from "./useSavedPassages";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayDate } from "@/services/numberLocale/format";
 
@@ -30,7 +30,7 @@ export function useNotesPage() {
   const [editingNote, setEditingNote] = useState<NoteItem | null>(null);
   const [editText, setEditText] = useState("");
   const [saving, setSaving] = useState(false);
-  const [verseTextMap, setVerseTextMap] = useState<Record<string, string>>({});
+  const verseTextMap = useSavedPassages(notes);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -39,20 +39,6 @@ export function useNotesPage() {
       const items: NoteItem[] = res.returnCode === 200 ? (res.returnData || []) : [];
       setNotes(items.filter(Boolean));
 
-      try {
-        await ensureDataLoaded();
-        const map: Record<string, string> = {};
-        for (const item of items.filter(Boolean)) {
-          if (item.bookName && item.chapter && item.verseNumber) {
-            const key = `${item.bookName} ${item.chapter}:${item.verseNumber}`;
-            if (!(key in map)) {
-              const text = getVerseText(item.bookName, Number(item.chapter), Number(item.verseNumber));
-              if (text) map[key] = text;
-            }
-          }
-        }
-        setVerseTextMap(map);
-      } catch { /* Bible data not available */ }
     } catch (e) { console.error(e); } finally { setLoading(false); }
   }, []);
 

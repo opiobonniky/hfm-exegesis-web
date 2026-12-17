@@ -1,3 +1,4 @@
+import { activeBible } from "./activeBible";
 import { sendPostRequest } from "./api";
 
 export interface CommentaryEntry {
@@ -199,7 +200,7 @@ export const getVerseResources = async (
     const res = await sendPostRequest<VerseResourceData>(
       "verse-resources",
       "get",
-      { bookName, chapter, verseNumber, ...(section ? { section } : {}) },
+      { bookName, chapter, verseNumber, bibleVersion: activeBible(), ...(section ? { section } : {}) },
     );
     if (res.returnCode === 200 && res.returnData) {
       return res.returnData;

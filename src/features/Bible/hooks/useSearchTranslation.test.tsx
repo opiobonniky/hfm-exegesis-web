@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bibleApi, type Translation } from "@/services/bibleApi";
 import { useSearchTranslation } from "./useSearchTranslation";
+import { selectBible } from "@/services/activeBible";
 
 vi.mock("@/services/bibleApi", () => ({ bibleApi: { getTranslations: vi.fn() }, mapTranslationId: (id: string) => id === "BSB" ? "Berean" : id }));
 const catalog: Array<Translation & { abbreviation: string }> = [
@@ -11,6 +12,15 @@ const catalog: Array<Translation & { abbreviation: string }> = [
 ].map(entry => ({ shortName: entry.abbreviation, description: null, copyright: null, link: null, ...entry }));
 describe("Search edition catalogue", () => {
   beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); vi.mocked(bibleApi.getTranslations).mockResolvedValue(catalog); });
+  it("follows a reader selection across screens and while mounted", async () => {
+    selectBible("Hindi");
+    const { result } = renderHook(() => useSearchTranslation("en", null));
+    await waitFor(() => expect(result.current.translation).toBe("Hindi"));
+    act(() => selectBible("BSB"));
+    expect(result.current.translation).toBe("Berean");
+    act(() => selectBible("KJV"));
+    expect(result.current.translation).toBe("KJV");
+  });
   it("uses the saved reader edition and live version metadata", async () => {
     localStorage.setItem("preferred_translation", "KJV");
     const { result } = renderHook(() => useSearchTranslation("en", null));

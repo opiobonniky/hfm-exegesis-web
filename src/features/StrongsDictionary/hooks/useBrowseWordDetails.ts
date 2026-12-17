@@ -1,3 +1,4 @@
+import { useActiveBible } from "@/services/activeBible";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { browseWordDetails } from "../services/strongsDictionaryService";
 import type { StrongsWord } from "./useStrongsDictionaryPage";
@@ -7,7 +8,7 @@ type DetailState = { key: string; word?: StrongsWord; loading?: boolean; failed?
 
 export function useBrowseWordDetails(preview: StrongsWord, enabled = true) {
   const { browseBook, strongsNumber, contentLanguage, studyChapter, studyVerse } = preview;
-  const key = JSON.stringify(studyChapter
+  const key = useActiveBible() + JSON.stringify(studyChapter
     ? [browseBook, strongsNumber, contentLanguage, studyChapter, studyVerse]
     : [browseBook, strongsNumber, contentLanguage]);
   const [state, setState] = useState<DetailState>();

@@ -1,10 +1,12 @@
+import { useActiveBible } from "@/services/activeBible";
 import { sendGetRequest, sendPostRequest } from "@/services/api";
 import type { StrongsEntry } from "@/services/strongsApi";
 import { LAB_BROWSE_PAGE_SIZE } from "../constants";
 
 export const useLabDictionary = () => {
+  const translation = useActiveBible();
   const searchWords = async (query: string) => {
-    const res = await sendGetRequest("strongs", "search", { q: query.trim(), limit: 50, offset: 0 });
+    const res = await sendGetRequest("strongs", "search", { translation, q: query.trim(), limit: 50, offset: 0 });
     if (res.returnCode === 200 && res.returnData) {
       return {
         words: (res.returnData as any).data || [],
@@ -16,7 +18,7 @@ export const useLabDictionary = () => {
 
   const loadBookWords = async (book: string, page = 0) => {
     const res = await sendGetRequest("strongs", `book-words/${encodeURIComponent(book)}`, { 
-      limit: LAB_BROWSE_PAGE_SIZE, 
+      translation, limit: LAB_BROWSE_PAGE_SIZE,
       offset: page * LAB_BROWSE_PAGE_SIZE 
     });
     if (res.returnCode === 200 && res.returnData) {
@@ -32,7 +34,7 @@ export const useLabDictionary = () => {
 
   const loadVerseWords = async (book: string, chapter: number, verse: number) => {
     const res = await sendPostRequest("strongs", "verse-unique-words", { 
-      bookName: book, chapter, verse, translation: "BSB" 
+      bookName: book, chapter, verse, translation,
     });
     if (res.returnCode === 200 && res.returnData) {
       const rd = res.returnData as any;
@@ -45,7 +47,7 @@ export const useLabDictionary = () => {
   };
 
   const getWordDetail = async (strongsId: string) => {
-    const res = await sendGetRequest("strongs", strongsId, {});
+    const res = await sendGetRequest("strongs", strongsId, { translation });
     if (res.returnCode === 200 && res.returnData) return res.returnData as StrongsEntry;
     throw new Error("Failed to load word details");
   };

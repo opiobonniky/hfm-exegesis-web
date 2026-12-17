@@ -1,3 +1,4 @@
+import { activeBible } from "@/services/activeBible";
 // Home homeApi — API endpoints for homeApi operations
 import { sendPostRequest } from "@/services/api";
 
@@ -11,7 +12,7 @@ export const homeApi = {
   getRecentActivity: (limit = 5) =>
     sendPostRequest("bible", "get-recent-activity", { limit }),
   getTodaysVerse: () =>
-    sendPostRequest("bible", "get-todays-verse", {}),
+    sendPostRequest("bible", "get-todays-verse", { bibleVersion: activeBible() }),
   getUserPlans: () =>
     sendPostRequest("reading-plans", "get-user-plans", {}),
   getJournalStats: () =>
@@ -23,5 +24,5 @@ export const homeApi = {
   getTodaysExegesis: () =>
     sendPostRequest("bible", "get-todays-exegesis", {}),
   getTodaysDevotion: () =>
-    sendPostRequest("bible", "get-todays-devotion", {}),
+    sendPostRequest("bible", "get-todays-devotion", { bibleVersion: activeBible() }),
 };

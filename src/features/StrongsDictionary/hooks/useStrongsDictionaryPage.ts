@@ -1,3 +1,4 @@
+import { useActiveBible } from "@/services/activeBible";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -58,6 +59,7 @@ export function useStrongsDictionaryPage() {
   // when an offline pack takes over (until then Google owns English source).
   useLanguage();
   const lang = getRequestLanguage();
+  const edition = useActiveBible();
   const [mode, setMode] = useState<"browse" | "verse" | "favorites">("browse");
   const [langFilter, setLangFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,7 +76,7 @@ export function useStrongsDictionaryPage() {
   const failedOffset = useRef(0);
   const query = searchQuery.trim();
   const { book, chapter, verse } = passage;
-  const scope = JSON.stringify([book, langFilter, lang, query, chapter, verse]);
+  const scope = JSON.stringify([edition, book, langFilter, lang, query, chapter, verse]);
 
   const loadBrowse = useCallback(
     async (offset = 0) => {
@@ -84,7 +86,7 @@ export function useStrongsDictionaryPage() {
       const controller = new AbortController();
       browseAbortRef.current = controller;
       failedOffset.current = offset;
-      const cacheKey = `page:${JSON.stringify(chapter ? [book, langFilter, lang, chapter, verse] : [book, langFilter, lang])}`;
+      const cacheKey = `page:${edition}:${JSON.stringify(chapter ? [book, langFilter, lang, chapter, verse] : [book, langFilter, lang])}`;
       setBrowseScope(scope);
       setBrowseLoading(true);
       setBrowseFailed(false);
@@ -123,7 +125,7 @@ export function useStrongsDictionaryPage() {
         }
       }
     },
-    [book, chapter, verse, langFilter, lang, query, scope],
+    [edition, book, chapter, verse, langFilter, lang, query, scope],
   );
 
   useEffect(() => {

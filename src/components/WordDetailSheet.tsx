@@ -1,3 +1,4 @@
+import { activeBible } from "@/services/activeBible";
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -33,8 +34,8 @@ import type { StrongsWordEntry, VerseRef } from "@/data/staticData";
 import WordStudyDialog from "@/components/WordStudyDialog";
 import WordComparisonDialog from "@/components/WordComparisonDialog";
 import { BIBLE_BOOKS, getLangColor, getLangLetter, getLangScript } from "@/data/staticData";
-import { getChaptersForBook, getVersesCountForChapter, getVerseText } from "@/utilities/bibleUtils";
-import { getVersionById } from "@/assets/bibleVersion/json/bibleVersions";
+import { getChaptersForBook, getVersesCountForChapter } from "@/utilities/bibleUtils";
+import { bibleApi, mapTranslationId } from "@/services/bibleApi";
 import { getVerseResources, type Crossref } from "@/services/verseResourcesApi";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
@@ -270,7 +271,7 @@ export function WordDetailSheet({
         setWsChapter(0);
         setWsVerse(0);
       }
-      setWsTransl(translationBadge || "BSB");
+      setWsTransl(translationBadge || activeBible());
       return;
     }
 
@@ -282,7 +283,7 @@ export function WordDetailSheet({
       setWsBook(first.bookName || "");
       setWsChapter(first.chapter || 0);
       setWsVerse(first.verse || 0);
-      setWsTransl(first.translation || translationBadge || "BSB");
+      setWsTransl(first.translation || translationBadge || activeBible());
     }
   }, [open, verseRef, translationBadge, wordEntry, fetchedEntry, verseAttachments]);
 
@@ -354,13 +355,10 @@ export function WordDetailSheet({
     (async () => {
       if (wsBook && wsChapter > 0 && wsVerse > 0 && wsTransl) {
         try {
-          const version = getVersionById(wsTransl);
-          const bibleData = await version.getData();
+          setWsPreview(null);
+          const verse = await bibleApi.getVerse(mapTranslationId(wsTransl), wsBook, wsChapter, wsVerse);
           if (cancelled) return;
-          const text = bibleData
-            ? getVerseText(wsBook, wsChapter, wsVerse, bibleData)
-            : getVerseText(wsBook, wsChapter, wsVerse);
-          setWsPreview(text);
+          setWsPreview(verse?.text || null);
         } catch {
           if (!cancelled) setWsPreview(null);
         }
@@ -514,7 +512,7 @@ export function WordDetailSheet({
                     <div className="flex-1 min-w-[100px]">
                       <label className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-wider">{tt("Transl")}</label>
                       <Combobox
-                        options={translations?.length ? translations : (translationBadge ? [{ value: translationBadge, label: translationBadge }] : [{ value: "BSB", label: tt("BSB") }])}
+                        options={translations?.length ? translations : (translationBadge ? [{ value: translationBadge, label: translationBadge }] : [{ value: activeBible(), label: activeBible() }])}
                         value={wsTransl}
                         onChange={(v) => { if (v) setWsTransl(v); }}
                         placeholder="-"

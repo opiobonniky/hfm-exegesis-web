@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { bibleApi, type Translation } from '@/services/bibleApi';
+import { selectBible } from '@/services/activeBible';
 import { filterBibleTranslationsByLanguage, getPreferredBibleId } from '@/features/Bible/services/freeBibleTranslations';
 
 const PREFERENCE_KEY = 'preferred_translation';
@@ -60,6 +61,7 @@ export function useBibleEditions(language = 'en', { initialVersion = '', preserv
     if (!translations.some(row => editionKey(row.id) === editionKey(id))) return;
     try { localStorage.setItem(PREFERENCE_KEY, editionKey(id)); } catch { /* storage optional */ }
     window.dispatchEvent(new Event(PREFERENCE_EVENT));
+    selectBible(id);
     setVersion(id);
   }, [translations, setVersion]);
   const selectedEntry = catalog.find(row => editionKey(row.id) === editionKey(version));

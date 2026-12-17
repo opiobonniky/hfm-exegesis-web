@@ -157,6 +157,7 @@ export function useBibleReaderPage() {
       drawerVerse.chapter,
       drawerVerse.verse,
       lang,
+      reader.versionId,
     )
       .then((result) => {
         if (!cancelled) setExplanation(result);
@@ -170,7 +171,7 @@ export function useBibleReaderPage() {
     return () => {
       cancelled = true;
     };
-  }, [drawerOpen, drawerVerse, lang]);
+  }, [drawerOpen, drawerVerse, lang, reader.versionId]);
 
   useLayoutEffect(() => {
     if (chapters.length === 0) {

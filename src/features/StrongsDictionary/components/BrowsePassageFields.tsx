@@ -1,3 +1,4 @@
+import { useActiveBible } from "@/services/activeBible";
 import { useEffect, useState } from "react";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { Button } from "@/components/ui/button";
@@ -13,18 +14,19 @@ export function BrowsePassageFields({ passage, onChange }: {
   passage: BrowsePassage; onChange: (value: BrowsePassage) => void;
 }) {
   const { book, chapter, verse } = passage;
-  const key = `${book}:${chapter}`;
+  const edition = useActiveBible();
+  const key = `${edition}:${book}:${chapter}`;
   const [chapterData, setChapterData] = useState<{ key: string; verses?: number[] }>();
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!book || !chapter) return;
     let current = true;
-    void bibleApi.getVerses("BSB", book, chapter).then(data => {
+    void bibleApi.getVerses(edition, book, chapter).then(data => {
       if (!current) return;
       setChapterData({ key, verses: data.verses.map(row => row.verseNumber) });
     }).catch(() => { if (current) setChapterData({ key }); });
     return () => { current = false; };
-  }, [book, chapter, key, retry]);
+  }, [edition, book, chapter, key, retry]);
 
   const verses = chapterData?.key === key ? chapterData.verses : undefined;
   const failed = chapterData?.key === key && !verses;

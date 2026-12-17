@@ -1,3 +1,4 @@
+import { useActiveBible } from "@/services/activeBible";
 import { useEffect, useState } from "react";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { useLanguage } from "@/components/languages/languageProvider";
@@ -11,6 +12,7 @@ import { VerseStudySections } from "./VerseStudySections";
 
 export function StrongsVerseTab() {
   const { lang } = useLanguage();
+  const edition = useActiveBible();
   const [bookName, setBookName] = useState<string>(BIBLE_BOOKS[0]);
   const [chapterInput, setChapterInput] = useState("1");
   const [verseInput, setVerseInput] = useState("1");
@@ -18,7 +20,7 @@ export function StrongsVerseTab() {
   const chapter = Number(chapterInput);
   const verse = Number(verseInput);
   const valid = [chapter, verse].every(value => Number.isSafeInteger(value) && value > 0);
-  const requestKey = JSON.stringify([bookName, chapter, verse, lang, attempt]);
+  const requestKey = JSON.stringify([edition, bookName, chapter, verse, lang, attempt]);
   const [result, setResult] = useState<{
     key: string;
     explanation: VerseExplanationData | null;
@@ -30,7 +32,7 @@ export function StrongsVerseTab() {
     if (!valid) return;
     let active = true;
     const timer = window.setTimeout(() => {
-      void getVerseExplanation(bookName, chapter, verse, lang).then(explanation => {
+      void getVerseExplanation(bookName, chapter, verse, lang, edition).then(explanation => {
         if (active) setResult({ key: requestKey, explanation });
       }).catch(() => {
         if (active) setResult({ key: requestKey, explanation: null, failed: true });
@@ -40,7 +42,7 @@ export function StrongsVerseTab() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [bookName, chapter, verse, lang, requestKey, valid]);
+  }, [bookName, chapter, verse, lang, edition, requestKey, valid]);
 
   return (
     <div className="space-y-4">
@@ -59,7 +61,7 @@ export function StrongsVerseTab() {
       </div>
       {valid && (
         <section className="space-y-3">
-          <h2 className="prologue-section-label">{tt(bookName)} {displayDigits(`${chapter}:${verse}`, lang)}</h2>
+          <h2 className="prologue-section-label">{tt(bookName)} {displayDigits(`${chapter}:${verse}`, lang)} · {edition}</h2>
           {!current ? <p role="status">{tt("Loading verse explanation…")}</p> : current.failed ? (
             <div className="space-y-2">
               <p role="alert">{tt("Could not load verse explanation.")}</p>

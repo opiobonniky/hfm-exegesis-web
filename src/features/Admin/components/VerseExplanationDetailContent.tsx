@@ -2,7 +2,8 @@
 // Overview (same hero, fact list, paper and note grid).
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { sendPostRequest } from "@/services/api";
 import { useNavigate } from "react-router-dom";
 import { Edit2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -100,9 +101,34 @@ function formatWordStudy(
 }
 
 export function VerseExplanationDetailContent({ item }: Props) {
+  return item ? <Study key={item.id} source={item} /> : null;
+}
+
+function Study({ source }: { source: VerseExplanationDetail }) {
   const navigate = useNavigate();
   const { lang } = useLanguage();
-  if (!item) return null;
+  const [preview, setPreview] = useState<VerseExplanationDetail | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const item = preview ?? source;
+  const togglePreview = async () => {
+    if (preview) return setPreview(null);
+    setLoading(true);
+    setFailed(false);
+    try {
+      const response = await sendPostRequest<VerseExplanationDetail>("bible", "get-verse-explanation", {
+        bookName: source.bookName, chapter: source.chapter, verseNumber: source.verseNumber, bibleVersion: "NKJV",
+      }, { includeLanguage: false });
+      const result = response.returnData;
+      if (response.returnCode !== 200 || result?.bibleVersion !== "NKJV" || String(result.id) !== String(source.id)) {
+        setFailed(true);
+      } else setPreview(result);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const {
     id,
@@ -142,7 +168,7 @@ export function VerseExplanationDetailContent({ item }: Props) {
 
   const facts = [
     { label: 'Version', value: versionName },
-    { label: 'Status', value: isPublished !== false ? tt('Published') : tt('Draft') },
+    { label: 'Status', value: preview ? tt('Generated preview') : isPublished !== false ? tt('Published') : tt('Draft') },
     { label: 'Created', value: createdLabel },
     { label: 'Updated', value: updatedLabel },
   ].filter(fact => fact.value != null && fact.value !== '');
@@ -155,6 +181,25 @@ export function VerseExplanationDetailContent({ item }: Props) {
           <span>{versionName}</span>
         </div>
         <h1>{reference}</h1>
+        {/^(BSB|Berean)$/i.test(source.bibleVersion) && (
+          <Button variant="outline" disabled={loading} onClick={togglePreview}>
+            {loading ? tt("Loading…") : preview ? tt("Show original") : tt("Preview NKJV")}
+          </Button>
+        )}
+        {failed && <p role="alert">{tt("NKJV preview unavailable.")}</p>}
+        {item.generation?.quality?.requiresReview && (
+          <details className="my-3 text-sm">
+            <summary className="cursor-pointer">{tt("Review suggested")} ({item.generation.quality.issues.length})</summary>
+            <ul className="list-disc ps-5">
+              {item.generation.quality.issues.map(({ field, code }, index) => (
+                <li key={index}>{field}: {code.replace(/-/g, " ")}</li>
+              ))}
+            </ul>
+            {item.generation.quality.unresolved.map((text, index) => (
+              <blockquote key={index} translate="no">{text}</blockquote>
+            ))}
+          </details>
+        )}
         {item.verseText && (
           <blockquote className="prologue-deck notranslate" translate="no">
             {item.verseText}
@@ -248,7 +293,7 @@ export function VerseExplanationDetailContent({ item }: Props) {
       <div className="flex justify-end pt-4">
         <Button variant="outline" onClick={edit} className="gap-2 rounded-full">
           <Edit2 className="h-3.5 w-3.5" />
-          {tt('Edit explanation')}
+          {preview ? tt('Edit original') : tt('Edit explanation')}
         </Button>
       </div>
     </article>

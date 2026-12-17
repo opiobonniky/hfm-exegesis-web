@@ -117,7 +117,7 @@ describe("useBibleReader translation selection", () => {
     expect(localStorage.getItem("preferred_translation")).toBe("Berean");
   });
 
-  it('keeps manual reader edition changes local and uses the Settings default on a fresh visit', async () => {
+  it('retains the active edition across visits without editing the Settings default', async () => {
     localStorage.setItem('preferred_translation', 'Berean');
     mocks.getTranslations.mockResolvedValue([
       { id: 'Berean', name: 'Berean', language: 'en' },
@@ -132,7 +132,7 @@ describe("useBibleReader translation selection", () => {
     reader.unmount();
     const freshReader = renderHook(() => useBibleReader(), { wrapper: wrapper() });
     await waitFor(() => expect(freshReader.result.current.data.chapters).toHaveLength(3));
-    expect(freshReader.result.current.data.versionId).toBe('Berean');
+    expect(freshReader.result.current.data.versionId).toBe('KJV');
   });
 
   it('does not persist an automatic language fallback as the Settings default', async () => {

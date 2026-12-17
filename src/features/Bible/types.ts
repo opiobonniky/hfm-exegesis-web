@@ -124,6 +124,7 @@ export interface ReaderHighlight {
 }
 
 export interface ExplanationWordStudy {
+  alignment?: string;
   word?: string;
   surfaceText?: string | null;
   displaySurfaceText?: string;
@@ -146,6 +147,9 @@ export interface ExplanationCrossReference {
 }
 
 export interface VerseExplanationData {
+  bibleVersion?: string;
+  verseText?: string;
+  generation?: { method: string; sourceVersion: string };
   exegesis?: { explanationText?: string | null; applicationText?: string | null } | null;
   studyMetadata?: {
     introduction?: string | null;

@@ -1,3 +1,4 @@
+import { activeBible, hasActiveBible, selectBible, useActiveBible } from "@/services/activeBible";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/components/languages/languageProvider";
@@ -101,18 +102,13 @@ export function useBibleReader() {
         if (cancelled) return;
 
         const list = data || [];
-        let stored = "";
-        try {
-          stored = localStorage.getItem("preferred_translation") || "";
-        } catch {
-          // Storage can be unavailable in restricted browser contexts.
-        }
+        const stored = activeBible();
         const requested = !languageChanged ? mapTranslationId(requestedTranslationRef.current) : '';
         if (requested && !list.some(translation => translation.id === requested)) {
           throw new Error('The requested Bible edition is unavailable. Please select an available edition.');
         }
         const storedEdition = list.find(translation => translation.id === mapTranslationId(stored));
-        const candidates = [requested, storedEdition?.language === language ? stored : '', preferred]
+        const candidates = [requested, hasActiveBible() || storedEdition?.language === language ? stored : '', preferred]
           .filter(Boolean)
           .map(mapTranslationId);
         const nextVersion =
@@ -124,7 +120,7 @@ export function useBibleReader() {
 
         setAvailableTranslations(list);
         setVersionId(nextVersion);
-        // Reader links and language fallbacks are page-local, not Settings edits.
+        if (requested || !hasActiveBible() || nextVersion !== stored) selectBible(nextVersion);
         setSearchParamsRef.current(
           (current) => {
             if (current.get("translation") === nextVersion) return current;
@@ -352,7 +348,7 @@ export function useBibleReader() {
       setHeadingsByChapter({});
       setVersionId(nextVersion);
       setLoadStartChapter(selectedChapter);
-      // Remember this page's choice in its URL, never overwrite the Settings default.
+      selectBible(nextVersion);
       setSearchParams((current) => {
         const next = new URLSearchParams(current);
         next.set("translation", nextVersion);
@@ -361,6 +357,11 @@ export function useBibleReader() {
     },
     [availableTranslations, selectedChapter, setSearchParams, versionId],
   );
+  const globalEdition = useActiveBible();
+  useEffect(() => {
+    if (resolvedLanguage === language && globalEdition !== versionId && hasActiveBible() &&
+        availableTranslations.some(row => row.id === globalEdition)) selectTranslation(globalEdition);
+  }, [globalEdition, resolvedLanguage, language, availableTranslations, versionId, selectTranslation]);
   const loadMore = useCallback(async () => {
     const requestId = chapterRequestRef.current;
     if (loading || loadingMore || loadingMoreRequestRef.current === requestId || !hasMore || !chapters.length) return;

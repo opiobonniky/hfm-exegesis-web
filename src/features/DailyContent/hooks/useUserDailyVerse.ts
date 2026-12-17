@@ -1,3 +1,4 @@
+import { useActiveBible } from "@/services/activeBible";
 // useUserDailyVerse — all state + helpers for the user-facing daily verse page
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -10,6 +11,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 import { referenceLabel } from '../helpers/editorContent';
 
 export function useUserDailyVerse() {
+  const bibleVersion = useActiveBible();
   const { t, isRtl } = useLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -19,12 +21,15 @@ export function useUserDailyVerse() {
   const [liked, setLiked] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const revision = useRef(0);
   const loadVerse = useCallback(
     async (isRefresh = false) => {
+      const request = ++revision.current;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       try {
-        const res = await sendPostRequest("bible", "get-todays-verse", {});
+        const res = await sendPostRequest("bible", "get-todays-verse", { bibleVersion });
+        if (request !== revision.current) return;
         if (res?.returnCode === 200 && res?.returnData) {
           const data = res.returnData;
           setVerse({
@@ -34,16 +39,21 @@ export function useUserDailyVerse() {
         } else
           toast({ title: tt("No verse available today"), variant: "destructive" });
       } catch {
+        if (request !== revision.current) return;
         toast({ title: tt("Failed to load verse"), variant: "destructive" });
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (request === revision.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
-    [toast],
+    [toast, bibleVersion],
   );
   useEffect(() => {
+    setVerse(null);
     loadVerse();
+    return () => { revision.current++; };
   }, [loadVerse]);
   // Track scroll for sticky header styling
   useEffect(() => {

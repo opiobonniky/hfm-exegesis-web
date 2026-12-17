@@ -1,3 +1,4 @@
+import { activeBible } from "./activeBible";
 import { sendPostRequest, sendGetRequest } from "./api";
 
 // ── Local cache (localStorage) ─────────────────────────────────────────────────
@@ -122,7 +123,8 @@ export const getVerseWords = async (
   verseNumber?: number,
   translation?: string,
 ): Promise<StrongsWordData[]> => {
-  const cacheKey = getCacheKey('verse_words', bookName, chapter, verseNumber ?? 0, translation || 'Berean');
+  translation ||= activeBible();
+  const cacheKey = getCacheKey('verse_words', bookName, chapter, verseNumber ?? 0, translation);
 
   // Check cache
   const cached = getCached<StrongsWordData[]>(cacheKey);
@@ -133,7 +135,7 @@ export const getVerseWords = async (
       bookName,
       chapter,
       ...(verseNumber != null ? { verseNumber } : {}),
-      translation: translation || "Berean",
+      translation,
     });
     if (res.returnCode === 200 && res.returnData) {
       const data = res.returnData.map((w: any) => ({
@@ -166,14 +168,15 @@ export const clearStrongsCache = () => {
 export const getStrongsEntry = async (
   strongsId: string,
 ): Promise<StrongsEntry | null> => {
-  const cacheKey = getCacheKey('entry', strongsId);
+  const translation = activeBible();
+  const cacheKey = getCacheKey('entry', strongsId, translation);
 
   // Check cache
   const cached = getCached<StrongsEntry>(cacheKey);
   if (cached) return cached;
 
   try {
-    const res = await sendGetRequest<StrongsEntry>("strongs", strongsId, {});
+    const res = await sendGetRequest<StrongsEntry>("strongs", strongsId, { translation });
     if (res.returnCode === 200 && res.returnData) {
       // Store in cache
       setCached(cacheKey, res.returnData);

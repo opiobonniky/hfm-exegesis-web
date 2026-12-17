@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { sendPostRequest } from "@/services/api";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 import type { VerseExplanationDetail } from "../types";
@@ -7,6 +8,26 @@ import { VerseExplanationDetailContent } from "./VerseExplanationDetailContent";
 vi.mock("@/components/languages/languageProvider", () => ({
   useLanguage: () => ({ lang: "en" }),
 }));
+vi.mock("@/services/api", () => ({ sendPostRequest: vi.fn() }));
+
+it("previews NKJV and restores the original without changing the editable source", async () => {
+  const item: VerseExplanationDetail = {
+    id: 23, bookName: "Genesis", chapter: 1, verseNumber: 1, bibleVersion: "BSB",
+    exegesis: { explanationText: "Stored study", applicationText: "" }, studyMetadata: null,
+    practicalApps: [], wordStudies: [], crossReferences: [], themes: [],
+  };
+  vi.mocked(sendPostRequest).mockResolvedValueOnce({
+    success: true, returnCode: 200, returnMessage: "OK",
+    returnData: { ...item, bibleVersion: "NKJV", exegesis: { explanationText: "Generated study" } },
+  });
+  render(<MemoryRouter><VerseExplanationDetailContent item={item} /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Preview NKJV" }));
+  expect(await screen.findByText("Generated study")).toBeInTheDocument();
+  expect(screen.queryByText("Stored study")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Show original" }));
+  expect(screen.getByText("Stored study")).toBeInTheDocument();
+  expect(sendPostRequest).toHaveBeenCalledTimes(1);
+});
 
 it("displays stored Strong's IDs without requiring dictionary entries", () => {
   const item: VerseExplanationDetail = {

@@ -302,6 +302,7 @@ export function useBible() {
     if (selectedVerses.length > 1) return;
     try {
       const res = await sendPostRequest("bible", "get-verse-explanation", {
+        bibleVersion: activeBible(),
         bookName: currentBook,
         chapter: currentChapter,
         verseNumber: selectedVerses[0],
@@ -686,3 +687,4 @@ export function useBible() {
     contentRef,
   };
 }
+import { activeBible } from "@/services/activeBible";

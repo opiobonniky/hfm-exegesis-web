@@ -1,17 +1,18 @@
 // src/utilities/bibleUtils.ts
 
 import {
-  getVersionById,
-  DEFAULT_VERSION_ID,
+  BIBLE_VERSIONS,
   type BibleVersion,
 } from '../assets/bibleVersion/json/bibleVersions';
 import { BIBLE_BOOK_CHAPTERS } from '../features/Bible/constants';
+import { activeBible } from '../services/activeBible';
+import { bibleApi } from '../services/bibleApi';
 
 /* ------------------------------------------------------------------ */
 /*  Active-version cache (lazy-loaded)                                  */
 /* ------------------------------------------------------------------ */
 
-let _activeVersionId: string = DEFAULT_VERSION_ID;
+let _activeVersionId = activeBible();
 // _activeData is NO LONGER populated at module init – it's loaded on demand
 let _activeData: Record<string, string> | null = null;
 let _dataLoadPromise: Promise<void> | null = null;
@@ -25,8 +26,11 @@ export const ensureDataLoaded = async (): Promise<void> => {
   if (_dataLoadPromise) return _dataLoadPromise;
 
   _dataLoadPromise = (async () => {
-    const version = getVersionById(_activeVersionId);
-    _activeData = await version.getData();
+    const id = _activeVersionId;
+    const version = BIBLE_VERSIONS.find(row => row.id === (id === 'Berean' ? 'BSB' : id));
+    if (!version) return;
+    const loaded = await version.getData();
+    if (id === _activeVersionId) _activeData = loaded;
   })();
 
   return _dataLoadPromise;
@@ -41,14 +45,13 @@ const getCachedData = (): Record<string, string> | null => _activeData;
  */
 export const setActiveVersion = async (versionId: string): Promise<void> => {
   if (versionId === _activeVersionId && _activeData) return;
-  const version = getVersionById(versionId);
-  _activeVersionId = version.id;
+  _activeVersionId = versionId;
   _activeData = null; // will be loaded on next ensureDataLoaded call
   _dataLoadPromise = null;
-  await ensureDataLoaded();
   // invalidate search index
   indexBuilt = false;
   Object.keys(verseIndex).forEach(k => delete verseIndex[k]);
+  await ensureDataLoaded();
 };
 
 /** Returns the currently active version id */
@@ -233,8 +236,9 @@ export const getVerseTextAsync = async (
   if (versionData) {
     return versionData[`${book} ${chapter}:${verse}`] ?? null;
   }
-  await ensureDataLoaded();
-  return getVerseText(book, chapter, verse);
+  const edition = activeBible();
+  const result = await bibleApi.getVerse(edition, book, chapter, verse);
+  return activeBible() === edition ? result?.text || null : null;
 };
 
 export const getVerseRange = (

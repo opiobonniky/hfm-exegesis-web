@@ -520,6 +520,11 @@ export interface JournalAdminDetail {
 }
 
 export interface VerseExplanationDetail {
+  generation?: { quality?: {
+    requiresReview: boolean;
+    issues: { field: string; code: string }[];
+    unresolved: string[];
+  } };
   id: number;
   bookName: string;
   chapter: number;
@@ -601,6 +606,7 @@ export interface AdminBookPrologue {
 }
 
 export interface VerseExplanationListItem {
+  nkjvPreview?: boolean;
   id: number;
   bookName: string;
   chapter: number;

@@ -1,3 +1,4 @@
+import { activeBible } from "@/services/activeBible";
 import api from "@/services/api";
 import type { ContextualStudy, StrongsWord } from "../hooks/useStrongsDictionaryPage";
 
@@ -62,7 +63,7 @@ export async function browseBookWords(book: string, language: string, lang: stri
   passage?: { chapter?: number; verse?: number; q?: string }) {
   const path = book ? `/strongs/book-words/${encodeURIComponent(book)}` : "/strongs/random-words";
   const { data } = await api.get<Envelope<WordsPage>>(path, {
-    params: { language, lang, offset, limit: 6, view: passage ? "study" : "preview", ...passage }, signal,
+    params: { translation: activeBible(), language, lang, offset, limit: 6, view: passage ? "study" : "preview", ...passage }, signal,
   });
   return translatedPage(data, lang);
 }
@@ -70,7 +71,7 @@ export async function browseBookWords(book: string, language: string, lang: stri
 export async function browseWordDetails(id: string, bookName: string | undefined, lang: string, studyOffset: number, signal: AbortSignal,
   chapter?: number, verse?: number) {
   const { data } = await api.get<Envelope<EntryDto>>(`/strongs/${encodeURIComponent(id)}`, {
-    params: { bookName, lang, studyOffset, chapter, verse }, signal,
+    params: { translation: activeBible(), bookName, lang, studyOffset, chapter, verse }, signal,
   });
   if (data.returnCode !== 200 || data.returnData?.contentLanguage !== lang) {
     throw new Error(data.returnMessage || "Strong’s translation is incomplete");
@@ -80,7 +81,7 @@ export async function browseWordDetails(id: string, bookName: string | undefined
 
 export async function getVerseWords(bookName: string, chapter: number, verseNumber: number, lang: string) {
   const { data } = await api.post<Envelope<{ strongs: EntryDto | null; surfaceText: string }[]>>("/strongs/verse-words", {
-    bookName, chapter, verseNumber, lang,
+    bookName, chapter, verseNumber, lang, translation: activeBible(),
   });
   if (data.returnCode !== 200 || !Array.isArray(data.returnData)) throw new Error("Could not load verse words");
   return data.returnData.flatMap(row => row.strongs
@@ -99,6 +100,7 @@ export async function searchStrongs({
   offset,
 }: StrongsSearchParams, signal: AbortSignal) {
   const key = JSON.stringify({
+    translation: activeBible(),
     query: query.trim().toLowerCase(),
     language: language || "all",
     lang,
@@ -116,7 +118,7 @@ export async function searchStrongs({
   if (/^[HG]\d+[A-Z]?$/i.test(term)) {
     // Use a paged lookup so heavily annotated entries stay small.
     const { data } = await api.get<Envelope<EntryDto>>(`/strongs/${term.toUpperCase()}`, {
-      params: { lang, studyOffset: 0 }, signal,
+      params: { translation: activeBible(), lang, studyOffset: 0 }, signal,
     });
     const entry = data.returnData;
     if (data.returnCode !== 404 && (data.returnCode !== 200 || entry?.contentLanguage !== lang)) {
@@ -127,7 +129,7 @@ export async function searchStrongs({
     page = { data: matches && offset === 0 ? [entry] : [], total: matches ? 1 : 0, hasNext: false, contentLanguage: lang };
   } else {
     const { data } = await api.get<Envelope<WordsPage>>("/strongs/search", {
-      params: { q: term, language, lang, limit, offset }, signal,
+      params: { translation: activeBible(), q: term, language, lang, limit, offset }, signal,
     });
     page = translatedPage(data, lang);
   }

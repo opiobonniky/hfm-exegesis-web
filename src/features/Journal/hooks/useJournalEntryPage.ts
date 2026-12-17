@@ -9,13 +9,13 @@ import {
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { Translations } from "@/components/languages/type";
 import { useLanguage } from "@/components/languages/languageProvider";
+import { useActiveBible } from "@/services/activeBible";
+import { bibleApi, type Verse } from "@/services/bibleApi";
 import { useToast } from "@/hooks/use-toast";
 import { sendPostRequest } from "@/services/api";
 import {
   getBooksByTestament,
   getChaptersForBook,
-  getVerseText,
-  getVersesCountForChapter,
 } from "@/utilities/bibleUtils";
 import type { JournalEntryFormData } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -161,6 +161,8 @@ export function useJournalEntryPage() {
   const [books, setBooks] = useState<string[]>([]);
   const [chapters, setChapters] = useState<number[]>([]);
   const [verses, setVerses] = useState<number[]>([]);
+  const edition = useActiveBible();
+  const [chapterVerses, setChapterVerses] = useState<Verse[]>([]);
   const [verseText, setVerseText] = useState("");
   const [templates, setTemplates] = useState<JournalEntryTemplate[]>([]);
   const allBooks = useMemo(
@@ -233,30 +235,22 @@ export function useJournalEntryPage() {
   }, [entry.bookName]);
 
   useEffect(() => {
+    let current = true;
+    setVerses([]);
+    setChapterVerses([]);
     if (entry.bookName && entry.chapter) {
-      const verseCount = getVersesCountForChapter(
-        entry.bookName,
-        Number.parseInt(entry.chapter, 10),
-      );
-      setVerses(Array.from({ length: verseCount }, (_, index) => index + 1));
-    } else {
-      setVerses([]);
+      void bibleApi.getVerses(edition, entry.bookName, Number(entry.chapter)).then(data => {
+        if (!current) return;
+        setChapterVerses(data.verses);
+        setVerses(data.verses.map(row => row.verseNumber));
+      }).catch(() => {});
     }
-  }, [entry.bookName, entry.chapter]);
+    return () => { current = false; };
+  }, [edition, entry.bookName, entry.chapter]);
 
   useEffect(() => {
-    if (entry.bookName && entry.chapter && entry.verseNumber) {
-      setVerseText(
-        getVerseText(
-          entry.bookName,
-          Number.parseInt(entry.chapter, 10),
-          Number.parseInt(entry.verseNumber, 10),
-        ) || "",
-      );
-    } else {
-      setVerseText("");
-    }
-  }, [entry.bookName, entry.chapter, entry.verseNumber]);
+    setVerseText(chapterVerses.find(row => row.verseNumber === Number(entry.verseNumber))?.text || "");
+  }, [chapterVerses, entry.verseNumber]);
 
   useEffect(() => {
     if (

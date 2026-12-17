@@ -17,10 +17,12 @@ import type { Verse } from "@/services/bibleApi";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { routes } from "@/components/Routes/routes";
 import { APP_NAME } from "@/lib/branding";
+import { useActiveBible } from "@/services/activeBible";
 
 export function useLabFlowPage() {
   const navigate = useNavigate();
   const lab = useLabFlow();
+  const edition = useActiveBible();
   const audio = useAudioPlayer();
   const chapterNumber = Number(lab.data.chapter);
   const verseStartNumber = Number(lab.data.verseStart);
@@ -48,6 +50,11 @@ export function useLabFlowPage() {
   const [shortcutHint, setShortcutHint] = useState<string | null>(null);
   const shortcutTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(() => {
+    setPassageVerses([]); setVerseWords([]); setVerseResources(null);
+    setPreviewText(""); setSelectedWord(null); setWordModalOpen(false);
+  }, [edition]);
+
   // Fetch passage verses when passage is selected
   useEffect(() => {
     if (!lab.data.bookName || !lab.data.chapter || lab.data.stage === "passage") return;
@@ -55,7 +62,7 @@ export function useLabFlowPage() {
     const fetchVerses = async () => {
       setVersesLoading(true);
       try {
-        const verseData = await bibleApi.getVerses("BSB", lab.data.bookName, chapterNumber);
+        const verseData = await bibleApi.getVerses(edition, lab.data.bookName, chapterNumber);
         if (cancelled) return;
         const data = verseData.verses || [];
         const filtered = lab.data.verseEnd
@@ -67,7 +74,7 @@ export function useLabFlowPage() {
     };
     fetchVerses();
     return () => { cancelled = true; };
-  }, [lab.data.bookName, lab.data.chapter, lab.data.verseStart, lab.data.verseEnd, lab.data.stage, chapterNumber, verseStartNumber, verseEndNumber]);
+  }, [edition, lab.data.bookName, lab.data.chapter, lab.data.verseStart, lab.data.verseEnd, lab.data.stage, chapterNumber, verseStartNumber, verseEndNumber]);
 
   // Fetch verse words (Strong's) when entering Learn stage
   useEffect(() => {
@@ -76,7 +83,7 @@ export function useLabFlowPage() {
     const fetchWords = async () => {
       setWordsLoading(true);
       try {
-        const words = await getVerseWords(lab.data.bookName, chapterNumber, verseStartNumber, "BSB");
+        const words = await getVerseWords(lab.data.bookName, chapterNumber, verseStartNumber, edition);
         if (!cancelled) {
           setVerseWords(words);
           const studied = words.filter(w => w.strongsId).map(w => ({ strongsId: w.strongsId, surfaceText: w.surfaceText, lemma: w.lemma }));
@@ -87,7 +94,7 @@ export function useLabFlowPage() {
     };
     fetchWords();
     return () => { cancelled = true; };
-  }, [lab.data.stage, lab.data.passageRef, lab.data.bookName, chapterNumber, verseStartNumber, passageVerses]);
+  }, [edition, lab.data.stage, lab.data.passageRef, lab.data.bookName, chapterNumber, verseStartNumber, passageVerses]);
 
   // Fetch book prologue when entering Learn stage
   useEffect(() => {
@@ -119,7 +126,7 @@ export function useLabFlowPage() {
     };
     fetch();
     return () => { cancelled = true; };
-  }, [lab.data.stage, lab.data.passageRef, lab.data.bookName, lab.data.chapter, lab.data.verseStart, chapterNumber, verseStartNumber]);
+  }, [edition, lab.data.stage, lab.data.passageRef, lab.data.bookName, lab.data.chapter, lab.data.verseStart, chapterNumber, verseStartNumber]);
 
   // Fetch translation comparison when entering Learn stage
   useEffect(() => {
@@ -145,7 +152,8 @@ export function useLabFlowPage() {
     const fetch = async () => {
       setPreviewLoading(true);
       try {
-        const verseData = await bibleApi.getVerses("BSB", lab.data.bookName, chapterNumber);
+        const verseData = await bibleApi.getVerses(edition, lab.data.bookName, chapterNumber);
+        if (cancelled) return;
         const data = verseData.verses || [];
         const filtered = data.filter((v: Verse) => (v.verse ?? v.verseNumber) >= verseStartNumber && (v.verse ?? v.verseNumber) <= verseEndNumber);
         setPreviewText(filtered.map((v: Verse) => `${v.verse ?? v.verseNumber}. ${v.text}`).join("\n"));
@@ -154,7 +162,7 @@ export function useLabFlowPage() {
     };
     fetch();
     return () => { cancelled = true; };
-  }, [lab.data.stage, lab.data.bookName, lab.data.chapter, lab.data.verseStart, lab.data.verseEnd, chapterNumber, verseStartNumber, verseEndNumber]);
+  }, [edition, lab.data.stage, lab.data.bookName, lab.data.chapter, lab.data.verseStart, lab.data.verseEnd, chapterNumber, verseStartNumber, verseEndNumber]);
 
   const handleWordTap = useCallback(async (strongsId: string) => {
     setWordModalOpen(true);

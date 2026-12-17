@@ -14,7 +14,8 @@ import SplashScreen from "@/components/SplashScreen";
 import { AdminDashboardSkeleton } from "@/features/Admin/components/AdminDashboardSkeleton";
 import { useTheme } from "@/hooks/useTheme";
 import { PublicReadingPackCoordinator } from '@/components/PublicReadingPackCoordinator';
-import { preloadVersion } from "@/assets/bibleVersion/json/bibleVersions";
+import { useActiveBible } from "@/services/activeBible";
+import { setActiveVersion } from "@/utilities/bibleUtils";
 import {
   getLayoutRoutes,
   getPublicRoutes,
@@ -104,21 +105,14 @@ function ThemeInitializer() {
   return null;
 }
 
-/**
- * Preload the default Bible version data (BSB) as early as possible
- * so that pages like Dashboard (verse of the day) and BibleReader
- * have the verse JSON ready before their first render, eliminating
- * the brief shimmer/loading delay.
- */
+/** Keep legacy synchronous lookups in step with the active catalogue edition. */
 function BibleDataPreloader() {
+  const edition = useActiveBible();
   const { isAuthenticated, isGuest, loading } = useAuth();
   useEffect(() => {
     if (loading || (!isAuthenticated && !isGuest)) return;
-    preloadVersion('BSB').catch(() => {
-      // Preload failed — pages will fall back to ensureDataLoaded()
-      // on their first getVerseTextAsync() call, which retries.
-    });
-  }, [isAuthenticated, isGuest, loading]);
+    void setActiveVersion(edition).catch(() => {});
+  }, [edition, isAuthenticated, isGuest, loading]);
   return null;
 }
 

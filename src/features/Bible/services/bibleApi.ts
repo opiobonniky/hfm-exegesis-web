@@ -1,3 +1,4 @@
+import { activeBible } from "@/services/activeBible";
 // Bible bibleApi — API endpoints for bibleApi operations
 import { sendPostRequest } from "@/services/api";
 
@@ -27,19 +28,19 @@ export const bibleApi = {
   search: (query: string, page = 0, size = 20) =>
     sendPostRequest("bible", "search", { query, page, size }),
   getVerseResources: (book: string, chapter: number, verse: number) =>
-    sendPostRequest("bible", "get-verse-resources", { bookName: book, chapter, verseStart: verse }),
+    sendPostRequest("verse-resources", "get", { bookName: book, chapter, verseNumber: verse, bibleVersion: activeBible() }),
   getTranslations: async (language?: string) => {
     const { bibleApi } = await import("@/services/bibleApi");
     return bibleApi.getTranslations(language);
   },
   getTodaysVerse: () =>
-    sendPostRequest("bible", "get-todays-verse", {}),
+    sendPostRequest("bible", "get-todays-verse", { bibleVersion: activeBible() }),
   getTodaysDevotion: () =>
-    sendPostRequest("bible", "get-todays-devotion", {}),
+    sendPostRequest("bible", "get-todays-devotion", { bibleVersion: activeBible() }),
   getTodaysExegesis: () =>
     sendPostRequest("bible", "get-todays-exegesis", {}),
   getVerseExplanation: (book: string, chapter: number, verse: number) =>
-    sendPostRequest("bible", "get-verse-explanation", { bookName: book, chapter, verseNumber: verse }),
+    sendPostRequest("bible", "get-verse-explanation", { bookName: book, chapter, verseNumber: verse, bibleVersion: activeBible() }),
   toggleFavorite: (book: string, chapter: number, verse: number) =>
     sendPostRequest("bible", "toggle-favorite", { bookName: book, chapter, verseNumber: verse }),
   saveNote: (book: string, chapter: number, verse: number, note: string) =>

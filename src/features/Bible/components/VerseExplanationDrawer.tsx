@@ -78,8 +78,14 @@ export default function VerseExplanationDrawer({
   const { lang } = useLanguage();
   // Parse structured fields
   const wordStudies = parseJsonList<ExplanationWordStudy>(explanation?.wordStudies).filter(Boolean);
-  const practicalApps = parseJsonList(explanation?.practicalApplications);
-  const keyThemes = parseJsonList(explanation?.keyThemes);
+  const practicalApps = explanation?.practicalApps?.map(row => row.applicationText).filter(Boolean)
+    ?? parseJsonList(explanation?.practicalApplications);
+  const keyThemes = explanation?.themes?.map(row => row.themeName).filter(Boolean)
+    ?? parseJsonList(explanation?.keyThemes);
+  const author = explanation?.studyMetadata?.backgroundAuthor ?? explanation?.backgroundAuthor;
+  const book = explanation?.studyMetadata?.backgroundBook ?? explanation?.backgroundBook;
+  const context = explanation?.studyMetadata?.backgroundContext ?? explanation?.backgroundContext;
+  const introduction = explanation?.studyMetadata?.introduction || explanation?.verseIntroduction;
   const crossRefs = parseJsonList(explanation?.crossReferences).filter(Boolean).map(reference =>
     typeof reference === "string" ? reference : [
       `${tt(reference.bookName)} ${displayDigits(explanationReferenceLabel(reference), lang)}`,
@@ -119,9 +125,17 @@ export default function VerseExplanationDrawer({
           ) : (
             <>
               {/* Verse Introduction */}
-              {explanation.verseIntroduction && (
+              {explanation.generation && explanation.verseText && (
+                <div>
+                  <p className="text-xs text-muted-foreground mb-2">{explanation.bibleVersion} · {tt("Generated study")}</p>
+                  <blockquote className="whitespace-pre-wrap border-s-2 border-primary/50 ps-3 font-serif" translate="no">
+                    {explanation.verseText}
+                  </blockquote>
+                </div>
+              )}
+              {introduction && (
                 <Section icon={ScrollText} label={tt("Verse Introduction")}>
-                  <p className="text-sm text-foreground/80 leading-relaxed">{explanation.verseIntroduction}</p>
+                  <p className="text-sm text-foreground/80 leading-relaxed">{introduction}</p>
                 </Section>
               )}
               {/* Explanation */}
@@ -137,11 +151,11 @@ export default function VerseExplanationDrawer({
                 </Section>
               )}
               {/* Background */}
-              {(explanation.backgroundAuthor || explanation.backgroundBook || explanation.backgroundContext) && (
+              {(author || book || context) && (
                 <Section icon={Layers} label={tt("Background")}>
-                  {explanation.backgroundAuthor && <><SubLabel label={tt("Author")} /><p className="text-sm text-foreground/80">{explanation.backgroundAuthor}</p></>}
-                  {explanation.backgroundBook && <><SubLabel label={tt("Book")} /><p className="text-sm text-foreground/80">{explanation.backgroundBook}</p></>}
-                  {explanation.backgroundContext && <><SubLabel label={tt("Context")} /><p className="text-sm text-foreground/80">{explanation.backgroundContext}</p></>}
+                  {author && <><SubLabel label={tt("Author")} /><p className="text-sm text-foreground/80">{author}</p></>}
+                  {book && <><SubLabel label={tt("Book")} /><p className="text-sm text-foreground/80">{book}</p></>}
+                  {context && <><SubLabel label={tt("Context")} /><p className="text-sm text-foreground/80">{context}</p></>}
                 </Section>
               )}
               {/* Strong's Word Study */}
@@ -153,6 +167,7 @@ export default function VerseExplanationDrawer({
                       const definition = ws.customDefinition || ws.definition;
                       return (
                         <div key={i} className="p-3 rounded-lg bg-muted/30 border border-border/50">
+                          {ws.alignment === "related" && <SubLabel label={tt("Related term")} />}
                           <div className="flex items-center gap-2 mb-1">
                             <span dir="auto" translate={ws.displaySurfaceText ? "no" : undefined} className="text-sm font-bold text-foreground">{wordStudyLabel(ws)}</span>
                             {strongs && <span translate="no" dir="ltr" className="text-[10px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded">{strongs}</span>}

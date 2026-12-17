@@ -132,6 +132,7 @@ export function VerseExplanationTable({
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {bibleVersionFullName(item.bibleVersion)}
+                    {item.nkjvPreview && <span className="ml-2 text-primary">· {tt("NKJV preview")}</span>}
                   </div>
                 </div>
                 <Badge

@@ -1,3 +1,4 @@
+import { useActiveBible } from "@/services/activeBible";
 // useUserDevotions — all state + helpers for the user-facing daily devotion page
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -9,6 +10,7 @@ import type { DailyDevotionDetailData } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 export function useUserDevotions() {
+  const bibleVersion = useActiveBible();
   const { t, isRtl } = useLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -18,16 +20,26 @@ export function useUserDevotions() {
   const [liked, setLiked] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const revision = useRef(0);
   const loadDevotion = useCallback(async (isRefresh = false) => {
+    const request = ++revision.current;
     if (isRefresh) setRefreshing(true); else setLoading(true);
     try {
-      const res = await sendPostRequest("bible", "get-todays-devotion", {});
+      const res = await sendPostRequest("bible", "get-todays-devotion", { bibleVersion });
+      if (request !== revision.current) return;
       if (res?.returnCode === 200 && res?.returnData) setDevotion(res.returnData);
       else toast({ title: tt("No devotion available today"), variant: "destructive" });
-    } catch { toast({ title: tt("Failed to load devotion"), variant: "destructive" }); }
-    finally { setLoading(false); setRefreshing(false); }
-  }, [toast]);
-  useEffect(() => { loadDevotion(); }, [loadDevotion]);
+    } catch {
+      if (request === revision.current) toast({ title: tt("Failed to load devotion"), variant: "destructive" });
+    } finally {
+      if (request === revision.current) { setLoading(false); setRefreshing(false); }
+    }
+  }, [toast, bibleVersion]);
+  useEffect(() => {
+    setDevotion(null);
+    loadDevotion();
+    return () => { revision.current++; };
+  }, [loadDevotion]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
