@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { TOKEN_KEY } from "@/services/api";
+import { useActiveBible } from "@/services/activeBible";
 import { adminApi } from "../services/adminApi";
 import {
   discardVerseExplanationPrefetch,
@@ -31,6 +32,9 @@ type ListSnapshot = {
     search: string;
     bookName: string;
     chapter: string;
+    verseNumber: string;
+    bibleVersion: string;
+    readerVersion: string;
     creatorName: string;
   };
   listRevision?: string;
@@ -45,6 +49,7 @@ export function useVerseExplanationList(
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
+  const readerVersion = useActiveBible();
   const restore = location.state as (VerseExplanationListRestoreState & {
     savedExplanation?: VerseExplanationListItem;
   }) | null;
@@ -52,6 +57,7 @@ export function useVerseExplanationList(
   const [snapshot] = useState(() =>
     lastListVisit?.locationKey === location.key &&
     lastListVisit?.token === localStorage.getItem(TOKEN_KEY) &&
+    lastListVisit.filters.readerVersion === readerVersion &&
     lastListVisit.data.pageSize === pageSize
       ? lastListVisit
       : null,
@@ -74,6 +80,8 @@ export function useVerseExplanationList(
   const [searchInput, setSearchInput] = useState(search);
   const [bookName, setBookName] = useState(snapshot?.filters.bookName ?? "");
   const [chapter, setChapter] = useState(snapshot?.filters.chapter ?? "");
+  const [verseNumber, setVerseNumber] = useState(snapshot?.filters.verseNumber ?? "");
+  const [bibleVersion, setBibleVersion] = useState(snapshot?.filters.bibleVersion ?? readerVersion);
   const [creatorName, setCreatorName] = useState(
     snapshot?.filters.creatorName ?? "",
   );
@@ -83,6 +91,8 @@ export function useVerseExplanationList(
     search,
     bookName,
     chapter,
+    verseNumber,
+    bibleVersion,
     creatorName,
     pageSize,
   ]);
@@ -112,6 +122,9 @@ export function useVerseExplanationList(
     const startedAt = performance.now();
     setLoading(true);
     setLoadError(null);
+    if (loadedList.current && loadedList.current.filterKey !== filterKey) {
+      setData({ items: [], totalCount: 0, page: 1, pageSize, totalPages: 0 });
+    }
     const load = async () => {
       try {
         const previousList = loadedList.current;
@@ -129,6 +142,8 @@ export function useVerseExplanationList(
             search: search || undefined,
             bookName: bookName || undefined,
             chapter: chapter || undefined,
+            verseNumber: verseNumber || undefined,
+            bibleVersion: bibleVersion || undefined,
             creatorName: creatorName.trim() || undefined,
           },
         );
@@ -227,6 +242,8 @@ export function useVerseExplanationList(
     search,
     bookName,
     chapter,
+    verseNumber,
+    bibleVersion,
     creatorName,
     revision,
     filterKey,
@@ -257,11 +274,24 @@ export function useVerseExplanationList(
     setBookName(value);
     // Chapter choices belong to the selected book, like the Add Explanation form.
     setChapter("");
+    setVerseNumber("");
     setPage(1);
   }, []);
 
   const changeChapter = useCallback((value: string) => {
     setChapter(value);
+    setVerseNumber("");
+    setPage(1);
+  }, []);
+
+  const changeVerse = useCallback((value: string) => {
+    setVerseNumber(value);
+    setPage(1);
+  }, []);
+
+  const changeVersion = useCallback((value: string) => {
+    setBibleVersion(value);
+    setVerseNumber("");
     setPage(1);
   }, []);
 
@@ -273,11 +303,13 @@ export function useVerseExplanationList(
   const clearFilters = useCallback(() => {
     setBookName("");
     setChapter("");
+    setVerseNumber("");
+    setBibleVersion(readerVersion);
     setCreatorName("");
     setSearchInput("");
     setSearch("");
     setPage(1);
-  }, []);
+  }, [readerVersion]);
 
   const deleteItem = useCallback(
     async (item: VerseExplanationListItem) => {
@@ -327,7 +359,7 @@ export function useVerseExplanationList(
           locationKey: location.key,
           token,
           data,
-          filters: { search, bookName, chapter, creatorName },
+          filters: { search, bookName, chapter, verseNumber, bibleVersion, readerVersion, creatorName },
           listRevision: list.revision,
           nextCursor: list.nextCursor,
           scrollTop: scrollRoot?.scrollTop ?? window.scrollY,
@@ -352,6 +384,9 @@ export function useVerseExplanationList(
       search,
       bookName,
       chapter,
+      verseNumber,
+      bibleVersion,
+      readerVersion,
       creatorName,
     ],
   );
@@ -390,6 +425,9 @@ export function useVerseExplanationList(
       deleting,
       bookName,
       chapter,
+      verseNumber,
+      bibleVersion,
+      readerVersion,
       creatorName,
       restoreId: restore?.restoreId ?? null,
       restoreIndex: restore?.restoreIndex ?? null,
@@ -405,6 +443,8 @@ export function useVerseExplanationList(
       goBack,
       setBookName: changeBook,
       setChapter: changeChapter,
+      setVerseNumber: changeVerse,
+      setBibleVersion: changeVersion,
       setCreatorName: changeCreatorName,
       clearFilters,
     },

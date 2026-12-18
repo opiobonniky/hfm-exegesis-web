@@ -146,13 +146,18 @@ export function VerseExplanationsPageContent() {
             placeholder={tt("Search by book, text, or name")}
             onClear={h.clearFilters}
             clearDisabled={
-              !h.search && !h.bookName && !h.chapter && !h.creatorName
+              !h.search && !h.bookName && !h.chapter && !h.verseNumber && !h.creatorName && h.bibleVersion === h.readerVersion
             }
           />
           <VerseExplanationFilters
             showClear={false}
             bookName={h.bookName}
             chapter={h.chapter}
+            verseNumber={h.verseNumber}
+            bibleVersion={h.bibleVersion}
+            readerVersion={h.readerVersion}
+            onVerseChange={h.setVerseNumber}
+            onVersionChange={h.setBibleVersion}
             creatorName={h.creatorName}
             onBookChange={h.setBookName}
             onChapterChange={h.setChapter}
@@ -178,7 +183,7 @@ export function VerseExplanationsPageContent() {
             icon={<Lightbulb className="w-12 h-12" />}
             title={tt("No explanations found")}
             description={
-              h.search || h.bookName || h.chapter || h.creatorName
+              h.search || h.bookName || h.chapter || h.creatorName || h.bibleVersion
                 ? tt("No results for the current search or filters")
                 : undefined
             }

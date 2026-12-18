@@ -22,6 +22,32 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it("defaults to the reader edition and resets dependent verse choices without changing the reader", async () => {
+  localStorage.setItem("active_bible_edition", "BSB");
+  try {
+    const { result } = renderHook(useVerseExplanationList);
+    await waitFor(() => expect(result.current.data.loading).toBe(false));
+    expect(mocks.request.mock.calls[0][2].bibleVersion).toBe("Berean");
+    act(() => result.current.actions.setBookName("1 Kings"));
+    act(() => result.current.actions.setChapter("22"));
+    act(() => result.current.actions.setVerseNumber("52"));
+    expect(mocks.request).toHaveBeenLastCalledWith("bible", "get-admin-verses-explanations",
+      expect.objectContaining({ bookName: "1 Kings", chapter: "22", verseNumber: "52", page: 1 }));
+    act(() => result.current.actions.setChapter("1"));
+    expect(result.current.data.verseNumber).toBe("");
+    act(() => result.current.actions.setBibleVersion("KJV"));
+    expect(mocks.request.mock.lastCall?.[2].bibleVersion).toBe("KJV");
+    act(() => result.current.actions.setBibleVersion(""));
+    expect(mocks.request.mock.lastCall?.[2].bibleVersion).toBeUndefined();
+    act(() => result.current.actions.clearFilters());
+    await waitFor(() => expect(result.current.data.loading).toBe(false));
+    expect(result.current.data.bibleVersion).toBe("Berean");
+    expect(localStorage.getItem("active_bible_edition")).toBe("BSB");
+  } finally {
+    localStorage.removeItem("active_bible_edition");
+  }
+});
+
 it("sends book, chapter and author filters and resets to the first page", async () => {
   const { result } = renderHook(useVerseExplanationList);
   await waitFor(() => expect(result.current.data.loading).toBe(false));

@@ -38,6 +38,12 @@ function renderTable(itemOverride: Partial<VerseExplanationListItem> = {}, handl
   );
 }
 
+it('shows only the saved edition even if a legacy response advertises NKJV preview', () => {
+  renderTable({ bibleVersion: 'BSB', nkjvPreview: true });
+  expect(screen.getByText('Berean Standard Bible')).toBeInTheDocument();
+  expect(screen.queryByText(/NKJV/)).toBeNull();
+});
+
 it('shows the creator name and created date at the bottom of the card', () => {
   renderTable();
   expect(screen.getAllByText(/Created by:/).length).toBeGreaterThan(0);

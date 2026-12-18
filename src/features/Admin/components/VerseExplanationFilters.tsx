@@ -5,12 +5,20 @@ import { BIBLE_BOOK_CHAPTERS } from "@/features/Bible/constants";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { bibleApi, type Translation } from "@/services/bibleApi";
+import { editionKey } from "@/hooks/useBibleEditions";
+import { bibleVersionFullName } from "../utils";
 import { cn } from "@/lib/utils";
 
 export function VerseExplanationFilters({
   bookName,
   chapter,
+  bibleVersion = "",
+  readerVersion = "Berean",
+  verseNumber = "",
+  onVersionChange,
+  onVerseChange,
   creatorName,
   onBookChange,
   onChapterChange,
@@ -26,6 +34,11 @@ export function VerseExplanationFilters({
 }: {
   bookName: string;
   chapter: string;
+  bibleVersion?: string;
+  readerVersion?: string;
+  verseNumber?: string;
+  onVersionChange?: (value: string) => void;
+  onVerseChange?: (value: string) => void;
   creatorName: string;
   onBookChange: (value: string) => void;
   onChapterChange: (value: string) => void;
@@ -41,7 +54,31 @@ export function VerseExplanationFilters({
   showClear?: boolean;
   children?: ReactNode;
 }) {
-  const hasFilters = Boolean(bookName || chapter || creatorName || hasAdditionalFilters || search?.value);
+  const hasFilters = Boolean(bookName || chapter || verseNumber || creatorName || hasAdditionalFilters ||
+    search?.value || (onVersionChange && bibleVersion !== readerVersion));
+  const [catalog, setCatalog] = useState<Translation[]>([]);
+  const [verses, setVerses] = useState<string[] | null>(null);
+  const edition = bibleVersion || readerVersion;
+  useEffect(() => {
+    if (!onVersionChange) return;
+    let active = true;
+    bibleApi.getTranslations().then(rows => { if (active) setCatalog(rows); }).catch(() => {});
+    return () => { active = false; };
+  }, [onVersionChange]);
+  useEffect(() => {
+    setVerses(null);
+    if (!onVerseChange || !bookName || !chapter) return;
+    let active = true;
+    bibleApi.getVerses(edition, bookName, Number(chapter)).then(result => {
+      if (active) setVerses(result.verses.map(row => String(row.verseNumber)));
+    }).catch(() => { if (active) setVerses([]); });
+    return () => { active = false; };
+  }, [edition, bookName, chapter, onVerseChange]);
+  const versions = new Map([readerVersion, "Berean"].map(id => [id, bibleVersionFullName(id)]));
+  for (const row of catalog) {
+    const id = editionKey(row.id);
+    versions.set(id, id === "Berean" ? bibleVersionFullName(id) : row.name || id);
+  }
   const chapterCount =
     BIBLE_BOOK_CHAPTERS[bookName as keyof typeof BIBLE_BOOK_CHAPTERS] || 0;
 
@@ -65,7 +102,9 @@ export function VerseExplanationFilters({
           </div>
         </div>
       )}
-      <div className={cn("items-end gap-3", search
+      <div className={cn("items-end gap-3", onVersionChange
+        ? "grid grid-cols-2 lg:grid-cols-[1.65fr_1fr_0.6fr_0.6fr_1.3fr]"
+        : search
         ? "grid grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.65fr)_minmax(0,1fr)]"
         : "flex flex-wrap")}>
       {search && (
@@ -78,7 +117,16 @@ export function VerseExplanationFilters({
           </span>
         </label>
       )}
-      <div className={cn("space-y-1.5", search ? "min-w-0" : "min-w-[200px] flex-1")}>
+      {onVersionChange && <div className="min-w-0 space-y-1.5">
+        <div className="text-xs font-medium text-muted-foreground">{tt("Bible version")}</div>
+        <Combobox ariaLabel={tt("Filter by Bible version")} value={bibleVersion}
+          onChange={onVersionChange} width="w-full" popoverWidth="w-80"
+          placeholder={tt("All versions")} searchPlaceholder={tt("Search Bible editions...")}
+          options={[{ value: "", label: tt("All versions") }, ...Array.from(versions, ([value, name]) => ({
+            value, label: value === "Berean" ? `BSB — ${name}` : name,
+          }))]} />
+      </div>}
+      <div className={cn("space-y-1.5", search || onVersionChange ? "min-w-0" : "min-w-[200px] flex-1")}>
         <div className="text-xs font-medium text-muted-foreground">{tt("Book")}</div>
         <Combobox
           ariaLabel={tt("Filter by book")}
@@ -94,7 +142,7 @@ export function VerseExplanationFilters({
         />
       </div>
 
-      <div className={cn("space-y-1.5", search ? "min-w-0" : "w-40")}>
+      <div className={cn("space-y-1.5", search || onVersionChange ? "min-w-0" : "w-40")}>
         <div className="text-xs font-medium text-muted-foreground">{tt("Chapter")}</div>
         <Combobox
           ariaLabel={tt("Filter by chapter")}
@@ -105,14 +153,22 @@ export function VerseExplanationFilters({
             value: String(index + 1),
             label: String(index + 1),
           }))}
-          placeholder={bookName ? tt("All chapters") : tt("Select Book")}
+          placeholder={onVerseChange ? tt("All") : bookName ? tt("All chapters") : tt("Select Book")}
           searchPlaceholder={tt("Search chapters...")}
           width="w-full"
         />
       </div>
 
+      {onVerseChange && <div className="min-w-0 space-y-1.5">
+        <div className="text-xs font-medium text-muted-foreground">{tt("Verse")}</div>
+        <Combobox ariaLabel={tt("Filter by verse")} value={verseNumber} onChange={onVerseChange}
+          disabled={!chapter || !verses?.length} width="w-full"
+          options={(verses || []).map(value => ({ value, label: value }))}
+          placeholder={!chapter || verses?.length ? tt("All") : !verses ? tt("Loading…") : tt("None")}
+          searchPlaceholder={tt("Search verses...")} />
+      </div>}
       {showCreatorField && <label className={cn("block space-y-1.5 text-xs font-medium text-muted-foreground",
-        search ? "col-span-2 min-w-0 lg:col-span-1" : "min-w-[220px] flex-1")}>
+        search || onVersionChange ? "col-span-2 min-w-0 lg:col-span-1" : "min-w-[220px] flex-1")}>
         {searchLabel || tt("Created by / Updated by")}
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
