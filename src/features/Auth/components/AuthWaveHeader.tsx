@@ -28,7 +28,7 @@ export function AuthWaveHeader({ tools, back, recovery = false }: {
         : <button type="button" onClick={back.onClick} className={backClass} aria-label={tt("Back")}><ChevronLeft className="size-5 rtl:rotate-180" /></button>)}
       {tools && <div className="absolute end-4 top-3 z-10">{tools}</div>}
       <Link to="/" className={cn(
-        "relative grid place-items-center rounded-full bg-white shadow-md focus-visible:ring-2 focus-visible:ring-ring [@media(max-height:530px)]:size-[4.25rem]",
+        "relative grid place-items-center rounded-full bg-white shadow-md focus-visible:ring-2 focus-visible:ring-ring dark:bg-slate-100 [@media(max-height:530px)]:size-[4.25rem]",
         recovery ? "size-24 sm:size-28" : "size-28 sm:size-36",
       )}>
         <img src={logo} alt={APP_NAME} className="absolute inset-[13%] size-[74%] object-contain" />

@@ -70,7 +70,7 @@ function ReferenceRow({ row, version, onChange, onRemove, showCommentary, error,
       <Textarea value={row.referenceText} onChange={e => { setAutoFill(false); onChange({ referenceText: e.target.value }); }}
         disabled={!row.bookName || !row.chapter || !row.verseNumber || preview.loading} rows={3} className="resize-y font-serif"
         placeholder={preview.loading ? tt('Loading…') : tt('Select a passage to fill its text.')} /></label>
-    {!row.bookName && row.referenceText && <p className="text-xs text-amber-600">{tt('Legacy text preserved. Select its passage before editing the quotation.')}</p>}
+    {!row.bookName && row.referenceText && <p className="text-xs text-amber-600 dark:text-amber-400">{tt('Legacy text preserved. Select its passage before editing the quotation.')}</p>}
     {error && (revealErrors || touched) && <p role="alert" className="text-xs text-destructive">{tt(error)}</p>}
     {(showCommentary || row.commentary) && <label className="block space-y-1 text-xs font-medium">{tt('Commentary')}<Textarea value={row.commentary || ''} rows={3} maxLength={8000} onChange={e => onChange({ commentary: e.target.value })} /></label>}
   </div>;

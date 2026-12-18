@@ -124,6 +124,7 @@ export function DatePicker(props: DatePickerProps) {
           <Calendar
             mode="single"
             selected={selected}
+            defaultMonth={selected}
             onSelect={handleSelect}
             disabled={disabledDays}
             required
