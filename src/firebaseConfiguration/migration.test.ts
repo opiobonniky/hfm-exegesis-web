@@ -51,7 +51,8 @@ describe("Firebase web migration", () => {
     const registrationHook = readProjectFile("src/features/Auth/hooks/useGoogleRegisterPage.ts");
     const authContext = readProjectFile("src/contexts/AuthContext.tsx");
 
-    expect(loginHook).toContain("await createGoogleRedirect()");
+    expect(loginHook).toContain("await createGoogleRedirect(signedInState)");
+    expect(loginHook).toContain("window.location.assign(uri)");
     expect(loginHook).toContain("finishGoogleRedirect()");
     expect(loginHook).not.toContain("getRedirectResult");
     expect(loginHook).not.toContain("signInWithRedirect");

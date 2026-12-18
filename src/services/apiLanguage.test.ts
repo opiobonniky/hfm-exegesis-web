@@ -30,7 +30,7 @@ describe('web prose translation boundary', () => {
   it('requests localized verse word-study headings even without an installed UI dictionary', async () => {
     await getVerseExplanation('Ecclesiastes', 4, 6, 'hi');
     expect(JSON.parse(adapter.mock.calls[0][0].data)).toEqual({
-      bookName: 'Ecclesiastes', chapter: 4, verseNumber: 6, lang: 'hi',
+      bookName: 'Ecclesiastes', chapter: 4, verseNumber: 6, bibleVersion: 'Berean', lang: 'hi',
     });
   });
 

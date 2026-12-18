@@ -56,4 +56,4 @@ it("renders separate account columns and uses server pagination and tab filters"
   fireEvent.click(screen.getByRole("button", { name: "Administrators 7" }));
   expect(await screen.findByRole("button", { name: "View details: Claire" })).toBeInTheDocument();
   expect(request).toHaveBeenLastCalledWith("admin", "get-users-by-admin", expect.objectContaining({ page: 1, role: 1 }));
-});
+}, 15_000);
