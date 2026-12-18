@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Combobox } from "@/components/ui/combobox";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import type { Covenant } from "@/hooks/useSearch";
 
@@ -20,11 +21,9 @@ export default function SearchFilters({ bookFilter, onBookFilterChange, books, c
           </button>
         ))}
       </div>
-      <select aria-label={tt("Filter books")} value={bookFilter} onChange={event => onBookFilterChange(event.target.value)}
-        className="h-9 min-w-32 flex-1 rounded-lg border border-border bg-background px-2 text-xs text-foreground">
-        <option value="">{tt("All Books")}</option>
-        {books.map(book => <option key={book} value={book}>{tt(book)}</option>)}
-      </select>
+      <Combobox ariaLabel={tt("Filter books")} value={bookFilter} onChange={onBookFilterChange} clearable={false}
+        placeholder={tt("All Books")} width="min-w-32 flex-1" className="h-9 text-xs"
+        options={[{ value: "", label: tt("All Books") }, ...books.map(book => ({ value: book, label: tt(book) }))]} />
     </>
   );
 }

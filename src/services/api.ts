@@ -203,6 +203,10 @@ export const sendPostRequest = async <T = any>(
 ): Promise<GenericResponse<T>> => {
   const guestResult = options.authorizationToken ? null : guestRequestResult(controller, request);
   if (guestResult) return guestResult as GenericResponse<T>;
+  const measure = controller === "bible" && [
+    "get-verse-explanation-for-edit", "add-verse-explanation", "get-admin-verses-explanations",
+  ].includes(request);
+  const startedAt = measure ? performance.now() : 0;
   try {
     const lang = getRequestLanguage();
     const headers: Record<string, string> = options.authorizationToken
@@ -230,6 +234,12 @@ export const sendPostRequest = async <T = any>(
     const serverCode = serverResponse?.returnCode ?? serverResponse?.status;
     console.error(`❌ POST ${controller}/${request} failed`, serverMessage);
     return { returnCode: serverCode || 500, returnMessage: serverMessage, success: false };
+  } finally {
+    if (measure) {
+      const name = `api.bible.${request}`;
+      performance.clearMeasures?.(name);
+      performance.measure?.(name, { start: startedAt });
+    }
   }
 };
 

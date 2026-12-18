@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Heart } from "lucide-react";
 import { RELATIONSHIP_OPTIONS } from "../constants";
 import type { ExtendedProfileData } from "../hooks/useExtendedProfilePage";
@@ -30,12 +30,9 @@ export function EmergencyContactSection({ form, updateField }: Props) {
         </div>
         <div className="space-y-2">
           <Label>{tt("Relationship")}</Label>
-          <Select value={form.emergencyContactRelationship} onValueChange={(v) => updateField("emergencyContactRelationship", v)}>
-            <SelectTrigger><SelectValue placeholder={tt("Select relationship")} /></SelectTrigger>
-            <SelectContent>
-              {RELATIONSHIP_OPTIONS.map((r) => (<SelectItem key={r} value={r}>{r}</SelectItem>))}
-            </SelectContent>
-          </Select>
+          <Combobox value={form.emergencyContactRelationship} onChange={v => updateField("emergencyContactRelationship", v)}
+            ariaLabel={tt("Relationship")} placeholder={tt("Select relationship")} width="w-full" clearable={false}
+            options={RELATIONSHIP_OPTIONS.map(value => ({ value, label: value }))} />
         </div>
       </CardContent>
     </Card>

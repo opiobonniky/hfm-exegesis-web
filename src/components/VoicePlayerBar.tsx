@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ComponentPropsWithoutRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import {
   Volume2,
   VolumeX,
@@ -10,12 +10,7 @@ import {
   Repeat1,
   X,
 } from "lucide-react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Input } from "@/components/ui/input";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/languages/languageProvider";
 import type { TTSVoice } from "@/services/ttsService";
@@ -113,8 +108,6 @@ export default function VoicePlayerBar({
   onVoiceChange,
   extraControls,
 }: VoicePlayerBarProps) {
-  const [showVoicePicker, setShowVoicePicker] = useState(false);
-  const [voiceSearch, setVoiceSearch] = useState("");
   const { t, lang } = useLanguage();
 
   return (
@@ -205,70 +198,21 @@ export default function VoicePlayerBar({
             </ControlBtn>
 
             {/* Voice */}
-            <Popover
-              open={showVoicePicker}
-              onOpenChange={(open) => {
-                setShowVoicePicker(open);
-                if (!open) setVoiceSearch("");
-              }}
-            >
-              <PopoverTrigger asChild>
-                <ControlBtn title={selectedVoice ? localizeVoiceName(selectedVoice.name, lang) : tt("Voice")}>
-                  <Volume2 className="w-4 h-4" />
-                </ControlBtn>
-              </PopoverTrigger>
-              <PopoverContent align="center" side="top" className="w-64 p-1">
-                <div className="p-1.5 border-b border-border/40 mb-1">
-                  <Input
-                    placeholder={tt("Search voices…")}
-                    value={voiceSearch}
-                    onChange={(e) => setVoiceSearch(e.target.value)}
-                    className="h-7 text-xs"
-                    autoFocus
-                  />
-                </div>
-                <div className="max-h-48 overflow-y-auto">
-                  {(() => {
-                    const query = voiceSearch.trim().toLocaleLowerCase(lang);
-                    const filtered = voices.filter(voice => [
-                      voice.name, voice.voiceId, voice.category ?? "",
-                      localizeVoiceName(voice.name, lang),
-                      localizeVoiceMetadata(voice.category ?? "Neural", lang),
-                    ].some(value => value.toLocaleLowerCase(lang).includes(query)));
-                    return filtered.length === 0 ? (
-                      <p className="text-xs text-muted-foreground p-2 text-center">{tt("No voices found")}</p>
-                    ) : (
-                      filtered.map((v) => (
-                        <button
-                          key={v.voiceId}
-                          onClick={() => {
-                            onVoiceChange(v);
-                            setShowVoicePicker(false);
-                            setVoiceSearch("");
-                          }}
-                          className={cn(
-                            "w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors",
-                            selectedVoice?.voiceId === v.voiceId
-                              ? "bg-primary/10 text-primary font-medium"
-                              : "text-foreground/80 hover:bg-muted",
-                          )}
-                        >
-                          <span className="block leading-tight" translate="no">{localizeVoiceName(v.name, lang)}</span>
-                          <span className="block text-[10px] text-muted-foreground">
-                            <span translate="no">{localizeVoiceMetadata(v.category || "Neural", lang)}</span>{" "}
-                            {v.source === "edge"
-                              ? tt("(free)")
-                              : v.source === "builtin"
-                                ? tt("(built-in)")
-                                : tt("(cloud)")}
-                          </span>
-                        </button>
-                      ))
-                    );
-                  })()}
-                </div>
-              </PopoverContent>
-            </Popover>
+            <Combobox value={selectedVoice?.voiceId} onChange={id => {
+              const voice = voices.find(item => item.voiceId === id);
+              if (voice) onVoiceChange(voice);
+            }}
+              ariaLabel={tt("Select voice")} placeholder={tt("Voice")} searchPlaceholder={tt("Search voices…")}
+              emptyMessage={tt("No voices found")} clearable={false} translate="no"
+              triggerContent={<Volume2 aria-hidden="true" className="h-4 w-4" />}
+              width="w-9" className="h-9 justify-center rounded-full border-0 bg-transparent p-0"
+              popoverWidth="w-64" align="center" side="top"
+              options={voices.map(voice => {
+                const category = localizeVoiceMetadata(voice.category || "Neural", lang);
+                const source = voice.source === "edge" ? tt("(free)") : voice.source === "builtin" ? tt("(built-in)") : tt("(cloud)");
+                return { value: voice.voiceId, label: localizeVoiceName(voice.name, lang),
+                  description: `${category} ${source}`, keywords: [voice.name, voice.category ?? "", category] };
+              })} />
 
             {/* Skip Back */}
             <ControlBtn

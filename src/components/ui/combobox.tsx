@@ -23,7 +23,9 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 export interface ComboboxOption {
   value: string;
   label: string;
+  description?: string;
   group?: string;
+  keywords?: string[];
 }
 
 interface ComboboxProps {
@@ -33,8 +35,21 @@ interface ComboboxProps {
   placeholder: string;
   searchPlaceholder?: string;
   disabled?: boolean;
+  clearable?: boolean;
   width?: string;
+  className?: string;
+  id?: string;
+  translate?: "yes" | "no";
+  triggerContent?: React.ReactNode;
+  selectedLabel?: string;
+  emptyMessage?: string;
+  popoverWidth?: string;
+  side?: "top" | "bottom";
+  align?: "start" | "center" | "end";
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   ariaLabel?: string;
+  busy?: boolean;
   invalid?: boolean;
 }
 
@@ -43,16 +58,33 @@ export function Combobox({
   value,
   onChange,
   placeholder,
-  searchPlaceholder = "Search...",
+  searchPlaceholder = tt("Search..."),
   disabled = false,
+  clearable = true,
   width = "w-[180px]",
+  className,
+  id,
+  translate,
+  triggerContent,
+  selectedLabel,
+  emptyMessage = tt("No results found."),
+  popoverWidth = "w-[var(--radix-popover-trigger-width)]",
+  side,
+  align = "start",
+  open: controlledOpen,
+  onOpenChange,
   ariaLabel,
+  busy,
   invalid = false,
 }: ComboboxProps) {
-  const [open, setOpen] = React.useState(false);
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next: boolean) => {
+    setInternalOpen(next);
+    onOpenChange?.(next);
+  };
 
-  const selectedLabel =
-    options.find((opt) => opt.value === value)?.label ?? placeholder;
+  const label = selectedLabel ?? options.find(opt => opt.value === value)?.label ?? placeholder;
 
   const groupedOptions = React.useMemo(() => {
     const groups = new Map<string, ComboboxOption[]>();
@@ -69,45 +101,58 @@ export function Combobox({
       <PopoverTrigger asChild>
         <Button
           type="button"
+          id={id}
+          translate={translate}
           variant="outline"
           role="combobox"
           aria-label={ariaLabel}
           aria-expanded={open}
           aria-invalid={invalid || undefined}
+          aria-busy={busy || undefined}
           className={cn(
-            "justify-between text-left truncate",
+            "min-w-0 justify-between text-start",
+            translate === "no" && "notranslate",
             invalid && "border-destructive focus-visible:ring-destructive",
             width,
+            className,
           )}
           disabled={disabled}
         >
-          {selectedLabel}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          {triggerContent ?? <>
+            <span className="truncate">{label}</span>
+            <ChevronsUpDown aria-hidden="true" className="ms-2 h-4 w-4 shrink-0 opacity-50" />
+          </>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={cn("p-0", width)}>
+      <PopoverContent side={side} align={align} translate={translate} aria-label={ariaLabel || placeholder}
+        className={cn("min-w-32 max-w-[calc(100vw-1rem)] p-0", translate === "no" && "notranslate", popoverWidth)}>
         <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
           <CommandList>
-            <CommandEmpty>{tt("No results found.")}</CommandEmpty>
+            <CommandEmpty>{emptyMessage}</CommandEmpty>
             {groupedOptions.map(([groupName, groupItems]) => (
               <CommandGroup key={groupName} heading={groupName === "General" ? undefined : groupName}>
                 {groupItems.map((opt) => (
                   <CommandItem
                     key={opt.value}
                     value={`${groupName} ${opt.label} ${opt.value}`}
+                    keywords={opt.description ? [opt.description, ...(opt.keywords ?? [])] : opt.keywords}
                     onSelect={() => {
-                      onChange(opt.value === value ? "" : opt.value);
+                      if (opt.value !== value) onChange(opt.value);
+                      else if (clearable) onChange("");
                       setOpen(false);
                     }}
                   >
                     <Check
                       className={cn(
-                        "mr-2 h-4 w-4",
+                        "me-2 h-4 w-4",
                         value === opt.value ? "opacity-100" : "opacity-0",
                       )}
                     />
-                    {opt.label}
+                    <span className="min-w-0">
+                      <span className="block">{opt.label}</span>
+                      {opt.description && <span className="block text-xs text-muted-foreground">{opt.description}</span>}
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>

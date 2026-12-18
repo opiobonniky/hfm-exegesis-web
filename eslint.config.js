@@ -23,4 +23,17 @@ export default tseslint.config({ ignores: ["dist/**", "storybook-static/**", "te
     "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     "@typescript-eslint/no-unused-vars": "off",
   },
+}, {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: ["**/*.test.*", "**/*.stories.*"],
+  rules: {
+    "no-restricted-syntax": ["error", {
+      selector: "JSXOpeningElement[name.name='select']",
+      message: "Use the shared searchable Combobox from @/components/ui/combobox.",
+    }],
+    "no-restricted-imports": ["error", {
+      paths: ["@radix-ui/react-select", "@/components/ui/select"],
+      patterns: [{ group: ["**/ui/select"], message: "Use the shared searchable Combobox." }],
+    }],
+  },
 }, storybook.configs["flat/recommended"]);

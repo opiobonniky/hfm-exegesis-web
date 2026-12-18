@@ -253,7 +253,7 @@ it('sends only the reference and original edit identity when moving a saved expl
   vi.useFakeTimers();
   await act(async () => { await result.current.actions.handleSave(); });
   expect(mocks.post).toHaveBeenLastCalledWith('bible', 'add-verse-explanation', {
-    id: 44, sharedStudyVersion: 7, bookName: 'Genesis', chapter: 3, verseNumber: 18, verseEnd: null, referenceOnly: true,
+    id: 44, sharedStudyVersion: 7, bookName: 'Genesis', chapter: 3, verseNumber: 18, verseEnd: null, referenceOnly: true, compactResponse: true,
   }, { timeout: 40000 });
 });
 
@@ -388,7 +388,6 @@ it('creates a range explanation and validates its required reference and study r
   expect(mocks.post.mock.calls.at(-1)![2].crossReferences).toEqual([
     expect.objectContaining({ bookName: 'Romans', chapter: 5, verseNumber: 1 }),
   ]);
-  act(() => vi.advanceTimersByTime(500));
   expect(mocks.navigate).toHaveBeenCalledWith('/admin/verse-explanations');
   act(() => result.current.actions.updateField('bookName', 'Exodus'));
   expect(result.current.data.form.chapter).toBe('');

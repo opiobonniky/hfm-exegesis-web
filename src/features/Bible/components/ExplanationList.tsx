@@ -12,13 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 
 import type { VerseExplanation } from "../types";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -136,18 +130,9 @@ export default function ExplanationList({
             onChange={(e) => onSearchChange(e.target.value)}
           />
         </div>
-        <Select value={bookFilter} onValueChange={onBookFilterChange}>
-          <SelectTrigger className="w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            {BIBLE_BOOKS.map((b) => (
-              <SelectItem key={b} value={b}>
-                {tt(b)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox value={bookFilter} onChange={onBookFilterChange} ariaLabel={tt("Filter books")}
+          placeholder={tt("Select book")} width="w-44" clearable={false}
+          options={BIBLE_BOOKS.map(value => ({ value, label: tt(value) }))} />
       </div>
       {/* List */}
       <div className="space-y-3">

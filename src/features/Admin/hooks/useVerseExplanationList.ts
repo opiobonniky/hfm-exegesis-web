@@ -45,8 +45,10 @@ export function useVerseExplanationList(
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const restore = (location.state ||
-    null) as VerseExplanationListRestoreState | null;
+  const restore = location.state as (VerseExplanationListRestoreState & {
+    savedExplanation?: VerseExplanationListItem;
+  }) | null;
+  const saved = restore?.savedExplanation;
   const [snapshot] = useState(() =>
     lastListVisit?.locationKey === location.key &&
     lastListVisit?.token === localStorage.getItem(TOKEN_KEY) &&
@@ -56,7 +58,7 @@ export function useVerseExplanationList(
   );
   const [data, setData] = useState<PageData>(
     snapshot?.data ?? {
-      items: [],
+      items: saved ? [saved] : [],
       totalCount: 0,
       page: 1,
       pageSize,
@@ -106,19 +108,21 @@ export function useVerseExplanationList(
     if (restoredRequest.current === requestKey) return;
     restoredRequest.current = null;
     let active = true;
+    let previewRetry: ReturnType<typeof setTimeout> | undefined;
     const startedAt = performance.now();
     setLoading(true);
     setLoadError(null);
     const load = async () => {
       try {
         const previousList = loadedList.current;
-        const res = await adminApi.request(
+        const fetchPage = () => adminApi.request(
           "bible",
           "get-admin-verses-explanations",
           {
             page,
             pageSize,
             listPreview: true,
+            allowSourceFallback: true,
             cursorPagination: true,
             ...(page > 1 &&
               previousList?.nextCursor && { cursor: previousList.nextCursor }),
@@ -128,6 +132,7 @@ export function useVerseExplanationList(
             creatorName: creatorName.trim() || undefined,
           },
         );
+        const res = await fetchPage();
         if (!active) return;
         const rd = res?.returnData || res?.data;
         if (
@@ -180,15 +185,33 @@ export function useVerseExplanationList(
             totalPages,
           };
         });
+        if (rd.previewPending === true) {
+          previewRetry = setTimeout(async () => {
+            try {
+              const retry = await fetchPage();
+              const localized = retry?.returnData || retry?.data;
+              if (!active || (retry?.returnCode ?? retry?.status) !== 200 ||
+                  localized?.previewPending || localized?.listRevision !== listRevision ||
+                  !Array.isArray(localized?.explanations)) return;
+              const previews = new Map(
+                (localized.explanations as VerseExplanationListItem[]).map(item => [item.id, item.preview]),
+              );
+              setData(current => ({
+                ...current,
+                items: current.items.map(item => previews.has(item.id) ? { ...item, preview: previews.get(item.id) } : item),
+              }));
+            } catch {
+              // Keep the source previews if the provider is still unavailable.
+            }
+          }, 2500);
+        }
       } catch {
         if (!active) return;
         setLoadError("request");
       } finally {
         if (active) {
-          if (page > 1)
-            performance.measure?.("admin.verse-explanations.page-fetch", {
-              start: startedAt,
-            });
+          performance.clearMeasures?.("admin.verse-explanations.page-fetch");
+          performance.measure?.("admin.verse-explanations.page-fetch", { start: startedAt });
           setLoading(false);
         }
       }
@@ -196,6 +219,7 @@ export function useVerseExplanationList(
     void load();
     return () => {
       active = false;
+      clearTimeout(previewRetry);
     };
   }, [
     page,

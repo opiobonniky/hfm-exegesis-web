@@ -1,7 +1,8 @@
-import { Select, SelectContent, SelectItem, SelectGroup, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
+import { Globe } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { LANGUAGE_NAMES, type Language } from "@/components/languages/type";
 import { getLanguageName } from "@/components/languages/localeUtils";
-import { Check } from "lucide-react";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 interface LanguageSelectorProps {
@@ -9,37 +10,29 @@ interface LanguageSelectorProps {
   onChange: (v: string) => void;
   disabled: boolean;
   className?: string;
+  compact?: boolean;
+  groupLabels?: Partial<Record<keyof typeof LANGUAGE_GROUPS, string>>;
 }
 
-export function LanguageSelector({ value, onChange, disabled, className }: LanguageSelectorProps) {
-  return (
-    <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger className={`notranslate ${className ?? ''}`} translate="no">
-        <SelectValue><span className="font-bold">{LANGUAGE_NAMES[value as Language]}</span></SelectValue>
-      </SelectTrigger>
-      <SelectContent className="notranslate min-w-[140px]" translate="no">
-        {[
-          { label: tt("Primary"), languages: ["en"] as Language[] },
-          { label: tt("European"), languages: ["de", "fr", "es", "pt", "it", "el", "ru"] as Language[] },
-          { label: tt("Indian"), languages: ["hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur", "as", "doi", "kok", "mai", "mni", "or", "sa", "sat", "sd"] as Language[] },
-          { label: tt("Other"), languages: ["ar", "sw", "ne", "fil", "ko"] as Language[] },
-        ].map((group) => (
-          <SelectGroup key={group.label}>
-            <SelectLabel className="text-[9px] font-bold tracking-widest uppercase text-muted-foreground/50">{group.label}</SelectLabel>
-            {group.languages.map((code) => (
-              <SelectItem key={code} value={code} className="py-1 text-[11px]" onClick={() => onChange(code)}>
-                <div className="flex items-center justify-between w-full gap-2">
-                  <div className="flex items-center gap-1 min-w-0">
-                    <span>{LANGUAGE_NAMES[code]}</span>
-                    {code !== "en" && <span className="text-muted-foreground/60 text-[9px]">({getLanguageName(code, "en")})</span>}
-                  </div>
-                  {code === value && <Check className="w-2.5 h-2.5 text-primary shrink-0" />}
-                </div>
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        ))}
-      </SelectContent>
-    </Select>
-  );
+const LANGUAGE_GROUPS = {
+  primary: ["en"],
+  european: ["de", "fr", "es", "pt", "it", "el", "ru"],
+  indian: ["hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "ur", "as", "doi", "kok", "mai", "mni", "or", "sa", "sat", "sd"],
+  other: ["ar", "sw", "ne", "fil", "ko"],
+} satisfies Record<string, Language[]>;
+
+export function LanguageSelector({ value, onChange, disabled, className, compact, groupLabels }: LanguageSelectorProps) {
+  const labels = { primary: tt("Primary"), european: tt("European"), indian: tt("Indian"), other: tt("Other") };
+  return <Combobox value={value} onChange={onChange} disabled={disabled} translate="no" clearable={false}
+    className={cn("font-semibold", compact && "justify-center rounded-full", className)}
+    width={compact ? "w-11" : "w-auto"}
+    triggerContent={compact ? <Globe aria-hidden="true" className="size-[18px]" /> : undefined}
+    ariaLabel={tt("Choose language")} placeholder={LANGUAGE_NAMES[value as Language] ?? tt("Choose language")}
+    searchPlaceholder={tt("Search languages…")}
+    options={(Object.keys(LANGUAGE_GROUPS) as (keyof typeof LANGUAGE_GROUPS)[]).flatMap(group =>
+      LANGUAGE_GROUPS[group].map(code => ({
+        value: code, label: LANGUAGE_NAMES[code], group: groupLabels?.[group] || labels[group],
+        description: code !== "en" ? getLanguageName(code, "en") : undefined,
+      })),
+    )} />;
 }

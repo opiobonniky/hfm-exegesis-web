@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import type { useGoogleRegisterPage } from "../hooks/useGoogleRegisterPage";
 import { RegistrationPhotoPicker } from "./RegistrationPhotoPicker";
@@ -16,7 +17,11 @@ export function GoogleRegisterForm({ model }: { model: ReturnType<typeof useGoog
           <RegistrationPhotoPicker value={p.profilePhoto} onChange={a.setProfilePhoto} disabled={p.loading} />
           <label className="block text-sm font-medium" htmlFor="google-username">{tt("Username")}<input id="google-username" autoComplete="username" value={p.username} onChange={e => a.setUsername(e.target.value.replace(/\s/g, "").toLowerCase())} className={inputClass} /></label>
           <label className="block text-sm font-medium" htmlFor="google-phone">{tt("Phone (optional)")}<input id="google-phone" type="tel" autoComplete="tel" value={p.phoneNumber} onChange={e => a.setPhoneNumber(e.target.value)} className={inputClass} /></label>
-          <label className="block text-sm font-medium" htmlFor="google-gender">{tt("Gender (optional)")}<select id="google-gender" value={p.gender} onChange={e => a.setGender(e.target.value)} className={inputClass}>{["Not Specified", "Male", "Female", "Other"].map(v => <option key={v} value={v}>{tt(v)}</option>)}</select></label>
+          <div className="block text-sm font-medium"><label htmlFor="google-gender">{tt("Gender (optional)")}</label>
+            <Combobox id="google-gender" value={p.gender} onChange={a.setGender} clearable={false}
+              placeholder={tt("Gender (optional)")} width="w-full" className={inputClass}
+              options={["Not Specified", "Male", "Female", "Other"].map(value => ({ value, label: tt(value) }))} />
+          </div>
         </> : <>
           {([false, true] as const).map(confirm => {
             const visible = confirm ? p.showConfirmPassword : p.showPassword;

@@ -1,7 +1,7 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, getCategoryLabel, BOOK_NAMES } from "../constants";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -38,10 +38,9 @@ export function JournalFilterBar({
             </button>
           )}
         </div>
-        <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className={cn(inputCls, "w-full sm:w-44")}><SelectValue placeholder={tt("Category")} /></SelectTrigger>
-          <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{getCategoryLabel(t, c.value)}</SelectItem>)}</SelectContent>
-        </Select>
+        <Combobox value={category} onChange={setCategory} ariaLabel={tt("Category")} placeholder={tt("Category")}
+          width="w-full sm:w-44" className={inputCls} clearable={false}
+          options={CATEGORIES.map(({ value }) => ({ value, label: getCategoryLabel(t, value) }))} />
       </div>
       {showFilters && (
         <div className="bg-card dark:bg-stone-900/80 border border-border dark:border-stone-800 rounded-2xl p-4 mb-4 space-y-3 shadow-sm">
@@ -52,18 +51,17 @@ export function JournalFilterBar({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <p className={labelCls}>{tt("Book")}</p>
-              <Select value={bookName || "all"} onValueChange={(v) => setBookName(v === "all" ? "" : v)}>
-                <SelectTrigger className="h-9 text-xs rounded-xl bg-card dark:bg-stone-900 border-border dark:border-stone-800"><SelectValue placeholder={tt("All books")} /></SelectTrigger>
-                <SelectContent><SelectItem value="all">{tt("All Books")}</SelectItem>{BOOK_NAMES.map((b) => <SelectItem key={b} value={b}>{tt(b)}</SelectItem>)}</SelectContent>
-              </Select>
+              <Combobox value={bookName || "all"} onChange={value => setBookName(value === "all" ? "" : value)}
+                ariaLabel={tt("Book")} placeholder={tt("All books")} width="w-full" className="h-9 text-xs" clearable={false}
+                options={[{ value: "all", label: tt("All Books") }, ...BOOK_NAMES.map(value => ({ value, label: tt(value) }))]} />
             </div>
             {viewMode === "my" && (
               <div>
                 <p className={labelCls}>{tt("Source")}</p>
-                <Select value={source || "all"} onValueChange={(v) => setSource(v === "all" ? "" : v)}>
-                  <SelectTrigger className="h-9 text-xs rounded-xl bg-card dark:bg-stone-900 border-border dark:border-stone-800"><SelectValue placeholder={tt("All sources")} /></SelectTrigger>
-                  <SelectContent><SelectItem value="all">{tt("All Sources")}</SelectItem><SelectItem value="manual">{tt("Manual")}</SelectItem><SelectItem value="exegesis-lab">{tt("Exegesis Lab")}</SelectItem></SelectContent>
-                </Select>
+                <Combobox value={source || "all"} onChange={value => setSource(value === "all" ? "" : value)}
+                  ariaLabel={tt("Source")} placeholder={tt("All sources")} width="w-full" className="h-9 text-xs" clearable={false}
+                  options={[{ value: "all", label: tt("All Sources") }, { value: "manual", label: tt("Manual") },
+                    { value: "exegesis-lab", label: tt("Exegesis Lab") }]} />
               </div>
             )}
             <div>

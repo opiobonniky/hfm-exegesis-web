@@ -60,6 +60,7 @@ const AdminBookPrologues = lazy(() => import("@/features/Admin/pages/AdminBookPr
 const AddBookPrologue = lazy(() => import("@/features/Admin/pages/AddBookPrologue"));
 const BookPrologueEditorRedirect = lazy(() => import("@/features/Admin/pages/BookPrologueEditorRedirect"));
 const AdminVerseExplanations = lazy(() => import("@/features/Admin/pages/AdminVerseExplanations"));
+const AdminBibleDownloads = lazy(() => import("@/features/Admin/pages/AdminBibleDownloads"));
 const DailyVerseDetail = lazy(() => import("@/features/DailyContent/pages/DailyVerseDetail"));
 const DailyDevotionDetail = lazy(() => import("@/features/DailyContent/pages/DailyDevotionDetail"));
 const DailyExegesisDetail = lazy(() => import("@/features/DailyContent/pages/DailyExegesisDetail"));
@@ -584,6 +585,14 @@ const routeConfigs = {
     requiresLayout: true,
     title: tt("Verse Explanations Manager"),
   },
+  adminBibleDownloads: {
+    path: "/admin/bible-downloads",
+    component: AdminBibleDownloads,
+    adminOnly: true,
+    isProtected: true,
+    requiresLayout: true,
+    title: tt("Bible Downloads"),
+  },
   adminLabStudies: {
     path: "/admin/lab-studies",
     component: AdminLabStudies,
@@ -669,6 +678,7 @@ const routeConfigs = {
     path: "/admin/users",
     component: AdminUsersPage,
     isProtected: true,
+    adminOnly: true,
     requiresLayout: true,
     title: tt("User Management"),
   },

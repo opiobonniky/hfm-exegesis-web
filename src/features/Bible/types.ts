@@ -320,7 +320,6 @@ export interface BibleReaderHeaderProps {
   translations: TranslationOption[];
   selectedTranslationId: string;
   translationOpen: boolean;
-  translationSearch: string;
   fontSize: number;
   onBack: () => void;
   onSelectBook: () => void;
@@ -329,7 +328,6 @@ export interface BibleReaderHeaderProps {
   onAudioToggle: () => void;
   onTranslationSelect: (id: string) => void;
   onTranslationOpenChange: (open: boolean) => void;
-  onTranslationSearchChange: (search: string) => void;
   onFontSizeChange: (size: number) => void;
   onSearch: () => void;
 }

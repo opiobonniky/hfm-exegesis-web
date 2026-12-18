@@ -80,6 +80,33 @@ it("includes the debounced text search alongside the filters", async () => {
   );
 });
 
+it("replaces source previews once translations are ready without reloading the list", async () => {
+  vi.useFakeTimers();
+  try {
+    const response = (explanation: string, previewPending: boolean) => ({
+      returnCode: 200,
+      returnData: {
+        explanations: [{ id: 1, preview: { explanation } }],
+        totalCount: 1, totalPages: 1, listRevision: "same-list", previewPending,
+      },
+    });
+    mocks.request
+      .mockResolvedValueOnce(response("Source excerpt", true))
+      .mockResolvedValueOnce(response("Extrait traduit", false));
+    const { result } = renderHook(useVerseExplanationList);
+    await act(async () => {});
+    expect(result.current.data.data.items[0].preview?.explanation).toBe("Source excerpt");
+    expect(result.current.data.loading).toBe(false);
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+    expect(result.current.data.data.items[0].preview?.explanation).toBe("Extrait traduit");
+    expect(result.current.data.data.totalCount).toBe(1);
+    expect(mocks.request).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("appends 42 rows at a time, ignores repeated load triggers, and stops at the last page", async () => {
   mocks.request.mockImplementation(async (_route, _action, { page, pageSize }) => ({
     returnCode: 200,

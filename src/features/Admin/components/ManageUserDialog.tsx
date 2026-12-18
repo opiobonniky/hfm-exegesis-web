@@ -4,7 +4,7 @@ import { CalendarClock, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { formatReadableDate } from "../utils";
 import type { SubscriptionTier, SubscribedUser } from "../types";
@@ -53,16 +53,9 @@ export function ManageUserDialog({ user, tiers, loading, onOpenChange, onSave }:
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
             <Label>{tt("Subscription Tier")}</Label>
-            <Select value={tier} onValueChange={setTier} disabled={!!user.stripeSubscriptionId}>
-              <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {options.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {tierNames.get(t) || tt(formatTierLabel(t))}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox value={tier} onChange={setTier} disabled={!!user.stripeSubscriptionId} clearable={false}
+              ariaLabel={tt("Subscription Tier")} placeholder={tt("Subscription Tier")} width="w-full" className="h-9"
+              options={options.map(value => ({ value, label: tierNames.get(value) || tt(formatTierLabel(value)) }))} />
             {user.stripeSubscriptionId && <p className="text-xs text-muted-foreground">{tt("Change or cancel the billing plan in Stripe.")}</p>}
           </div>
           <div className="space-y-1.5">

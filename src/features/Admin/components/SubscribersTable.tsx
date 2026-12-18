@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Ellipsis, RefreshCw, Search, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -75,20 +76,18 @@ export function SubscribersTable({
             <Input value={search} onChange={event => setSearch(event.target.value)}
               placeholder={tt("Search name or email")} aria-label={tt("Search subscribers by name or email")} className="ps-9" />
           </div>
-          <select aria-label={tt("Filter by plan")} className="h-10 min-w-0 rounded-md border bg-background px-2 text-sm"
-            value={planFilter} onChange={event => setPlanFilter(event.target.value)}>
-            <option value="all">{tt("All plans")}</option>
-            {SUBSCRIPTION_TIER_OPTIONS.map(tier => <option key={tier} value={tier}>{tt(formatTierLabel(tier))}</option>)}
-            <option value="retired">{tt("Retired plans")}</option>
-          </select>
-          <select aria-label={tt("Filter by status")} className="h-10 min-w-0 rounded-md border bg-background px-2 text-sm"
-            value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
-            <option value="all">{tt("All statuses")}</option>
-            <option value="active">{tt("Active")}</option>
-            <option value="suspended">{tt("Suspended")}</option>
-            <option value="expired">{tt("Expired")}</option>
-            <option value="out_of_sync">{tt("Out of sync")}</option>
-          </select>
+          <Combobox ariaLabel={tt("Filter by plan")} placeholder={tt("All plans")} width="w-full" clearable={false}
+            value={planFilter} onChange={setPlanFilter} options={[
+              { value: "all", label: tt("All plans") },
+              ...SUBSCRIPTION_TIER_OPTIONS.map(value => ({ value, label: tt(formatTierLabel(value)) })),
+              { value: "retired", label: tt("Retired plans") },
+            ]} />
+          <Combobox ariaLabel={tt("Filter by status")} placeholder={tt("All statuses")} width="w-full" clearable={false}
+            value={statusFilter} onChange={setStatusFilter} options={[
+              { value: "all", label: tt("All statuses") }, { value: "active", label: tt("Active") },
+              { value: "suspended", label: tt("Suspended") }, { value: "expired", label: tt("Expired") },
+              { value: "out_of_sync", label: tt("Out of sync") },
+            ]} />
         </div>
       </CardHeader>
 

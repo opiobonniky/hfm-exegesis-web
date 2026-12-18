@@ -624,6 +624,7 @@ export function useAddExplanation() {
       if (sharedStudyVersion != null) {
         payload.sharedStudyVersion = sharedStudyVersion;
       }
+      payload.compactResponse = true;
       const res = await sendPostRequest(
         "bible",
         "add-verse-explanation",
@@ -641,9 +642,11 @@ export function useAddExplanation() {
         });
        
 
-        setTimeout(() => {
+        if (res.returnData?.id) {
+          navigate(routePaths.adminVerseExplanations, { state: { savedExplanation: res.returnData } });
+        } else {
           navigate(routePaths.adminVerseExplanations);
-        }, 500);
+        }
 
       } else if (res?.returnCode === 409 || res?.status === 409) {
         toast({

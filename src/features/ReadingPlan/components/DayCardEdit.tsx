@@ -1,7 +1,7 @@
 import {
   CheckCircle2, ChevronDown, ChevronUp, CircleDot, HelpCircle, Plus, Trash2, X,
 } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -124,16 +124,9 @@ export function DayCardEdit({
             </label>
             {day.chapters.map((ch, ci) => (
               <div key={ci} className="flex items-center gap-2">
-                <Select value={ch.book} onValueChange={(v) => updateChapter(ci, { book: v })}>
-                  <SelectTrigger className="flex-1 rounded-xl border-border bg-card text-sm focus:ring-teal-400/30">
-                    <SelectValue placeholder={t.readingPlan.bookPlaceholder} />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    {BIBLE_BOOKS.map((b) => (
-                      <SelectItem key={b} value={b}>{tt(b)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox value={ch.book} onChange={book => updateChapter(ci, { book })}
+                  ariaLabel={tt("Book")} placeholder={t.readingPlan.bookPlaceholder} width="flex-1" clearable={false}
+                  options={BIBLE_BOOKS.map(value => ({ value, label: tt(value) }))} />
                 <input
                   type="number"
                   min={1}

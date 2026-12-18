@@ -2,7 +2,7 @@ import { ArrowLeft, Save, Loader2, Type, Sun, Moon, Monitor, BookOpen, Globe } f
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import type { FontSize } from "../hooks/useReadingSettingsPage";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -47,22 +47,14 @@ export function LanguageSection() {
         <CardDescription>{tt("Choose the language used throughout the app")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Select
+        <Combobox
           value={lang}
-          onValueChange={(value) => setLanguage(value as Language)}
+          onChange={value => setLanguage(value as Language)}
           disabled={isLoading}
-        >
-          <SelectTrigger className="notranslate" translate="no">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="notranslate" translate="no">
-            {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
-              <SelectItem key={code} value={code}>
-                {getLanguageOptionLabel(code, lang)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          ariaLabel={tt("Language")} placeholder={tt("Choose language")} searchPlaceholder={tt("Search languages…")}
+          width="w-full" translate="no" clearable={false}
+          options={(Object.keys(LANGUAGE_NAMES) as Language[]).map(code => ({ value: code, label: getLanguageOptionLabel(code, lang) }))}
+        />
       </CardContent>
     </Card>
   );

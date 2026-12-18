@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { LAB_STUDY_PATHWAYS, LAB_STUDY_STATUSES } from "../constants/labStudies";
@@ -28,17 +29,17 @@ export function LabStudyList({ data, actions }: AdminLabStudiesModel) {
         </label>
         <label className={labStudyLabel}>
           <span>{tt("Pathway")}</span>
-          <select className={labStudyField} value={filters.pathway} onChange={event => actions.filter("pathway", event.target.value)}>
-            <option value="">{tt("All pathways")}</option>
-            {Object.entries(LAB_STUDY_PATHWAYS).map(([key, label]) => <option key={key} value={key}>{tt(label)}</option>)}
-          </select>
+          <Combobox className={labStudyField} width="w-full" value={filters.pathway} onChange={value => actions.filter("pathway", value)}
+            ariaLabel={tt("Pathway")} placeholder={tt("All pathways")} clearable={false}
+            options={[{ value: "", label: tt("All pathways") },
+              ...Object.entries(LAB_STUDY_PATHWAYS).map(([value, label]) => ({ value, label: tt(label) }))]} />
         </label>
         <label className={labStudyLabel}>
           <span>{tt("Status")}</span>
-          <select className={labStudyField} value={filters.status} onChange={event => actions.filter("status", event.target.value)}>
-            <option value="">{tt("All statuses")}</option>
-            {Object.entries(LAB_STUDY_STATUSES).map(([key, label]) => <option key={key} value={key}>{tt(label)}</option>)}
-          </select>
+          <Combobox className={labStudyField} width="w-full" value={filters.status} onChange={value => actions.filter("status", value)}
+            ariaLabel={tt("Status")} placeholder={tt("All statuses")} clearable={false}
+            options={[{ value: "", label: tt("All statuses") },
+              ...Object.entries(LAB_STUDY_STATUSES).map(([value, label]) => ({ value, label: tt(label) }))]} />
         </label>
       </div>
       {!loading && <LabStudyRequestState error={error} retry={actions.retry} />}

@@ -1,4 +1,5 @@
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
+import { Combobox } from "@/components/ui/combobox";
 import { useRegisterPage } from "../hooks/useRegisterPage";
 import { RegisterBrandedPanel, RegisterFormPanel, RegisterGoogleButton } from "../components";
 import FloatingInput from "../components/FloatingInput";
@@ -26,7 +27,11 @@ export default function Register() {
           {p.step === 1 && <>
             <RegistrationPhotoPicker value={p.profilePhoto} onChange={a.setProfilePhoto} disabled={busy} />
             <div className="grid gap-3 sm:grid-cols-2">{field("firstName", "First Name", User, "text", "given-name")}{field("lastName", "Last Name", User, "text", "family-name")}</div>
-            <label className="block text-sm font-medium">{tt("Gender (optional)")}<select name="gender" value={p.formData.gender} onChange={a.handleChange} className="mt-2 h-12 w-full rounded-xl border bg-card px-3">{["Not Specified", "Male", "Female", "Other"].map(v => <option key={v} value={v}>{tt(v)}</option>)}</select></label>
+            <div className="block text-sm font-medium"><label htmlFor="register-gender">{tt("Gender (optional)")}</label>
+              <Combobox id="register-gender" value={p.formData.gender} onChange={a.setGender} clearable={false}
+                placeholder={tt("Gender (optional)")} width="w-full" className="mt-2 h-12 rounded-xl"
+                options={["Not Specified", "Male", "Female", "Other"].map(value => ({ value, label: tt(value) }))} />
+            </div>
           </>}
           {p.step === 2 && <>
             {field("email", "Email", Mail, "email", "email")}

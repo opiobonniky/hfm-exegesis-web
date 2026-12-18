@@ -78,7 +78,6 @@ export function useBibleReaderPage() {
   const visibleChapterRef = useRef(reader.selectedChapter);
   const { chapters, chapterRefs, setVisibleChapter } = reader;
   const [translationOpen, setTranslationOpen] = useState(false);
-  const [translationSearch, setTranslationSearch] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerVerse, setDrawerVerse] = useState({
     book: "",
@@ -895,7 +894,6 @@ export function useBibleReaderPage() {
       availableTranslations: reader.availableTranslations,
       versionId: reader.versionId,
       translationOpen,
-      translationSearch,
       fontSize,
       scrollRef,
       chapters: reader.chapters,
@@ -965,7 +963,6 @@ export function useBibleReaderPage() {
       handleReadChapter: protect(handleReadChapter, "Audio narration requires an account."),
       selectTranslation: reader.selectTranslation,
       setTranslationOpen,
-      setTranslationSearch,
       updateFontSize,
       openSearch: () => navigate("/search"),
       toggleVerse: reader.toggleVerse,

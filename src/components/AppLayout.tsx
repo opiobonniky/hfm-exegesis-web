@@ -53,6 +53,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   const supportUnreadCount = isAdmin ? adminUnreadCount : userUnreadCount;
   const isAdminDashboard = isAdmin &&
     (location.pathname === routes.landing.path || location.pathname === routes.adminDashboard.path);
+  const isAdminUsers = location.pathname.replace(/\/$/, "") === routes.adminUsers.path;
   const planLabel = isAdmin ? tt("Subscriptions") : tt("My Plan");
   const pendingInvitations = isAdmin ? 0 : planInvitations.length;
 
@@ -149,7 +150,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
               </button>
             </div>
           </header>
-          <div data-scroll-root className="flex-1 min-h-0 overflow-auto pb-16 md:pb-0">
+          <div data-scroll-root className={`flex-1 min-h-0 pb-16 md:pb-0 ${isAdminUsers ? "overflow-hidden" : "overflow-auto"}`}>
             {location.pathname === routes.landing.path && pendingInvitations > 0 && (
               <aside aria-label={tt("Pending plan invitations")} className="mx-4 mt-4 rounded-xl border bg-card p-4 lg:mx-6">
                 <h2 className="mb-2 font-semibold">{tt("Pending plan invitations")}</h2>

@@ -2,7 +2,7 @@ import { useActiveBible } from "@/services/activeBible";
 import { useEffect, useState } from "react";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { BIBLE_BOOK_CHAPTERS, type BibleBookName } from "@/features/Bible/constants";
 import { bibleApi } from "@/services/bibleApi";
 import { displayDigits } from "@/services/numberLocale/format";
@@ -39,27 +39,19 @@ export function BrowsePassageFields({ passage, onChange }: {
         </div>
         <div>
           <p className="mb-1 text-sm">{tt("Chapter")}</p>
-          <Select value={chapter ? String(chapter) : "all"} disabled={!book}
-            onValueChange={value => onChange({ book, chapter: Number(value) || undefined })}>
-            <SelectTrigger aria-label={tt("Chapter")}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{tt("All chapters")}</SelectItem>
-              {Array.from({ length: chapters }, (_, index) => (
-                <SelectItem key={index + 1} value={String(index + 1)}>{displayDigits(index + 1)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox value={chapter ? String(chapter) : "all"} disabled={!book} clearable={false}
+            onChange={value => onChange({ book, chapter: Number(value) || undefined })}
+            ariaLabel={tt("Chapter")} placeholder={tt("All chapters")} width="w-full"
+            options={[{ value: "all", label: tt("All chapters") },
+              ...Array.from({ length: chapters }, (_, index) => ({ value: String(index + 1), label: displayDigits(index + 1) }))]} />
         </div>
         <div>
           <p className="mb-1 text-sm">{tt("Verse")}</p>
-          <Select value={verse ? String(verse) : "all"} disabled={!chapter || !verses}
-            onValueChange={value => onChange({ book, chapter, verse: Number(value) || undefined })}>
-            <SelectTrigger aria-label={tt("Verse")} aria-busy={Boolean(chapter && !verses && !failed)}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{tt("All verses")}</SelectItem>
-              {verses?.map(number => <SelectItem key={number} value={String(number)}>{displayDigits(number)}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <Combobox value={verse ? String(verse) : "all"} disabled={!chapter || !verses} clearable={false}
+            onChange={value => onChange({ book, chapter, verse: Number(value) || undefined })}
+            ariaLabel={tt("Verse")} busy={Boolean(chapter && !verses && !failed)} placeholder={tt("All verses")} width="w-full"
+            options={[{ value: "all", label: tt("All verses") },
+              ...(verses ?? []).map(number => ({ value: String(number), label: displayDigits(number) }))]} />
         </div>
       </div>
       {chapter && failed && (

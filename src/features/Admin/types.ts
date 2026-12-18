@@ -278,6 +278,11 @@ export interface AdminUser {
   updatedOn?: string | null;
 }
 
+export type AdminUserTab = "all" | "active" | "admins";
+export type AdminUserFilter = "all" | "yes" | "no";
+export type AdminUserRoleFilter = "all" | "1" | "2";
+export type AdminUserColumn = "role" | "status" | "verification" | "subscription" | "activity";
+
 export interface UserActivitySession {
   id: string;
   loggedInAt: string;
@@ -629,4 +634,37 @@ export interface VerseExplanationPageData {
   page: number;
   pageSize: number;
   totalPages: number;
+}
+export interface BibleDownloadEdition {
+  id: string;
+  name: string;
+  language: string;
+  languageName: string;
+  available: boolean;
+  downloadEnabled: boolean;
+  requiresPermissionConfirmation: boolean;
+}
+
+export interface BibleDownloadLanguageFilterProps {
+  value: string;
+  options: { code: string; name: string }[];
+  onChange: (language: string) => void;
+}
+
+export interface BibleDownloadSetting {
+  id: string;
+  enabled: boolean;
+  confirmPermission?: boolean;
+}
+
+export interface BibleDownloadListProps {
+  editions: BibleDownloadEdition[];
+  savingId: string | null;
+  onToggle: (edition: BibleDownloadEdition, enabled: boolean) => void;
+}
+
+export interface BibleDownloadPermissionDialogProps {
+  edition: BibleDownloadEdition | null;
+  onCancel: () => void;
+  onConfirm: () => void;
 }

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Loader2, RotateCcw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { SubscribedUser } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -40,13 +40,11 @@ export function RefundUserDialog({ user, loading, onOpenChange, onConfirm }: Pro
           </div>
           <div className="space-y-1.5">
             <Label>{tt("Refund Reason")}</Label>
-            <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="requested_by_customer">{tt("Requested by customer")}</SelectItem>
-                <SelectItem value="duplicate">{tt("Duplicate charge")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Combobox value={reason} onChange={setReason} ariaLabel={tt("Refund Reason")} placeholder={tt("Refund Reason")}
+              width="w-full" className="h-9" clearable={false} options={[
+                { value: "requested_by_customer", label: tt("Requested by customer") },
+                { value: "duplicate", label: tt("Duplicate charge") },
+              ]} />
           </div>
         </div>
         <DialogFooter className="flex-col-reverse sm:flex-row gap-2">

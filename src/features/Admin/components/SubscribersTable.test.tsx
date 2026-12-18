@@ -1,7 +1,16 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { SubscribersTable } from "./SubscribersTable";
 import type { SubscribedUser } from "../types";
+
+beforeAll(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+});
+afterAll(() => {
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+});
 
 const subscriber = (overrides: Partial<SubscribedUser>): SubscribedUser => ({
   id: 1,
@@ -53,11 +62,13 @@ describe("SubscribersTable", () => {
   it("filters by subscription status and out-of-sync state", () => {
     renderTable();
 
-    fireEvent.change(screen.getByLabelText("Filter by status"), { target: { value: "suspended" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
+    fireEvent.click(screen.getByRole("option", { name: "Suspended" }));
     expect(screen.getByText("Bob Blocked")).toBeInTheDocument();
     expect(screen.queryByText("Alice Active")).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Filter by status"), { target: { value: "out_of_sync" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
+    fireEvent.click(screen.getByRole("option", { name: "Out of sync" }));
     expect(screen.getByText("Carol Drift")).toBeInTheDocument();
     expect(screen.queryByText("Bob Blocked")).not.toBeInTheDocument();
   });

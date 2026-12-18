@@ -1,6 +1,7 @@
 // AdminSupport — admin inbox for reader complaints / messages (thin page).
 "use client";
 
+import { Combobox } from "@/components/ui/combobox";
 import {
   Inbox,
   LifeBuoy,
@@ -118,19 +119,14 @@ export default function AdminSupport() {
                 className="min-h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring"
               />
             </div>
-            <select
+            <Combobox
               value={h.category}
-              onChange={e => h.changeCategory(e.target.value as never)}
-              aria-label={tt("Filter by category")}
-              className="min-h-11 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-            >
-              <option value="all">{tt("All categories")}</option>
-              {SUPPORT_CATEGORY_OPTIONS.map(option => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              onChange={value => h.changeCategory(value as typeof h.category)}
+              ariaLabel={tt("Filter by category")}
+              placeholder={tt("All categories")} clearable={false} className="min-h-11 rounded-xl"
+              options={[{ value: "all", label: tt("All categories") },
+                ...SUPPORT_CATEGORY_OPTIONS.map(option => ({ value: option.id, label: option.label }))]}
+            />
           </div>
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             {SUPPORT_FILTERS.map(filter => (

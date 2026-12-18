@@ -44,7 +44,6 @@ export default function BibleReader() {
         translations={data.availableTranslations}
         selectedTranslationId={data.versionId}
         translationOpen={data.translationOpen}
-        translationSearch={data.translationSearch}
         fontSize={data.fontSize}
         onBack={actions.goBack}
         onSelectBook={actions.openBookSelection}
@@ -53,7 +52,6 @@ export default function BibleReader() {
         onAudioToggle={actions.handleReadChapter}
         onTranslationSelect={actions.selectTranslation}
         onTranslationOpenChange={actions.setTranslationOpen}
-        onTranslationSearchChange={actions.setTranslationSearch}
         onFontSizeChange={actions.updateFontSize}
         onSearch={actions.openSearch}
       />

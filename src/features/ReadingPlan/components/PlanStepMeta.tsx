@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { PLAN_CATEGORIES, PLAN_DIFFICULTIES, INPUT_CLS, TEXTAREA_CLS } from "../constants";
@@ -39,25 +39,13 @@ export function PlanStepMeta({ meta, updateMeta, onNext, t }: Props) {
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-foreground/80">{t.readingPlan?.category || tt("Category")}</label>
-            <Select value={meta.category} onValueChange={(v) => updateMeta("category", v)}>
-              <SelectTrigger className="rounded-xl border-border bg-card"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {PLAN_CATEGORIES.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>{tl(c.labelKey)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox value={meta.category} onChange={value => updateMeta("category", value)} width="w-full" clearable={false}
+              ariaLabel={tt("Category")} placeholder={tt("Category")} options={PLAN_CATEGORIES.map(item => ({ value: item.value, label: tl(item.labelKey) }))} />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-foreground/80">{t.readingPlan?.difficulty || tt("Difficulty")}</label>
-            <Select value={meta.difficulty} onValueChange={(v) => updateMeta("difficulty", v)}>
-              <SelectTrigger className="rounded-xl border-border bg-card"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {PLAN_DIFFICULTIES.map((d) => (
-                  <SelectItem key={d.value} value={d.value}>{tl(d.labelKey)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox value={meta.difficulty} onChange={value => updateMeta("difficulty", value)} width="w-full" clearable={false}
+              ariaLabel={tt("Difficulty")} placeholder={tt("Difficulty")} options={PLAN_DIFFICULTIES.map(item => ({ value: item.value, label: tl(item.labelKey) }))} />
           </div>
         </div>
         <div className="flex items-center justify-between p-4 rounded-xl border border-border/50 bg-muted">

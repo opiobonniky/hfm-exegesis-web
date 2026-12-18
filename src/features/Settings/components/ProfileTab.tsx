@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useRTL } from "@/providers/RTLProvider";
 import { cn } from "@/lib/utils";
@@ -62,15 +62,10 @@ export function ProfileTab({ profile, isPayingUser, tierLabel, expiresLabel, sav
               onClear={() => onProfileChange("dateOfBirth", "")} clearable
               aria-label={t.settings?.dateOfBirthLabel || tt("Date of Birth")} />
             <Label className="text-xs font-medium text-muted-foreground">{t.settings?.genderLabel}</Label>
-            <Select value={profile.gender || "none"} onValueChange={(v) => onProfileChange("gender", v === "none" ? "" : v)}>
-              <SelectTrigger><SelectValue placeholder={t.settings?.genderPlaceholder} /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{tt("Prefer not to say")}</SelectItem>
-                <SelectItem value="Male">{tt("Male")}</SelectItem>
-                <SelectItem value="Female">{tt("Female")}</SelectItem>
-                <SelectItem value="Other">{tt("Other")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Combobox value={profile.gender || "none"} onChange={v => onProfileChange("gender", v === "none" ? "" : v)}
+              ariaLabel={t.settings?.genderLabel || tt("Gender")} placeholder={t.settings?.genderPlaceholder || tt("Gender")}
+              width="w-full" clearable={false} options={[{ value: "none", label: tt("Prefer not to say") },
+                ...["Male", "Female", "Other"].map(value => ({ value, label: tt(value) }))]} />
           </div>
         </div>
         <Button onClick={onSaveProfile} disabled={saving} className="bg-primary hover:bg-primary/90">

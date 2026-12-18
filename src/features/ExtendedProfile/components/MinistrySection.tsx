@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Briefcase } from "lucide-react";
 import { MINISTRY_GROUPS } from "../constants";
 import type { ExtendedProfileData } from "../hooks/useExtendedProfilePage";
@@ -22,12 +22,9 @@ export function MinistrySection({ form, updateField }: Props) {
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Label>{tt("Ministry Group")}</Label>
-          <Select value={form.ministryGroup} onValueChange={(v) => updateField("ministryGroup", v)}>
-            <SelectTrigger><SelectValue placeholder={tt("Select ministry group")} /></SelectTrigger>
-            <SelectContent>
-              {MINISTRY_GROUPS.map((g) => (<SelectItem key={g} value={g}>{g}</SelectItem>))}
-            </SelectContent>
-          </Select>
+          <Combobox value={form.ministryGroup} onChange={v => updateField("ministryGroup", v)}
+            ariaLabel={tt("Ministry Group")} placeholder={tt("Select ministry group")} width="w-full" clearable={false}
+            options={MINISTRY_GROUPS.map(value => ({ value, label: value }))} />
         </div>
         <div className="space-y-2">
           <Label>{tt("Service Position")}</Label>

@@ -1,6 +1,6 @@
 import { Sun, Moon, Type, Globe } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Slider } from "@/components/ui/slider";
 import { useTheme } from "@/hooks/useTheme";
 import { useLanguage } from "@/components/languages/languageProvider";
@@ -39,20 +39,14 @@ export function PreferencesTab({ fontSize, onFontSizeChange, translation, onTran
           </div>
           <div className="space-y-2">
             <Label>{tt("Language")}</Label>
-            <Select
+            <Combobox
               value={currentLang}
-              onValueChange={(v) => setLanguage(v as Language)}
+              onChange={v => setLanguage(v as Language)}
               disabled={languageLoading}
-            >
-              <SelectTrigger className="notranslate" translate="no"><SelectValue /></SelectTrigger>
-              <SelectContent className="notranslate" translate="no">
-                {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
-                  <SelectItem key={code} value={code}>
-                    {getLanguageOptionLabel(code, currentLang)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              ariaLabel={tt("Language")} placeholder={tt("Choose language")} searchPlaceholder={tt("Search languages…")}
+              width="w-full" translate="no" clearable={false}
+              options={(Object.keys(LANGUAGE_NAMES) as Language[]).map(code => ({ value: code, label: getLanguageOptionLabel(code, currentLang) }))}
+            />
           </div>
         </div>
       </div>
@@ -67,12 +61,8 @@ export function PreferencesTab({ fontSize, onFontSizeChange, translation, onTran
         <Label>{tt("Font Size:")}{fontSize}px</Label>
         <Slider value={[fontSize]} onValueChange={(v) => onFontSizeChange(v[0])} min={12} max={28} step={1} />
         <Label>{tt("Preferred Translation")}</Label>
-        <Select value={translation} onValueChange={onTranslationChange} disabled={!translationOptions.length}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {translationOptions.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <Combobox value={translation} onChange={onTranslationChange} disabled={!translationOptions.length}
+          ariaLabel={tt("Preferred Translation")} placeholder={tt("Select translation")} options={translationOptions} width="w-full" clearable={false} />
       </div>
     </div>
   );

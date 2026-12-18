@@ -1,9 +1,9 @@
-import { BookOpen, CalendarDays, ChevronRight, CreditCard, LayoutGrid, Lightbulb, ScrollText } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronRight, CreditCard, Download, LayoutGrid, Lightbulb, ScrollText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ADMIN_TOOLS } from "../constants";
 import { tt } from "@/components/languages/hardcodedTranslate";
 
-const icons = { BookOpen, CalendarDays, CreditCard, Lightbulb, ScrollText };
+const icons = { BookOpen, CalendarDays, CreditCard, Download, Lightbulb, ScrollText };
 
 export function AdminDashboardTools() {
   return (

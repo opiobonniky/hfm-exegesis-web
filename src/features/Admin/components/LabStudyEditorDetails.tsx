@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { LAB_STUDY_PATHWAYS, LAB_STUDY_PLACEHOLDERS } from "../constants/labStudies";
 import type { AdminLabStudyEditorModel } from "../hooks/useAdminLabStudyEditor";
@@ -42,10 +43,10 @@ export function LabStudyEditorDetails({ data, actions }: AdminLabStudyEditorMode
       <h3 className="text-lg font-semibold">{tt("Study Details")}</h3>
       <label className={labStudyLabel}>
         <span>{tt("Pathway")}</span>
-        <select className={labStudyField} disabled={data.locked} value={data.form.pathway}
-          onChange={event => actions.setPathway(event.target.value as LabStudyPathway)}>
-          {Object.entries(LAB_STUDY_PATHWAYS).map(([key, label]) => <option key={key} value={key}>{tt(label)}</option>)}
-        </select>
+        <Combobox className={labStudyField} width="w-full" disabled={data.locked} value={data.form.pathway}
+          onChange={value => actions.setPathway(value as LabStudyPathway)} ariaLabel={tt("Pathway")}
+          placeholder={tt("Pathway")} clearable={false}
+          options={Object.entries(LAB_STUDY_PATHWAYS).map(([value, label]) => ({ value, label: tt(label) }))} />
       </label>
       {data.linked && (data.locked
         ? <p className="text-sm">{tt("Linked reading plan")}: {data.plan?.title || tt("Missing plan")}</p>

@@ -10,7 +10,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { StableLoadingContent } from "@/components/ui/StableLoadingContent";
 
@@ -116,15 +116,9 @@ export function CreateUserForm({
           </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label={tt("Gender")}>
-              <Select value={form.gender} onValueChange={(v) => updateField("gender", v)}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Not specified">{tt("Not specified")}</SelectItem>
-                  <SelectItem value="Male">{tt("Male")}</SelectItem>
-                  <SelectItem value="Female">{tt("Female")}</SelectItem>
-                  <SelectItem value="Other">{tt("Other")}</SelectItem>
-                </SelectContent>
-              </Select>
+              <Combobox value={form.gender} onChange={v => updateField("gender", v)}
+                ariaLabel={tt("Gender")} placeholder={tt("Gender")} width="w-full" className="h-9" clearable={false}
+                options={["Not specified", "Male", "Female", "Other"].map(value => ({ value, label: tt(value) }))} />
             </FormField>
             <FormField icon={<Calendar className="w-4 h-4" />} label={tt("Date of Birth")}>
               <DatePicker valueFormat="string" value={form.dateOfBirth} onChange={(date) => updateField("dateOfBirth", date)}

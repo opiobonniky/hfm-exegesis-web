@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { ArrowLeft, Search as SearchIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -52,12 +53,10 @@ export function SearchHeader(props: SearchHeaderProps) {
         </form>
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="search-bible-edition">{tt("Select Bible version")}</label>
-          <select id="search-bible-edition" value={props.translation || ""} onChange={event => props.onTranslationChange(event.target.value)}
-            disabled={props.versionLoading} title={props.versionLabel}
-            className="notranslate h-9 max-w-full rounded-lg border border-border bg-background px-2 text-xs" translate="no">
-            {!props.translation && <option value="">{props.versionLoading ? tt("Loading...") : tt("Select Bible version")}</option>}
-            {props.translations.map(item => <option key={item.id} value={item.id}>{item.languageName ? `${item.languageName} · ` : ""}{item.name}</option>)}
-          </select>
+          <Combobox id="search-bible-edition" value={props.translation || ""} onChange={props.onTranslationChange}
+            disabled={props.versionLoading} clearable={false} width="w-52 max-w-full" className="h-9 text-xs" translate="no"
+            placeholder={props.versionLoading ? tt("Loading...") : tt("Select Bible version")}
+            options={props.translations.map(item => ({ value: item.id, label: item.languageName ? `${item.languageName} · ${item.name}` : item.name }))} />
           <SearchFilters bookFilter={props.bookName || ""} onBookFilterChange={book => props.onBookChange(book || undefined)}
             books={props.books} covenant={props.covenant} onCovenantChange={props.onCovenantChange} />
         </div>

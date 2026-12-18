@@ -5,15 +5,8 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Combobox } from "@/components/ui/combobox";
-import { Plus, Trash2, Loader2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { adminApi } from "../services/adminApi";
 import type { AddBookPrologueModel } from "../types";
 import { useBibleEditions, editionKey } from '@/hooks/useBibleEditions';
@@ -102,21 +95,13 @@ export function AddBookPrologueExtraForm({ state: h }: Props) {
 
             <div className="space-y-2">
               <Label className="text-xs font-medium text-foreground">{tt("Translation")}</Label>
-              <Select
+              <Combobox
                 value={editionKey(entry.translation)}
-                onValueChange={(v) => h.updateKeyScripture(i, { translation: v })}
-              >
-                <SelectTrigger className="border-border bg-background text-foreground">
-                  <SelectValue placeholder={tt("Select translation")}>{editions.options.find(option => editionKey(option.value) === editionKey(entry.translation))?.label || entry.translation}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {editions.options.map((t) => (
-                    <SelectItem key={t.value} value={editionKey(t.value)}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onChange={translation => h.updateKeyScripture(i, { translation })}
+                ariaLabel={tt("Translation")} placeholder={entry.translation || tt("Select translation")}
+                options={editions.options.map(option => ({ value: editionKey(option.value), label: option.label }))}
+                width="w-full" clearable={false}
+              />
             </div>
 
             <div className="space-y-2">
@@ -141,9 +126,9 @@ export function AddBookPrologueExtraForm({ state: h }: Props) {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label className="text-xs font-medium text-foreground">{tt("Chapter")}</Label>
-                <Select
+                <Combobox
                   value={entry.chapter != null ? String(entry.chapter) : ""}
-                  onValueChange={(v) =>
+                  onChange={(v) =>
                     h.updateKeyScripture(i, {
                       chapter: Number(v),
                       verse: null,
@@ -152,25 +137,17 @@ export function AddBookPrologueExtraForm({ state: h }: Props) {
                     })
                   }
                   disabled={!entry.bookName}
-                >
-                  <SelectTrigger className="border-border bg-background text-foreground">
-                    <SelectValue placeholder={entry.bookName ? tt("Select") : tt("Pick book")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {chapterOptions.map((c) => (
-                      <SelectItem key={c} value={String(c)}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  ariaLabel={tt("Chapter")} placeholder={entry.bookName ? tt("Select") : tt("Pick book")}
+                  options={chapterOptions.map(chapter => ({ value: String(chapter), label: String(chapter) }))}
+                  width="w-full" clearable={false}
+                />
               </div>
 
               <div className="space-y-2">
                 <Label className="text-xs font-medium text-foreground">{tt("Verse")}</Label>
-                <Select
+                <Combobox
                   value={entry.verse != null ? String(entry.verse) : ""}
-                  onValueChange={(v) =>
+                  onChange={(v) =>
                     h.pickVerseForKeyScripture(i, Number(v))
                   }
                   disabled={
@@ -178,26 +155,11 @@ export function AddBookPrologueExtraForm({ state: h }: Props) {
                     entry.chapter == null ||
                     (loadingVerses[i] && verses.length === 0)
                   }
-                >
-                  <SelectTrigger className="border-border bg-background text-foreground">
-                    {loadingVerses[i] && verses.length === 0 ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <SelectValue
-                        placeholder={
-                          entry.chapter == null ? tt("Pick chapter") : tt("Select")
-                        }
-                      />
-                    )}
-                  </SelectTrigger>
-                  <SelectContent>
-                    {verses.map((v) => (
-                      <SelectItem key={v} value={String(v)}>
-                        {v}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  ariaLabel={tt("Verse")} busy={loadingVerses[i]}
+                  placeholder={entry.chapter == null ? tt("Pick chapter") : loadingVerses[i] ? tt("Loading...") : tt("Select")}
+                  options={verses.map(verse => ({ value: String(verse), label: String(verse) }))}
+                  width="w-full" clearable={false}
+                />
               </div>
             </div>
 

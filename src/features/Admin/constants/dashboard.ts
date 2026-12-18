@@ -1,5 +1,6 @@
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { routes } from "@/components/Routes/routes";
+import { BIBLE_DOWNLOADS_DESCRIPTION, BIBLE_DOWNLOADS_TITLE } from "./bibleDownloads";
 // ─── Admin Dashboard Constants ────────────────────────────────────────────────
 
 export interface AdminTool {
@@ -11,6 +12,13 @@ export interface AdminTool {
 }
 
 export const ADMIN_TOOLS: AdminTool[] = [
+  {
+    title: tt(BIBLE_DOWNLOADS_TITLE),
+    description: tt(BIBLE_DOWNLOADS_DESCRIPTION),
+    icon: "Download",
+    path: routes.adminBibleDownloads.path,
+    color: "bg-primary/10 text-primary",
+  },
   {
     title: tt("Daily Content"),
     description: tt("Manage daily verses, devotions, and exegesis"),

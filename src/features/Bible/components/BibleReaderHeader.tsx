@@ -30,7 +30,6 @@ export default function BibleReaderHeader({
   translations,
   selectedTranslationId,
   translationOpen,
-  translationSearch,
   fontSize,
   onBack,
   onSelectBook,
@@ -39,7 +38,6 @@ export default function BibleReaderHeader({
   onAudioToggle,
   onTranslationSelect,
   onTranslationOpenChange,
-  onTranslationSearchChange,
   onFontSizeChange,
   onSearch,
 }: BibleReaderHeaderProps) {
@@ -132,8 +130,6 @@ export default function BibleReaderHeader({
           onSelect={onTranslationSelect}
           open={translationOpen}
           onOpenChange={onTranslationOpenChange}
-          search={translationSearch}
-          onSearchChange={onTranslationSearchChange}
         />
 
         {/* Search */}

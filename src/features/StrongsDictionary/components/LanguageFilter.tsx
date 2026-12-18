@@ -1,4 +1,4 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 const LANG_FILTERS = [
@@ -14,15 +14,7 @@ interface LanguageFilterProps {
 
 export function LanguageFilter({ value, onChange }: LanguageFilterProps) {
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-32 sm:w-40" aria-label={tt("Original language")}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {LANG_FILTERS.map((f) => (
-          <SelectItem key={f.value} value={f.value}>{tt(f.label)}</SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Combobox value={value} onChange={onChange} ariaLabel={tt("Original language")} placeholder={tt("Original language")}
+      width="w-32 sm:w-40" clearable={false} options={LANG_FILTERS.map(option => ({ ...option, label: tt(option.label) }))} />
   );
 }

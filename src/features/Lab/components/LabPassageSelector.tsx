@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { BookOpen, ChevronRight, Search, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MAX_CHAPTERS, SUGGESTED_PASSAGES } from "@/features/Lab/constants";
@@ -134,23 +135,17 @@ export default function LabPassageSelector({
             <div className="flex gap-3">
               <div className="flex-1">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tt("From Verse")}</label>
-                <select value={verseStart} onChange={(e) => onSelectVerseStart(e.target.value)}
-                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-border/60 bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                  <option value="">{tt("Select...")}</option>
-                  {Array.from({ length: maxVerse }, (_, i) => i + 1).map((v) => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
+                <Combobox value={verseStart} onChange={onSelectVerseStart} clearable={false}
+                  ariaLabel={tt("From Verse")} placeholder={tt("Select...")} width="w-full" className="mt-1"
+                  options={[{ value: "", label: tt("Select...") },
+                    ...Array.from({ length: maxVerse }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))]} />
               </div>
               <div className="flex-1">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tt("To Verse (optional)")}</label>
-                <select value={verseEnd} onChange={(e) => onSelectVerseEnd(e.target.value)}
-                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-border/60 bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
-                  <option value="">{tt("Same verse")}</option>
-                  {Array.from({ length: maxVerse }, (_, i) => i + 1).map((v) => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
+                <Combobox value={verseEnd} onChange={onSelectVerseEnd} clearable={false}
+                  ariaLabel={tt("To Verse (optional)")} placeholder={tt("Same verse")} width="w-full" className="mt-1"
+                  options={[{ value: "", label: tt("Same verse") },
+                    ...Array.from({ length: maxVerse }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))]} />
               </div>
             </div>
 

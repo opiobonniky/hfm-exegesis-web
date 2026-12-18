@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { SUBSCRIPTION_INTERVALS } from "../constants";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -43,10 +43,9 @@ export function TierFormDialog({ open, onOpenChange, form, onFormChange, saving,
             </div>
             <div className="space-y-1.5">
               <Label>{tt("Interval")}</Label>
-              <Select value={form.interval || "month"} onValueChange={v => update({ interval: v })}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-                <SelectContent>{SUBSCRIPTION_INTERVALS.map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}</SelectContent>
-              </Select>
+              <Combobox value={form.interval || "month"} onChange={interval => update({ interval })}
+                ariaLabel={tt("Interval")} placeholder={tt("Interval")} width="w-full" className="h-9" clearable={false}
+                options={SUBSCRIPTION_INTERVALS.map(value => ({ value, label: value }))} />
             </div>
             <div className="space-y-1.5">
               <Label>{tt("Sort Order")}</Label>

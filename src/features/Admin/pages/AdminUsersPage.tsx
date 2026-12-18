@@ -1,138 +1,48 @@
-// AdminUsersPage — thin page composing hook + components
-"use client";
-
-import { useState } from "react";
-import { Link } from 'react-router-dom';
-import { Users, UserPlus, RefreshCw, ShieldCheck, CircleDot } from "lucide-react";
+import { CreditCard, Plus, Users } from "lucide-react";
+import { Link } from "react-router-dom";
+import { tt } from "@/components/languages/hardcodedTranslate";
 import { Button } from "@/components/ui/button";
-import { useAdminUsers } from "../hooks/useAdminUsers";
-import type { AdminUser } from "../types";
-import {
-  AdminPageHeader,
-  AdminEmptyState,
-  AdminLoadingGrid,
-  AdminSearchBar,
-  AdminPageContent,
-} from "../components";
-import { UsersTable } from "../components/UsersTable";
 import { AdminDeleteDialog } from "../components/AdminDeleteDialog";
-import { tt } from '@/components/languages/hardcodedTranslate';
+import { AdminEmptyState } from "../components/AdminStates";
+import { AdminUsersPagination } from "../components/AdminUsersPagination";
+import { AdminUsersToolbar } from "../components/AdminUsersToolbar";
+import { UsersTable } from "../components/UsersTable";
+import { useAdminUsers } from "../hooks/useAdminUsers";
 
 export default function AdminUsersPage() {
   const { data, actions } = useAdminUsers();
-  const [refreshing, setRefreshing] = useState(false);
-  const [userToDelete, setUserToDelete] = useState<AdminUser | null>(null);
-
-  const adminCount = data.users.filter((u) => u.userRole === 1).length;
-  const activeCount = data.users.filter((u) => u.status).length;
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    actions.refresh();
-    setTimeout(() => setRefreshing(false), 600);
-  };
-
   return (
-    <div className="min-h-screen bg-background">
-      <AdminPageHeader
-        title={tt("User Management")}
-        subtitle={`${data.totalCount || data.users.length} users`}
-        icon={<Users className="w-5 h-5 text-primary" />}
-        onBack={actions.goBack}
-        onAdd={actions.openCreateUser}
-        addLabel="Add User"
-      />
-
-      <AdminPageContent>
-        <Link to="/admin/deleted-users" className="mb-4 inline-block text-sm text-primary underline">{tt('View deleted accounts')}</Link>
-        {/* Stat chips */}
-        <div className="flex items-center gap-3 mb-4 flex-wrap">
-          <StatChip
-            icon={<CircleDot className="w-3.5 h-3.5 text-emerald-500" />}
-            label={tt("Active")}
-            value={activeCount}
-          />
-          <StatChip
-            icon={<ShieldCheck className="w-3.5 h-3.5 text-purple-500" />}
-            label={tt("Admins")}
-            value={adminCount}
-          />
+    <main className="mx-auto flex h-full min-h-0 w-full max-w-[1600px] flex-col gap-3 overflow-hidden px-4 py-3 sm:gap-4 sm:px-8">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+        <h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl">
+          {tt("Users")}
+          {data.counts && <span className="rounded-full bg-muted px-3 py-1 text-base">{data.counts.all}</span>}
+        </h1>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline"><Link to="/admin/subscriptions"><CreditCard className="me-2 h-4 w-4" />{tt("Subscriptions")}</Link></Button>
+          <Button onClick={actions.openCreateUser}><Plus className="me-2 h-4 w-4" />{tt("Add user")}</Button>
         </div>
-
-        {/* Toolbar: search + refresh */}
-        <div className="flex items-center gap-2 mb-4">
-          <div className="flex-1">
-            <AdminSearchBar
-              value={data.search}
-              onChange={actions.setSearch}
-              placeholder={tt("Search by name, email or username...")}
-            />
+      </header>
+      <AdminUsersToolbar data={data} actions={actions} />
+      <div className="flex min-h-0 flex-1 flex-col">
+        {data.loading ? (
+          <p role="status" className="rounded-xl border bg-muted/30 p-8 text-sm text-muted-foreground">{tt("Loading users…")}</p>
+        ) : data.loadError ? (
+          <div role="alert" className="flex items-center gap-3 rounded-xl border p-4 text-sm">
+            {tt("Failed to load users")} <Button size="sm" variant="outline" onClick={actions.refresh}>{tt("Retry")}</Button>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handleRefresh}
-            title={tt("Refresh list")}
-            className="h-9 w-9 shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-          </Button>
-        </div>
-
-        {data.loading && data.users.length === 0 ? (
-          <AdminLoadingGrid />
-        ) : data.users.length === 0 ? (
-          <AdminEmptyState
-            icon={<Users className="w-12 h-12" />}
-            title={tt("No users found")}
-            description={data.search ? `No results for "${data.search}"` : undefined}
-          />
+        ) : data.users.length ? (
+          <UsersTable data={data} actions={actions} />
         ) : (
-          <UsersTable
-            users={data.users}
-            actionLoading={data.actionLoading}
-            loadingMore={data.loadingMore}
-            hasMore={data.hasMore}
-            sentinelRef={data.sentinelRef}
-            onToggleStatus={actions.handleToggleStatus}
-            onToggleVerification={actions.handleToggleVerification}
-            onRoleChange={actions.handleUpdateRole}
-            onView={actions.viewUser}
-            onDelete={setUserToDelete}
-          />
+          <AdminEmptyState icon={<Users className="h-10 w-10" />} title={tt("No users found")} />
         )}
-      </AdminPageContent>
-
-      {/* Permanent delete confirmation — removes the user and ALL their data */}
-      <AdminDeleteDialog
-        open={!!userToDelete}
-        onOpenChange={(open) => !open && setUserToDelete(null)}
+      </div>
+      {!data.loadError && data.totalCount > 0 && <AdminUsersPagination data={data} actions={actions} />}
+      <AdminDeleteDialog open={!!data.userToDelete} onOpenChange={open => !open && actions.setUserToDelete(null)}
         title={tt("Delete User Permanently")}
-        deleting={!!userToDelete && data.actionLoading === userToDelete.id}
-        onConfirm={() => {
-          if (userToDelete) actions.handleDeleteUser(userToDelete);
-          setUserToDelete(null);
-        }}
-        description={`This will permanently delete ${userToDelete?.firstName || userToDelete?.username || "this user"} and ALL their data — journal entries, highlights, notes, favorites, reading history, quiz answers, plan progress, sessions, and messages. This cannot be undone.`}
-      />
-    </div>
-  );
-}
-
-function StatChip({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-}) {
-  return (
-    <div className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs shadow-sm">
-      {icon}
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-semibold">{value}</span>
-    </div>
+        deleting={!!data.userToDelete && data.actionLoading === data.userToDelete.id}
+        onConfirm={() => { if (data.userToDelete) void actions.handleDeleteUser(data.userToDelete); }}
+        description={tt("This will permanently delete the user and all their associated data. This cannot be undone.")} />
+    </main>
   );
 }

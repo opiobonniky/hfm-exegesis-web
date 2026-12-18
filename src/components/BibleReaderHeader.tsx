@@ -6,15 +6,11 @@ import {
   VolumeX,
   Lightbulb,
   Search,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Combobox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { type TranslationOption } from "@/lib/bibleHelpers";
@@ -38,11 +34,8 @@ export interface BibleReaderHeaderProps {
   maxChapterForDisplay: number;
   currentChapterVerseCount: number;
   effectiveTranslations: TranslationOption[];
-  filteredTranslations: TranslationOption[];
   translationOpen: boolean;
-  translationSearch: string;
   setTranslationOpen: Dispatch<SetStateAction<boolean>>;
-  setTranslationSearch: Dispatch<SetStateAction<string>>;
   onBookChange: (book: string) => void;
   onChapterChange: (ch: number) => void;
   onVerseChange: (verseStr: string) => void;
@@ -72,11 +65,8 @@ export default function BibleReaderHeader({
   maxChapterForDisplay,
   currentChapterVerseCount,
   effectiveTranslations,
-  filteredTranslations,
   translationOpen,
-  translationSearch,
   setTranslationOpen,
-  setTranslationSearch,
   onBookChange,
   onChapterChange,
   onVerseChange,
@@ -91,7 +81,6 @@ export default function BibleReaderHeader({
 }: BibleReaderHeaderProps) {
   const { t, isRtl, lang } = useLanguage();
   const languageTranslations = filterBibleTranslationsByLanguage(effectiveTranslations, lang);
-  const visibleTranslations = filterBibleTranslationsByLanguage(filteredTranslations, lang);
 
   const bookNames = backendBooks.map((b) => b.bookName);
   const isAtVeryStart =
@@ -180,154 +169,52 @@ export default function BibleReaderHeader({
             <Search className="w-3.5 h-3.5 text-muted-foreground" />
           </button>
 
-          <Popover open={translationOpen} onOpenChange={setTranslationOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="w-[200px] h-8 text-xs border-border/50 bg-muted/30 justify-between font-normal"
-              >
-                <span className="truncate">
-                  {effectiveTranslations.find((t2) => t2.id === versionId)
-                    ?.name || t.bibleReader.selectVersion}
-                </span>
-                <ChevronDown className="w-3 h-3 ml-2 opacity-50" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-[220px] max-h-[560px] p-0"
-              align="start"
-            >
-              <div className="p-2 border-b border-border/40">
-                <Input
-                  placeholder={t.bibleReader.searchTranslations}
-                  value={translationSearch}
-                  onChange={(e) => setTranslationSearch(e.target.value)}
-                  className="h-7 text-xs"
-                  autoFocus
-                />
-              </div>
-              <ScrollArea className="max-h-[500px]">
-                <div className="py-1">
-                  {visibleTranslations.length === 0 ? (
-                    <div className="p-2 text-xs text-muted-foreground text-center">
-                      {t.bibleReader.noTranslations}
-                    </div>
-                  ) : (
-                    visibleTranslations.map((v) => (
-                      <button
-                        key={v.id}
-                        onClick={() => {
-                          onVersionChange(v.id);
-                          setTranslationSearch("");
-                          setTranslationOpen(false);
-                        }}
-                        className={cn(
-                          "w-full px-3 py-2 text-xs text-left hover:bg-muted transition-colors",
-                          versionId === v.id
-                            ? "bg-primary/10 text-primary font-medium"
-                            : "text-foreground",
-                        )}
-                      >
-                        {v.name}
-                      </button>
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
-            </PopoverContent>
-          </Popover>
+          <Combobox value={versionId} onChange={onVersionChange} open={translationOpen} onOpenChange={setTranslationOpen}
+            selectedLabel={effectiveTranslations.find(translation => translation.id === versionId)?.name}
+            ariaLabel={t.bibleReader.selectVersion} placeholder={t.bibleReader.selectVersion}
+            searchPlaceholder={t.bibleReader.searchTranslations} emptyMessage={t.bibleReader.noTranslations}
+            width="w-[200px]" className="h-8 text-xs border-border/50 bg-muted/30 font-normal" clearable={false}
+            options={languageTranslations.map(translation => ({ value: translation.id, label: translation.name }))} />
         </div>
       </div>
 
       {/* ─── Desktop book + chapter row (hidden on mobile) ─── */}
       <div className="hidden sm:flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-border/40">
-        <Select
+        <Combobox
           value={selectedBook}
-          onValueChange={onBookChange}
+          onChange={onBookChange}
           disabled={booksLoading || backendBooks.length === 0}
-        >
-          <SelectTrigger aria-label={tt("Select book")} className="w-[175px] h-8 text-xs border-border/50 bg-muted/30">
-            <SelectValue
-              placeholder={booksLoading ? t.bibleReader.loadingBooks : t.bibleReader.selectBook}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <ScrollArea className="h-[300px]">
-              {filteredBooks.map((book) => (
-                <SelectItem key={book} value={book} className="text-xs">
-                  {book}
-                </SelectItem>
-              ))}
-            </ScrollArea>
-          </SelectContent>
-        </Select>
+          options={filteredBooks.map(book => ({ value: book, label: book }))}
+          ariaLabel={tt("Select book")}
+          placeholder={booksLoading ? t.bibleReader.loadingBooks : t.bibleReader.selectBook}
+          width="w-[175px]" className="h-8 text-xs border-border/50 bg-muted/30" clearable={false}
+        />
 
-        <Select
+        <Combobox
           value={displayChapter.toString()}
-          onValueChange={(val) => onChapterChange(parseInt(val, 10))}
+          onChange={value => onChapterChange(Number(value))}
           disabled={booksLoading || backendBooks.length === 0}
-        >
-          <SelectTrigger aria-label={tt("Select chapter")} className="w-[130px] h-8 text-xs border-border/50 bg-muted/30">
-            <SelectValue
-              placeholder={booksLoading ? t.bibleReader.loadingBooks : t.bibleReader.selectChapter}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <ScrollArea className="h-[200px]">
-              {backendBooks.length > 0 ? (
-                Array.from(
-                  { length: maxChapterForDisplay },
-                  (_, i) => i + 1,
-                ).map((ch) => (
-                  <SelectItem
-                    key={ch}
-                    value={ch.toString()}
-                    className="text-xs"
-                  >
-                    {t.bibleReader.chapterLabel.replace('{n}', String(ch))}
-                  </SelectItem>
-                ))
-              ) : (
-                <SelectItem value="1" disabled>
-                  {t.bibleReader.loadingBooks}
-                </SelectItem>
-              )}
-            </ScrollArea>
-          </SelectContent>
-        </Select>
+          options={Array.from({ length: maxChapterForDisplay }, (_, index) => {
+            const value = String(index + 1);
+            return { value, label: t.bibleReader.chapterLabel.replace('{n}', value) };
+          })}
+          ariaLabel={tt("Select chapter")}
+          placeholder={booksLoading ? t.bibleReader.loadingBooks : t.bibleReader.selectChapter}
+          width="w-[130px]" className="h-8 text-xs border-border/50 bg-muted/30" clearable={false}
+        />
 
         {/* Verse select */}
-        <Select
+        <Combobox
           value={selectedVerse?.toString() || ""}
-          onValueChange={onVerseChange}
+          onChange={onVerseChange}
           disabled={currentChapterVerseCount === 0}
-        >
-          <SelectTrigger aria-label={tt("Select verse")} className="w-[130px] h-8 text-xs border-border/50 bg-muted/30">
-            <SelectValue placeholder={t.bibleReader.selectVerse} />
-          </SelectTrigger>
-          <SelectContent>
-            <ScrollArea className="h-[200px]">
-              {currentChapterVerseCount > 0 ? (
-                Array.from(
-                  { length: currentChapterVerseCount },
-                  (_, i) => i + 1,
-                ).map((v) => (
-                  <SelectItem
-                    key={v}
-                    value={v.toString()}
-                    className="text-xs"
-                  >
-                    {t.bibleReader.verseNum.replace("{n}", String(v))}
-                  </SelectItem>
-                ))
-              ) : (
-                <SelectItem value="-" disabled className="text-xs">
-                  {t.bibleReader.loadingBooks}
-                </SelectItem>
-              )}
-            </ScrollArea>
-          </SelectContent>
-        </Select>
+          options={Array.from({ length: currentChapterVerseCount }, (_, index) => {
+            const value = String(index + 1);
+            return { value, label: t.bibleReader.verseNum.replace('{n}', value) };
+          })}
+          ariaLabel={tt("Select verse")} placeholder={t.bibleReader.selectVerse}
+          width="w-[130px]" className="h-8 text-xs border-border/50 bg-muted/30" clearable={false}
+        />
       </div>
 
       {/* ─── Mobile top bar ─── */}

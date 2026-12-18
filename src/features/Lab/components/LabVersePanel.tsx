@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { BIBLE_BOOKS } from "@/data/staticData";
 import { cn } from "@/lib/utils";
 import { WordResultItem } from "./WordResultItem";
@@ -41,7 +41,8 @@ export function LabVersePanel({
       <div className="flex flex-wrap items-end gap-2 justify-center">
         <div className="space-y-1">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tt("Book")}</label>
-          <Select value={verseBook} onValueChange={onVerseBookChange}><SelectTrigger className={cn(INPUT_CLS, "w-32")}><SelectValue placeholder={tt("Book")} /></SelectTrigger><SelectContent className="max-h-64">{BIBLE_BOOKS.map((b) => <SelectItem key={b} value={b}>{tt(b)}</SelectItem>)}</SelectContent></Select>
+          <Combobox value={verseBook} onChange={onVerseBookChange} ariaLabel={tt("Book")} placeholder={tt("Book")}
+            width="w-32" className={INPUT_CLS} clearable={false} options={BIBLE_BOOKS.map(value => ({ value, label: tt(value) }))} />
         </div>
         <div className="space-y-1">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tt("Chapter")}</label>

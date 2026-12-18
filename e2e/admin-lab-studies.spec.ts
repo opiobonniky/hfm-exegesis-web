@@ -107,6 +107,11 @@ test("admin creates, reviews, edits, publishes, archives, and deletes a study on
     await expect(trigger).toHaveText(value);
   }
 
+  async function selectPathway(label: string) {
+    await page.getByRole("combobox", { name: "Pathway", exact: true }).click();
+    await page.getByRole("option", { name: label, exact: true }).click();
+  }
+
   await page.goto("/admin/lab-studies");
   const loadingTable = page.locator('table[aria-busy="true"]');
   await expect(loadingTable).toBeVisible();
@@ -120,15 +125,15 @@ test("admin creates, reviews, edits, publishes, archives, and deletes a study on
   await expect(page.getByPlaceholder("e.g. Hope in Three Days")).toBeVisible();
   await expect(page.getByLabel("Title", { exact: true })).toHaveAttribute("placeholder", "Select a reading plan to use its title");
   for (const [pathway, hint] of [
-    ["book-by-book", "e.g. The Gospel of John"],
-    ["topical", "e.g. Learning to Pray"],
-    ["survey", "e.g. The Story of the Bible"],
+    ["Book by Book", "e.g. The Gospel of John"],
+    ["Topical Study", "e.g. Learning to Pray"],
+    ["Bible Survey", "e.g. The Story of the Bible"],
   ]) {
-    await page.getByLabel("Pathway").selectOption(pathway);
+    await selectPathway(pathway);
     await expect(page.getByLabel("Title", { exact: true })).toHaveAttribute("placeholder", hint);
     await expect(page.getByLabel("Title", { exact: true })).toHaveValue("");
   }
-  await expect(page.getByLabel("Pathway")).toHaveValue("survey");
+  await expect(page.getByRole("combobox", { name: "Pathway", exact: true })).toHaveText("Bible Survey");
   await page.getByLabel("Title", { exact: true }).fill("The Story of the Bible");
   await page.getByLabel("What this study helps you explore").fill("Trace creation and promise.");
   await page.getByRole("textbox", { name: "Scope", exact: true }).fill("Two passages in Genesis.");
@@ -137,7 +142,7 @@ test("admin creates, reviews, edits, publishes, archives, and deletes a study on
   for (const [chapter, end] of [[12, 3], [1, 5]]) {
     if (chapter === 1) {
       await page.getByRole("button", { name: "1. Study Details" }).click();
-      await page.getByLabel("Pathway").selectOption("book-by-book");
+      await selectPathway("Book by Book");
       await page.getByRole("button", { name: "2. Sessions" }).click();
     }
     await page.getByRole("button", { name: "Add session" }).click();
@@ -159,7 +164,7 @@ test("admin creates, reviews, edits, publishes, archives, and deletes a study on
   }
   await page.getByRole("button", { name: "Move up Genesis 1:1–5" }).click();
   await page.getByRole("button", { name: "1. Study Details" }).click();
-  await page.getByLabel("Pathway").selectOption("survey");
+  await selectPathway("Bible Survey");
   await page.getByRole("button", { name: "3. Review" }).click();
   await expect(page.getByText("First Passage: Genesis 1:1–5")).toBeVisible();
   await page.getByRole("button", { name: "Edit session 1", exact: true }).click();

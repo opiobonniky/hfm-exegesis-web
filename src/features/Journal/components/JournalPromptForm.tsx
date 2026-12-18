@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { CATEGORIES, getCategoryLabel } from "../constants";
@@ -18,15 +18,14 @@ interface Props {
   open: boolean; onOpenChange: (v: boolean) => void;
   editing: boolean; formData: FormData; setFormData: (fn: (p: FormData) => FormData) => void;
   saving: boolean; handleSave: () => void; t: any;
-  bookSearch: string; setBookSearch: (v: string) => void;
-  dialogFilteredBooks: string[]; handleBookChange: (v: string) => void;
+  books: string[]; handleBookChange: (v: string) => void;
   chapters: number[]; handleChapterChange: (v: string) => void;
   verses: number[];
 }
 
 export function JournalPromptForm({
   open, onOpenChange, editing, formData, setFormData, saving, handleSave, t,
-  bookSearch, setBookSearch, dialogFilteredBooks, handleBookChange,
+  books, handleBookChange,
   chapters, handleChapterChange, verses,
 }: Props) {
   return (
@@ -43,10 +42,9 @@ export function JournalPromptForm({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>{t.journal?.promptCategory || tt("Category")}</Label>
-              <Select value={formData.category} onValueChange={(v) => setFormData((p) => ({ ...p, category: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{CATEGORIES.filter((c) => c.value !== "all").map((c) => <SelectItem key={c.value} value={c.value}>{getCategoryLabel(t, c.value)}</SelectItem>)}</SelectContent>
-              </Select>
+              <Combobox value={formData.category} onChange={category => setFormData(p => ({ ...p, category }))}
+                ariaLabel={tt("Category")} placeholder={tt("Category")} width="w-full" clearable={false}
+                options={CATEGORIES.filter(item => item.value !== "all").map(({ value }) => ({ value, label: getCategoryLabel(t, value) }))} />
             </div>
             <div className="space-y-2">
               <Label>{t.journal?.displayOrder || tt("Display Order")}</Label>
@@ -62,28 +60,21 @@ export function JournalPromptForm({
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label className="text-xs">{tt("Book")}</Label>
-                <Select value={formData.bookName} onValueChange={handleBookChange}>
-                  <SelectTrigger><SelectValue placeholder={tt("Any book")} /></SelectTrigger>
-                  <SelectContent className="max-h-60">
-                    <div className="p-2"><Input placeholder={tt("Search books...")} value={bookSearch} onChange={(e) => setBookSearch(e.target.value)} className="h-8" /></div>
-                    <SelectItem value="">{tt("Any book")}</SelectItem>
-                    {dialogFilteredBooks.map((b) => <SelectItem key={b} value={b}>{tt(b)}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <Combobox value={formData.bookName} onChange={handleBookChange} ariaLabel={tt("Book")}
+                  placeholder={tt("Any book")} searchPlaceholder={tt("Search books...")} width="w-full" clearable={false}
+                  options={[{ value: "", label: tt("Any book") }, ...books.map(value => ({ value, label: tt(value) }))]} />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">{tt("Chapter")}</Label>
-                <Select value={formData.chapter} onValueChange={handleChapterChange} disabled={!formData.bookName}>
-                  <SelectTrigger><SelectValue placeholder={tt("Any")} /></SelectTrigger>
-                  <SelectContent><SelectItem value="">{tt("Any chapter")}</SelectItem>{chapters.map((ch) => <SelectItem key={ch} value={String(ch)}>{ch}</SelectItem>)}</SelectContent>
-                </Select>
+                <Combobox value={formData.chapter} onChange={handleChapterChange} disabled={!formData.bookName}
+                  ariaLabel={tt("Chapter")} placeholder={tt("Any chapter")} width="w-full" clearable={false}
+                  options={[{ value: "", label: tt("Any chapter") }, ...chapters.map(chapter => ({ value: String(chapter), label: String(chapter) }))]} />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">{tt("Verse")}</Label>
-                <Select value={formData.verseNumber} onValueChange={(v) => setFormData((p) => ({ ...p, verseNumber: v }))} disabled={!formData.chapter}>
-                  <SelectTrigger><SelectValue placeholder={tt("Any")} /></SelectTrigger>
-                  <SelectContent><SelectItem value="">{tt("Any verse")}</SelectItem>{verses.map((v) => <SelectItem key={v} value={String(v)}>{v}</SelectItem>)}</SelectContent>
-                </Select>
+                <Combobox value={formData.verseNumber} onChange={verseNumber => setFormData(p => ({ ...p, verseNumber }))} disabled={!formData.chapter}
+                  ariaLabel={tt("Verse")} placeholder={tt("Any verse")} width="w-full" clearable={false}
+                  options={[{ value: "", label: tt("Any verse") }, ...verses.map(verse => ({ value: String(verse), label: String(verse) }))]} />
               </div>
             </div>
           </div>

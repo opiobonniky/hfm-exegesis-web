@@ -26,10 +26,11 @@ export function useRegisterPage() {
   const [error, setError] = useState(""); const busy = useRef(false);
   useEffect(() => { if (!resendSeconds) return; const id = window.setTimeout(() => setResendSeconds(v => v - 1), 1000); return () => clearTimeout(id); }, [resendSeconds]);
   const getFieldError = useCallback((name: string) => registrationFieldError(name, formData[name as keyof typeof formData] || "", formData.password), [formData]);
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(p => ({ ...p, [name]: name === "username" ? value.replace(/\s/g, "").toLowerCase() : value })); setError("");
   }, []);
+  const setGender = (gender: string) => { setFormData(previous => ({ ...previous, gender })); setError(""); };
   const handleBlur = (name: string) => { setFocusedField(null); setTouchedFields(p => ({ ...p, [name]: true })); };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); if (busy.current) return; setError("");
@@ -84,5 +85,5 @@ export function useRegisterPage() {
     }
     finally { busy.current = false; setIsGoogleLoading(false); }
   };
-  return { data: { t, isRtl, step, formData, profilePhoto, showPassword, showConfirmPassword, isLoading, isGoogleLoading, focusedField, touchedFields, code, resendSeconds, error }, actions: { navigate, setStep, setProfilePhoto, setShowPassword, setShowConfirmPassword, setFocusedField, getFieldError, handleChange, handleBlur, handleSubmit, handleGoogleLogin, setCode, handleResend } };
+  return { data: { t, isRtl, step, formData, profilePhoto, showPassword, showConfirmPassword, isLoading, isGoogleLoading, focusedField, touchedFields, code, resendSeconds, error }, actions: { navigate, setStep, setProfilePhoto, setShowPassword, setShowConfirmPassword, setFocusedField, getFieldError, handleChange, setGender, handleBlur, handleSubmit, handleGoogleLogin, setCode, handleResend } };
 }

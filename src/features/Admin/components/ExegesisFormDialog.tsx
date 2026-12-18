@@ -6,7 +6,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BIBLE_BOOKS } from "@/data/staticData";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -48,10 +48,8 @@ export function ExegesisFormDialog({ open, editItem, form, onFormChange, saving,
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label>{tt("Book")}</Label>
-              <Select value={form.bookName} onValueChange={v => update({ bookName: v })}>
-                <SelectTrigger><SelectValue placeholder={tt("Select book")} /></SelectTrigger>
-                <SelectContent>{BIBLE_BOOKS.map(b => <SelectItem key={b} value={b}>{tt(b)}</SelectItem>)}</SelectContent>
-              </Select>
+              <Combobox value={form.bookName} onChange={bookName => update({ bookName })} clearable={false} width="w-full"
+                ariaLabel={tt("Book")} placeholder={tt("Select book")} options={BIBLE_BOOKS.map(value => ({ value, label: tt(value) }))} />
             </div>
             <div className="space-y-2">
               <Label>{tt("Chapter")}</Label>

@@ -2,15 +2,9 @@ import { BookOpen, FileText } from "lucide-react";
 import type { ChangeEventHandler } from "react";
 import type { Translations } from "@/components/languages/type";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Textarea } from "@/components/ui/textarea";
-import { CATEGORIES, MOODS, MOOD_MAP, getCategoryLabel, getMoodLabel } from "../constants";
+import { CATEGORIES, MOODS, getCategoryLabel, getMoodLabel } from "../constants";
 import { FormCard } from "./FormCard";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
@@ -89,18 +83,9 @@ export function JournalEntryCategoryField({
   return (
     <div className="space-y-1.5">
       <div className={LABEL_CLASS_NAME}>{t.journal.promptCategory || tt("Category")}</div>
-      <Select value={category} onValueChange={onValueChange}>
-        <SelectTrigger className={SELECT_CLASS_NAME}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {ENTRY_CATEGORIES.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {getCategoryLabel(t, item.value)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Combobox value={category} onChange={onValueChange} width="w-full" className={SELECT_CLASS_NAME} clearable={false}
+        ariaLabel={tt("Category")} placeholder={tt("Category")}
+        options={ENTRY_CATEGORIES.map(({ value }) => ({ value, label: getCategoryLabel(t, value) }))} />
     </div>
   );
 }
@@ -116,30 +101,12 @@ export function JournalEntryMoodField({
   mood,
   onValueChange,
 }: JournalEntryMoodFieldProps) {
-  const selectedMood = MOOD_MAP[mood];
-
   return (
     <div className="space-y-1.5">
       <div className={LABEL_CLASS_NAME}>{t.journal.howFeeling || tt("How are you feeling?")}</div>
-      <Select value={mood} onValueChange={onValueChange}>
-        <SelectTrigger className={SELECT_CLASS_NAME}>
-          <SelectValue placeholder={t.journal.selectMood || tt("Select mood")}>
-            {selectedMood
-              ? `${selectedMood.emoji} ${getMoodLabel(t, mood)}`
-              : t.journal.selectMood || tt("Select mood")}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {MOODS.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              <span className="flex items-center gap-2">
-                <span className="text-lg">{item.emoji}</span>
-                <span>{getMoodLabel(t, item.value)}</span>
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Combobox value={mood} onChange={onValueChange} width="w-full" className={SELECT_CLASS_NAME} clearable={false}
+        ariaLabel={tt("Mood")} placeholder={t.journal.selectMood || tt("Select mood")}
+        options={MOODS.map(({ value, emoji }) => ({ value, label: `${emoji} ${getMoodLabel(t, value)}` }))} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { BIBLE_BOOKS } from "@/data/staticData";
 import { getVerseExplanation } from "@/features/Bible/services/verseExplanation";
@@ -48,9 +49,8 @@ export function StrongsVerseTab() {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr] sm:items-end">
         <label className="col-span-2 grid gap-1 text-sm sm:col-span-1">{tt("Book")}
-          <select name="book" value={bookName} onChange={event => setBookName(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3">
-            {BIBLE_BOOKS.map(book => <option key={book} value={book}>{tt(book)}</option>)}
-          </select>
+          <Combobox value={bookName} onChange={setBookName} clearable={false} width="w-full" placeholder={tt("Select book")}
+            ariaLabel={tt("Book")} options={BIBLE_BOOKS.map(book => ({ value: book, label: tt(book) }))} />
         </label>
         <label className="grid gap-1 text-sm">{tt("Chapter")}
           <Input name="chapter" value={chapterInput} onChange={event => setChapterInput(event.target.value)} type="number" min={1} />

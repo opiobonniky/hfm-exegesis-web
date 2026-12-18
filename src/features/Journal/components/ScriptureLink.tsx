@@ -1,13 +1,7 @@
 import { BookOpen } from "lucide-react";
 import type { Translations } from "@/components/languages/type";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { TESTAMENTS } from "../constants";
 import type { JournalTestament } from "../hooks/useJournalEntryPage";
 import { FormCard } from "./FormCard";
@@ -52,65 +46,31 @@ export function ScriptureLink({
       <div className="space-y-3">
         <div className="space-y-1.5">
           <Label className={LABEL_CLASS_NAME}>{t.dailyVerse.testament || tt("Testament")}</Label>
-          <Select value={testament} onValueChange={onTestamentChange}>
-            <SelectTrigger className={SELECT_CLASS_NAME}>
-              <SelectValue placeholder={t.journal.selectTestament || tt("Select testament")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t.journal.allBooks || tt("All Books")}</SelectItem>
-              {TESTAMENTS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.value === "Old" ? t.dailyVerse.oldTestament : t.dailyVerse.newTestament}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox value={testament} onChange={onTestamentChange} width="w-full" className={SELECT_CLASS_NAME} clearable={false}
+            ariaLabel={tt("Testament")} placeholder={t.journal.selectTestament || tt("Select testament")}
+            options={[{ value: "all", label: t.journal.allBooks || tt("All Books") },
+              ...TESTAMENTS.map(({ value }) => ({ value, label: value === "Old" ? t.dailyVerse.oldTestament : t.dailyVerse.newTestament }))]} />
         </div>
         <div className="space-y-1.5">
           <Label className={LABEL_CLASS_NAME}>{t.dailyVerse.book || tt("Book")}</Label>
-          <Select value={bookName} onValueChange={onBookChange} disabled={!testament}>
-            <SelectTrigger className={SELECT_CLASS_NAME}>
-              <SelectValue placeholder={t.dailyVerse.selectBook || tt("Select book")} />
-            </SelectTrigger>
-            <SelectContent>
-              {books.map((book) => (
-                <SelectItem key={book} value={book}>{tt(book)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox value={bookName} onChange={onBookChange} disabled={!testament} width="w-full" className={SELECT_CLASS_NAME} clearable={false}
+            ariaLabel={tt("Book")} placeholder={t.dailyVerse.selectBook || tt("Select book")}
+            options={books.map(value => ({ value, label: tt(value) }))} />
         </div>
         {bookName && chapters.length > 0 && (
           <div className="space-y-1.5">
             <Label className={LABEL_CLASS_NAME}>{t.dailyVerse.chapter || tt("Chapter")}</Label>
-            <Select value={chapter} onValueChange={onChapterChange}>
-              <SelectTrigger className={SELECT_CLASS_NAME}>
-                <SelectValue placeholder={t.dailyVerse.selectChapter || tt("Select chapter")} />
-              </SelectTrigger>
-              <SelectContent>
-                {chapters.map((item) => (
-                  <SelectItem key={item} value={String(item)}>
-                    {`${t.dailyVerse.chapter || "Chapter"} ${item}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox value={chapter} onChange={onChapterChange} width="w-full" className={SELECT_CLASS_NAME} clearable={false}
+              ariaLabel={tt("Chapter")} placeholder={t.dailyVerse.selectChapter || tt("Select chapter")}
+              options={chapters.map(item => ({ value: String(item), label: `${t.dailyVerse.chapter || "Chapter"} ${item}` }))} />
           </div>
         )}
         {chapter && verses.length > 0 && (
           <div className="space-y-1.5">
             <Label className={LABEL_CLASS_NAME}>{t.dailyVerse.verse || tt("Verse")}</Label>
-            <Select value={verseNumber} onValueChange={onVerseChange}>
-              <SelectTrigger className={SELECT_CLASS_NAME}>
-                <SelectValue placeholder={t.dailyVerse.selectVerse || tt("Select verse")} />
-              </SelectTrigger>
-              <SelectContent>
-                {verses.map((item) => (
-                  <SelectItem key={item} value={String(item)}>
-                    {`${t.dailyVerse.verse || "Verse"} ${item}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox value={verseNumber} onChange={onVerseChange} width="w-full" className={SELECT_CLASS_NAME} clearable={false}
+              ariaLabel={tt("Verse")} placeholder={t.dailyVerse.selectVerse || tt("Select verse")}
+              options={verses.map(item => ({ value: String(item), label: `${t.dailyVerse.verse || "Verse"} ${item}` }))} />
           </div>
         )}
         {bookName && (

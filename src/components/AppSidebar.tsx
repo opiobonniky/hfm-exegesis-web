@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Download,
   LayoutDashboard,
   Sun,
   BookMarked,
@@ -62,6 +63,7 @@ const adminNavItems: NavItem[] = [
 
   { title: "Users", url: routes.adminUsers.path, icon: Users },
   { title: "Bible app", url: routes.bibleReader.path, icon: BookText },
+  { title: "Bible Downloads", url: routes.adminBibleDownloads.path, icon: Download },
   {
     title: "Verse Explanation",
     url: routes.adminVerseExplanations.path,

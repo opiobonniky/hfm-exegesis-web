@@ -2,6 +2,7 @@
  * BiblePageLayout — root wrapper for Bible feature pages.
  */
 import { ReactNode } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { Loader2, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BIBLE_BOOKS } from "../constants";
@@ -72,16 +73,10 @@ export function BiblePageLayout({
                   </div>
                 )}
                 {onFilterBookChange && (
-                  <select
-                    value={filterBook}
-                    onChange={(event) => onFilterBookChange(event.target.value)}
-                    className="h-10 max-w-40 rounded-xl border border-border/60 bg-background px-3 text-xs text-foreground"
-                  >
-                    <option value="all">{tt("All Books")}</option>
-                    {BIBLE_BOOKS.map((book) => (
-                      <option key={book.bookName} value={book.bookName}>{tt(book.bookName)}</option>
-                    ))}
-                  </select>
+                  <Combobox value={filterBook} onChange={onFilterBookChange} clearable={false}
+                    ariaLabel={tt("Filter books")} placeholder={tt("All Books")} width="w-40" className="text-xs"
+                    options={[{ value: "all", label: tt("All Books") },
+                      ...BIBLE_BOOKS.map(book => ({ value: book.bookName, label: tt(book.bookName) }))]} />
                 )}
               </div>
             )}
