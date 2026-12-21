@@ -18,7 +18,6 @@ const VerseExplanations = lazy(() => import("@/features/Bible/pages/VerseExplana
 const AddDailyVerse = lazy(() => import("@/features/DailyContent/pages/AddDailyVerse"));
 const DailyDevotions = lazy(() => import("@/features/DailyContent/pages/DailyDevotions"));
 const AddDailyDevotion = lazy(() => import("@/features/DailyContent/pages/AddDailyDevotion"));
-const AddDailyExegesis = lazy(() => import("@/features/DailyContent/pages/AddDailyExegesis"));
 const AddExplanation = lazy(() => import("@/features/DailyContent/pages/AddExplanation"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const PlanDetail = lazy(() => import("@/features/ReadingPlan/pages/PlanDetail"));
@@ -63,7 +62,6 @@ const AdminVerseExplanations = lazy(() => import("@/features/Admin/pages/AdminVe
 const AdminBibleDownloads = lazy(() => import("@/features/Admin/pages/AdminBibleDownloads"));
 const DailyVerseDetail = lazy(() => import("@/features/DailyContent/pages/DailyVerseDetail"));
 const DailyDevotionDetail = lazy(() => import("@/features/DailyContent/pages/DailyDevotionDetail"));
-const AdminDailyExegesis = lazy(() => import("@/features/Admin/pages/AdminDailyExegesis"));
 const AdminJournalModeration = lazy(() => import("@/features/Admin/pages/AdminJournalModeration"));
 const AdminUsersPage = lazy(() => import("@/features/Admin/pages/AdminUsersPage"));
 const AdminUserDetail = lazy(() => import("@/features/Admin/pages/AdminUserDetail"));
@@ -211,14 +209,6 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: true,
     title: tt("Add Daily Devotion"),
-  },
-  addDailyExegesis: {
-    adminOnly: true,
-    path: "/add-daily-exegesis",
-    component: AddDailyExegesis,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Add Daily Exegesis"),
   },
   verseExplanations: {
     path: "/verse-explanations",
@@ -621,13 +611,6 @@ const routeConfigs = {
     isProtected: true,
     requiresLayout: true,
     title: tt("Verse Explanation Detail"),
-  },
-  adminDailyExegesis: {
-    path: "/admin/daily-exegesis",
-    component: AdminDailyExegesis,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Daily Exegesis Manager"),
   },
   dailyVerseDetail: {
     path: "/daily-verse-detail",

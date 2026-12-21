@@ -13,7 +13,6 @@ import {
   PenLine,
   SproutIcon,
   Search as SearchIcon,
-  Sparkles,
   Microscope,
   CalendarDays,
   CreditCard,
@@ -87,15 +86,6 @@ const adminNavItems: NavItem[] = [
       routes.dailyDevotions.path,
       routes.addDailyDevotion.path,
       routes.dailyDevotionDetail.path,
-    ],
-  },
-  {
-    title: "Daily Exegesis",
-    url: routes.adminDailyExegesis.path,
-    icon: Sparkles,
-    activePaths: [
-      routes.adminDailyExegesis.path,
-      routes.addDailyExegesis.path,
     ],
   },
   {

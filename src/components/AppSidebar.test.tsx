@@ -20,7 +20,8 @@ it('links each admin daily-content type to its own page, without a combined menu
   render(<MemoryRouter initialEntries={['/add-daily-devotion']}><AppSidebar /></MemoryRouter>);
   expect(screen.getByRole('link', { name: 'Daily Verses' })).toHaveAttribute('href', '/admin/daily-verses');
   expect(screen.getByRole('link', { name: 'Daily Devotions' })).toHaveAttribute('href', '/daily-devotions');
-  expect(screen.getByRole('link', { name: 'Daily Exegesis' })).toHaveAttribute('href', '/admin/daily-exegesis');
+  expect(screen.queryByRole('link', { name: 'Daily Exegesis' })).toBeNull();
+  expect(document.querySelector('a[href="/admin/daily-exegesis"]')).toBeNull();
   expect(screen.queryByRole('link', { name: 'Daily Content' })).toBeNull();
 });
 
@@ -29,4 +30,5 @@ it('removes the reader Daily Exegesis page from the sidebar', () => {
   render(<MemoryRouter initialEntries={['/home']}><AppSidebar /></MemoryRouter>);
   expect(screen.queryByRole('link', { name: 'Daily Exegesis' })).toBeNull();
   expect(document.querySelector('a[href="/daily-exegesis"]')).toBeNull();
+  expect(document.querySelector('a[href="/admin/daily-exegesis"]')).toBeNull();
 });

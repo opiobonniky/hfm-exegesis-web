@@ -5,6 +5,5 @@ import { routes } from './routes';
 export default function LegacyDailyContentRedirect() {
   const [params] = useSearchParams();
   const tab = params.get('tab');
-  return <Navigate replace to={tab === 'devotions' ? routes.dailyDevotions.path
-    : tab === 'exegesis' ? routes.adminDailyExegesis.path : routes.adminDailyVerses.path} />;
+  return <Navigate replace to={tab === 'devotions' ? routes.dailyDevotions.path : routes.adminDailyVerses.path} />;
 }

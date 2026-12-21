@@ -19,13 +19,13 @@ function visit(path: string) {
     <Route element={<ProtectedRoute />}><Route path={path.split("?")[0]} element={<p>Allowed</p>} /></Route>
   </Routes></MemoryRouter>);
 }
-it.each(['/add-daily-exegesis', '/add-daily-verse', '/admin/users/123', '/edit-reading-plan/123'])('blocks ordinary users from %s', path => {
+it.each(['/add-daily-verse', '/admin/users/123', '/edit-reading-plan/123'])('blocks ordinary users from %s', path => {
   Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 0 } });
   visit(path); expect(screen.getByText('Blocked')).toBeInTheDocument();
 });
 it('admits an admin', () => {
   Object.assign(auth, { isAuthenticated: true, userInfo: { userRole: 1 } });
-  visit('/add-daily-exegesis'); expect(screen.getByText('Allowed')).toBeInTheDocument();
+  visit('/add-daily-verse'); expect(screen.getByText('Allowed')).toBeInTheDocument();
 });
 it('allows entered guests only into explicit reading routes', () => {
   Object.assign(auth, { isAuthenticated: false, isGuest: true, userInfo: null });
