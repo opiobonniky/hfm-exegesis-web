@@ -222,7 +222,7 @@ function PillNavItem({
               "relative flex items-center w-full overflow-hidden transition-all duration-200 rounded-xl border border-transparent",
               collapsed ? "justify-center p-1" : "gap-3 p-2",
               active
-                ? "border-primary-foreground/40 bg-gradient-to-r from-primary-foreground/10 via-primary-foreground/40 to-transparent shadow-sm"
+                ? "border-white/30 bg-[#304F63]"
                 : "hover:border-primary-foreground/15 hover:bg-gradient-to-r hover:from-primary-foreground/10 hover:to-transparent",
             )}
           >
@@ -232,18 +232,14 @@ function PillNavItem({
                 "flex items-center justify-center shrink-0 transition-all duration-300",
                 "rounded-lg",
                 collapsed ? "w-9 h-9" : "w-8 h-8",
-                active
-                  ? "bg-primary-foreground text-primary shadow-[0_4px_12px_hsl(var(--primary)/0.28)]"
-                  : "bg-primary-foreground/10 group-hover:bg-primary-foreground/15",
+                "bg-white/10 group-hover:bg-white/15",
               )}
             >
               <Icon
                 className={cn(
                   "transition-all duration-200",
                   collapsed ? "w-4 h-4" : "w-3.5 h-3.5",
-                  active
-                    ? "text-primary"
-                    : "text-primary-foreground/60 group-hover:text-primary-foreground",
+                  "text-[#F1F5F9]",
                   !active && collapsed && "group-hover:scale-110",
                 )}
               />
@@ -255,8 +251,8 @@ function PillNavItem({
                 className={cn(
                   "text-sm transition-all duration-200 truncate",
                   active
-                    ? "font-semibold text-primary-foreground"
-                    : "font-normal text-primary-foreground/65 group-hover:text-primary-foreground",
+                    ? "font-semibold text-white"
+                    : "font-normal text-white",
                 )}
               >
                 {label}
@@ -265,7 +261,7 @@ function PillNavItem({
 
             {/* Active dot */}
             {active && !collapsed && (
-              <span className="ml-auto w-3 h-3 rounded-full bg-primary/85 shrink-0 shadow-[0_0_4px_hsl(var(--primary-foreground)/0.4)]" />
+              <span className="ml-auto w-3 h-3 rounded-full bg-white shrink-0 shadow-[0_0_4px_hsl(var(--primary-foreground)/0.4)]" />
             )}
           </div>
         );
@@ -365,7 +361,7 @@ function BibleNavItem({
           "relative flex items-center w-full overflow-hidden transition-all duration-200 rounded-xl border border-transparent",
           collapsed ? "justify-center p-1" : "gap-3 p-2",
           active
-            ? "border-primary-foreground/40 bg-gradient-to-r from-primary-foreground/20 via-primary-foreground/40 to-transparent shadow-sm"
+            ? "border-white/30 bg-[#304F63]"
             : "hover:border-primary-foreground/15 hover:bg-gradient-to-r hover:from-primary-foreground/10 hover:to-transparent",
         )}
       >
@@ -374,18 +370,14 @@ function BibleNavItem({
             "flex items-center justify-center shrink-0 transition-all duration-300",
             "rounded-lg",
             collapsed ? "w-9 h-9" : "w-8 h-8",
-            active
-              ? "bg-primary-foreground text-primary shadow-[0_4px_12px_hsl(var(--primary)/0.28)]"
-              : "bg-primary-foreground/10 group-hover:bg-primary-foreground/15",
+            "bg-white/10 group-hover:bg-white/15",
           )}
         >
           <BookText
             className={cn(
               "transition-all duration-200",
               collapsed ? "w-4 h-4" : "w-3.5 h-3.5",
-              active
-                ? "text-primary"
-                : "text-primary-foreground/60 group-hover:text-primary-foreground",
+              "text-[#F1F5F9]",
               !active && collapsed && "group-hover:scale-110",
             )}
           />
@@ -396,8 +388,8 @@ function BibleNavItem({
             className={cn(
               "text-sm transition-all duration-200 truncate",
               active
-                ? "font-semibold text-primary-foreground"
-                : "font-normal text-primary-foreground/65 group-hover:text-primary-foreground",
+                ? "font-semibold text-white"
+                : "font-normal text-white",
             )}
           >
             {label}
@@ -405,7 +397,7 @@ function BibleNavItem({
         )}
 
         {active && !collapsed && (
-          <span className="ml-auto w-3 h-3 rounded-sm bg-primary-foreground shrink-0 shadow-[0_0_4px_hsl(var(--primary-foreground)/0.4)]" />
+          <span className="ml-auto w-3 h-3 rounded-sm bg-white shrink-0 shadow-[0_0_4px_hsl(var(--primary-foreground)/0.4)]" />
         )}
       </div>
     </button>
@@ -537,8 +529,8 @@ export function AppSidebar() {
           isRtl
             ? "border-l border-border/50 [&>div]:border-l-0"
             : "border-r border-border/50 [&>div]:border-r-0",
-          "bg-primary text-primary-foreground shadow-[4px_0_24px_hsl(var(--primary)/0.25)] transition-all duration-300 ease-out dark:bg-[hsl(203_31%_35%)] cathedral:dark:bg-primary",
-          "[&>div]:bg-primary [&>div]:text-primary-foreground dark:[&>div]:bg-[hsl(203_31%_35%)] cathedral:dark:[&>div]:bg-primary",
+          "bg-[#203B50] text-white shadow-[4px_0_24px_hsl(var(--primary)/0.25)] transition-all duration-300 ease-out",
+          "[&>div]:bg-[#203B50] [&>div]:text-white",
           collapsed ? "w-[68px]" : "w-64",
         )}
         collapsible="icon"
@@ -580,10 +572,9 @@ export function AppSidebar() {
         {/* ═══════════════════════════════════════════════════════════════════
            NAVIGATION
            ═══════════════════════════════════════════════════════════════════ */}
-        <SidebarContent className="sidebar-scroll relative overflow-y-auto overflow-x-hidden bg-primary px-2 py-2 dark:bg-[hsl(203_31%_35%)] cathedral:dark:bg-primary">
-          <div className="pointer-events-none absolute inset-x-2 top-0 h-24 rounded-2xl bg-gradient-to-b from-primary-foreground/10 via-primary-foreground/[0.03] to-transparent blur-sm" />
+        <SidebarContent className="sidebar-scroll relative overflow-y-auto overflow-x-hidden bg-[#203B50] px-2 py-2">
           {/* ── Main Menu ── */}
-          <nav className="relative rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-1">
+          <nav className="relative rounded-2xl border border-white/15 p-1">
             <ul
               className={cn("flex flex-col", collapsed ? "gap-1" : "gap-0.5")}
             >
@@ -595,7 +586,7 @@ export function AppSidebar() {
 
           {/* ── Manage / Settings section for all users ── */}
           <SectionDivider collapsed={collapsed} />
-          <nav className="relative rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-1">
+          <nav className="relative rounded-2xl border border-white/15 p-1">
             <ul
               className={cn("flex flex-col", collapsed ? "gap-1" : "gap-0.5")}
             >

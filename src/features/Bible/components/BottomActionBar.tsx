@@ -49,7 +49,7 @@ export default function BottomActionBar({
           onClick={onPrev}
           disabled={!canGoPrev}
           aria-label={t.bibleReader.previousChapter}
-          className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted transition-all disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
+          className="w-10 h-10 rounded-xl flex items-center justify-center text-[#475569] dark:text-slate-200 hover:bg-muted transition-all disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
         >
           <SkipBack className="w-4 h-4" />
         </button>
@@ -58,7 +58,7 @@ export default function BottomActionBar({
           type="button"
           onClick={onScrollTop}
           aria-label={tt("Scroll up")}
-          className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-10 h-10 rounded-xl flex items-center justify-center text-[#475569] dark:text-slate-200 hover:bg-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowUp className="w-4 h-4" />
         </button>
@@ -76,7 +76,7 @@ export default function BottomActionBar({
             "w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             isAudioPlaying
               ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground hover:bg-muted/80",
+              : "bg-muted text-[#475569] dark:text-slate-200 hover:bg-muted/80",
           )}
         >
 
@@ -91,7 +91,7 @@ export default function BottomActionBar({
           type="button"
           onClick={onBookmark}
           aria-label={t.bibleReader.bookmark}
-          className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-10 h-10 rounded-xl flex items-center justify-center text-[#475569] dark:text-slate-200 hover:bg-rose-500/10 hover:text-rose-500 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Star className="w-4 h-4" />
         </button>
@@ -100,7 +100,7 @@ export default function BottomActionBar({
           type="button"
           onClick={onScrollBottom}
           aria-label={tt("Scroll down")}
-          className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-10 h-10 rounded-xl flex items-center justify-center text-[#475569] dark:text-slate-200 hover:bg-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowDown className="w-4 h-4" />
         </button>
@@ -110,7 +110,7 @@ export default function BottomActionBar({
           onClick={onNext}
           disabled={!canGoNext}
           aria-label={t.bibleReader.nextChapter}
-          className="w-10 h-10 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-muted transition-all disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
+          className="w-10 h-10 rounded-xl flex items-center justify-center text-[#475569] dark:text-slate-200 hover:bg-muted transition-all disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
         >
           <SkipForward className="w-4 h-4" />
         </button>

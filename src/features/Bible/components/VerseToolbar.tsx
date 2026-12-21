@@ -155,7 +155,7 @@ export default function VerseToolbar({
       {/* Close affordance (visual only — click-away already dismisses picker) */}
       {showColors && (
         <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#475569] dark:text-slate-200"
           aria-hidden="true"
         >
           <X className="h-3.5 w-3.5" />

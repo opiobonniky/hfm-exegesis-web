@@ -103,7 +103,7 @@ export default function ChapterContent({
             aria-labelledby={`${chapterKey}-title`}
           >
             <header className="mb-8 border-b border-border/60 pb-6 text-center sm:mb-10 sm:pb-8">
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-primary/70">{tt("Chapter")}</p>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#3F5E70] dark:text-slate-200">{tt("Chapter")}</p>
               <h2
                 id={`${chapterKey}-title`}
                 className="font-[family-name:var(--font-heading)] text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
@@ -185,7 +185,7 @@ export default function ChapterContent({
                             >
                               <sup
                                 className={cn(
-                                  "select-none pe-0.5 font-sans text-[0.58em] font-bold leading-none text-primary/55 transition-colors hover:text-primary",
+                                  "select-none pe-0.5 font-sans text-[0.58em] font-bold leading-none text-[#3F5E70] dark:text-slate-200 transition-colors hover:text-primary",
                                   isSelected && "text-primary",
                                   isNowReading && "text-primary",
                                 )}

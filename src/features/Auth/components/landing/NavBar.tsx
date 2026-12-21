@@ -31,9 +31,9 @@ export function NavBar({ solid = false }: { solid?: boolean }) {
     <>
       <nav aria-label={tt("Main navigation")} className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${showSolid ? "bg-background/95 backdrop-blur-md border-b border-border shadow-sm" : "bg-transparent nav-hero"}`}>
         <div className="w-full px-[clamp(1rem,1.75vw,3rem)]">
-          <div ref={rowRef} className={`flex items-center justify-between gap-[clamp(0.5rem,1vw,1rem)] transition-[height] duration-300 ${scrolled ? "h-12 sm:h-14 lg:h-16" : "h-14 sm:h-16 lg:h-20"}`}>
-            <Link ref={brandRef} to="/" className="flex shrink-0 items-center transition-all duration-300">
-              <div className={`rounded-xl flex items-center justify-center shrink-0 overflow-hidden transition-all duration-300 ${showSolid ? "w-8 h-8 sm:w-10 sm:h-10" : "w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20"}`}>
+          <div ref={rowRef} className={`flex items-center justify-between gap-[clamp(0.5rem,1vw,1rem)] transition-[height] duration-300 ${scrolled ? "h-12 sm:h-14 lg:h-16" : "h-16 sm:h-20 lg:h-24"}`}>
+            <Link ref={brandRef} to="/" className="sm:ps-3 lg:ps-6 flex shrink-0 items-center transition-all duration-300">
+              <div className={`rounded-xl flex items-center justify-center shrink-0 overflow-hidden transition-all duration-300 ${showSolid ? "size-11 sm:size-14" : "size-16 sm:size-20 lg:size-24"}`}>
                 <img src={logoImage} alt={APP_NAME} className="w-full h-full object-contain" />
               </div>
               <span aria-hidden="true" className={`ms-2 font-black font-[family-name:var(--font-heading)] tracking-tighter whitespace-nowrap transition-all duration-300 ${showSolid ? "text-[clamp(0.75rem,1.25vw,1.25rem)] text-brand-primary" : "text-xs text-white opacity-0 pointer-events-none w-0 overflow-hidden"}`}>

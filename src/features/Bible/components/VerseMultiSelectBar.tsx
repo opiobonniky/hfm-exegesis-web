@@ -97,7 +97,7 @@ export default function VerseMultiSelectBar({
         {/* Count badge */}
         <div className="me-1 flex shrink-0 items-center gap-1.5 px-2 py-1">
           <span className="text-xs font-bold text-primary">{displayDigits(count, lang)}</span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[10px] text-[#475569] dark:text-slate-200">
             {count === 1 ? tt("verse") : tt("verses")}
           </span>
         </div>
@@ -123,7 +123,7 @@ export default function VerseMultiSelectBar({
         <button
           type="button"
           onClick={onClear}
-          className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-[#475569] dark:text-slate-200 hover:bg-destructive/10 hover:text-destructive transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title={t.common.close}
           aria-label={t.common.close}
         >
