@@ -16,7 +16,7 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 const SIDEBAR_COOKIE_NAME = "sidebar:state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_MOBILE = "18rem";
+const SIDEBAR_WIDTH_MOBILE = "min(21rem, 88vw)";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
@@ -161,20 +161,31 @@ const Sidebar = React.forwardRef<
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent
+          {...props}
+          ref={ref}
           data-sidebar="sidebar"
           data-mobile="true"
-          className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          overlayClassName="z-[110] bg-black/50"
+          closeClassName={cn(
+            "top-[max(0.5rem,env(safe-area-inset-top))] flex size-11 items-center justify-center rounded-full bg-white/10 text-white opacity-100 hover:bg-white/20 focus-visible:ring-white [&>svg]:size-5",
+            side === "right" ? "left-2 right-auto" : "right-2",
+          )}
+          className={cn(
+            "z-[111] h-dvh w-[--sidebar-width] max-w-[90vw] bg-sidebar p-0 text-sidebar-foreground",
+            className,
+          )}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+              ...props.style,
             } as React.CSSProperties
           }
           side={side}
         >
           <SheetTitle className="sr-only">{tt("Navigation Menu")}</SheetTitle>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div className="flex h-full w-full flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">{children}</div>
         </SheetContent>
       </Sheet>
     );

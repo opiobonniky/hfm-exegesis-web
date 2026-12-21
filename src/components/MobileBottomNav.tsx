@@ -2,14 +2,18 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Home,
-  Microscope,
-  PenLine,
+  NotebookTabs,
+  NotebookText,
+  Shield,
+  User,
+  Lightbulb,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { routes } from "./Routes/routes";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useSubscription } from "@/hooks/useSubscription";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { useAuth } from "@/contexts/AuthContext";
 
 const LAST_BIBLE_KEY = "exegesis_last_bible";
 
@@ -29,6 +33,7 @@ function getBibleUrl(): string {
 }
 
 interface NavTab {
+  id: string;
   label: string;
   icon: typeof Home;
   path: string;
@@ -38,12 +43,14 @@ interface NavTab {
 
 const NAV_TABS: NavTab[] = [
   {
+    id: "home",
     label: tt("Home"),
     icon: Home,
     path: routes.landing.path,
     activePaths: [routes.landing.path],
   },
   {
+    id: "bible",
     label: tt("Bible"),
     icon: BookOpen,
     path: routes.bibleBookSelection.path,
@@ -57,19 +64,19 @@ const NAV_TABS: NavTab[] = [
     ],
   },
   {
-    label: tt("Lab"),
-    icon: Microscope,
-    path: routes.studyBible.path,
+    id: "tools",
+    label: tt("Tools"),
+    icon: NotebookTabs,
+    path: routes.strongsDictionary.path,
     activePaths: [
+      routes.strongsDictionary.path,
       routes.dictionary.path,
-      routes.studyBible.path,
-      routes.labFlow.path,
-      routes.labReview.path.split("/:")[0],
     ],
   },
   {
+    id: "journal",
     label: tt("Journal"),
-    icon: PenLine,
+    icon: NotebookText,
     path: routes.journal.path,
     activePaths: [
       routes.journal.path,
@@ -80,11 +87,21 @@ const NAV_TABS: NavTab[] = [
   },
 ];
 
+const ADMIN_TABS: NavTab[] = [
+  { id: "dashboard", label: tt("Dashboard"), icon: Shield, path: routes.adminDashboard.path, activePaths: [routes.adminDashboard.path] },
+  { id: "bible", label: tt("Bible"), icon: BookOpen, path: routes.bibleReader.path, activePaths: [routes.bibleBookSelection.path, routes.bibleReader.path, routes.bookOverview.path] },
+  { id: "users", label: tt("Users"), icon: User, path: routes.adminUsers.path, activePaths: [routes.adminUsers.path] },
+  { id: "verse", label: tt("Verse"), icon: BookOpen, path: routes.adminDailyVerses.path, activePaths: [routes.adminDailyVerses.path] },
+  { id: "devotion", label: tt("Devotion"), icon: Lightbulb, path: routes.dailyDevotions.path, activePaths: [routes.dailyDevotions.path] },
+];
+
 export default function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t, isRtl } = useLanguage();
+  const { isRtl } = useLanguage();
+  const { userInfo } = useAuth();
   const { hasAccess } = useSubscription();
+  const tabs = userInfo?.userRole === 1 ? ADMIN_TABS : NAV_TABS;
 
   const isActive = (tab: NavTab) =>
     tab.activePaths.some((p) =>
@@ -93,15 +110,8 @@ export default function MobileBottomNav() {
         : location.pathname.startsWith(p),
     );
 
-  const getLabel = (baseLabel: string): string => {
-    const translated = (t.sidebar as Record<string, string>)[
-      baseLabel.toLowerCase()
-    ];
-    return translated || baseLabel;
-  };
-
   const handleTabClick = (tab: NavTab) => {
-    if (tab.label === "Bible") {
+    if (tab.id === "bible") {
       navigate(getBibleUrl());
       return;
     }
@@ -114,38 +124,28 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 block md:hidden safe-area-inset-bottom"
+      className="safe-area-inset-bottom fixed inset-x-0 bottom-0 z-50 block bg-card text-card-foreground pb-[env(safe-area-inset-bottom)] md:hidden"
       dir={isRtl ? "rtl" : "ltr"}
     >
       <div className="h-px bg-border/60" />
 
-      <div
-        className="flex items-center justify-around px-2 py-1.5"
-        style={{
-          background: "hsl(var(--background) / 0.88)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-        }}
-      >
-        {NAV_TABS.map((tab) => {
+      <div className={cn("grid h-[63px] gap-1 px-2 py-1.5", tabs.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
+        {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = isActive(tab);
 
           return (
             <button
-              key={tab.path}
+              key={tab.id}
+              aria-current={active ? "page" : undefined}
               onClick={() => handleTabClick(tab)}
               className={cn(
-                "relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-150 min-w-[52px]",
+                "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl transition-colors",
                 active
-                  ? "text-primary"
-                  : "text-muted-foreground/60 hover:text-muted-foreground",
+                  ? "bg-primary/10 text-primary dark:text-sky-200"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-muted",
               )}
             >
-              {active && (
-                <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-primary" />
-              )}
-
               <Icon
                 className={cn(
                   "w-5 h-5 transition-all duration-150",
@@ -154,13 +154,8 @@ export default function MobileBottomNav() {
                 strokeWidth={active ? 2.2 : 1.8}
               />
 
-              <span
-                className={cn(
-                  "text-[9px] font-semibold tracking-wide transition-all duration-150",
-                  active ? "opacity-100" : "opacity-60",
-                )}
-              >
-                {getLabel(tab.label)}
+              <span className={cn("w-full truncate px-1 text-[11px] font-semibold leading-tight", tabs.length === 5 && "px-0 text-[9px]")}>
+                {tab.label}
               </span>
             </button>
           );

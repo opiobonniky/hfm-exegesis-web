@@ -206,6 +206,65 @@ describe("useAudioPlayer", () => {
       act(() => result.current.stopPlayback());
     });
 
+    it("prefetches the same normalized words used for the next verse", async () => {
+      const { result } = renderHook(() => useAudioPlayer());
+      await waitFor(() => expect(result.current.ttsEnabled).toBe(true));
+      act(() => result.current.startPlayback([
+        { text: "The LORD has spoken." },
+        { text: "The LORD is my shepherd." },
+      ]));
+      await waitFor(() => expect(ttsService.speak).toHaveBeenCalledTimes(2));
+      expect(ttsService.speak).toHaveBeenCalledWith(
+        "The Lord is my shepherd.",
+        expect.any(String),
+        1,
+      );
+      fireOnended();
+      await flush(450);
+      expect(result.current.currentVerseIdx).toBe(1);
+      expect(ttsService.speak).toHaveBeenCalledTimes(2);
+      act(() => result.current.stopPlayback());
+    });
+
+    it("waits for backend narration instead of replacing a slow voice", async () => {
+      let deliverAudio!: (bytes: ArrayBuffer) => void;
+      vi.mocked(ttsService.speak).mockImplementation(() => new Promise(resolve => {
+        deliverAudio = resolve;
+      }));
+      const browserSpeak = vi.fn();
+      vi.stubGlobal("speechSynthesis", { speak: browserSpeak, getVoices: () => [] });
+      const { result } = renderHook(() => useAudioPlayer());
+      await waitFor(() => expect(result.current.ttsEnabled).toBe(true));
+
+      act(() => result.current.startPlayback(SINGLE_VERSE));
+      await waitFor(() => expect(result.current.isBuffering).toBe(true));
+      await flush(20);
+      expect(mockAudioEl.play).not.toHaveBeenCalled();
+      expect(browserSpeak).not.toHaveBeenCalled();
+
+      await act(async () => deliverAudio(new ArrayBuffer(8)));
+      await waitFor(() => expect(mockAudioEl.play).toHaveBeenCalledTimes(1));
+      expect(result.current.isBuffering).toBe(false);
+      act(() => result.current.stopPlayback());
+    });
+
+    it("can stop immediately while backend audio is still pending", async () => {
+      let deliverAudio!: (bytes: ArrayBuffer) => void;
+      vi.mocked(ttsService.speak).mockImplementation(() => new Promise(resolve => {
+        deliverAudio = resolve;
+      }));
+      const { result } = renderHook(() => useAudioPlayer());
+      await waitFor(() => expect(result.current.ttsEnabled).toBe(true));
+      act(() => result.current.startPlayback(SINGLE_VERSE));
+      await waitFor(() => expect(result.current.isBuffering).toBe(true));
+
+      act(() => result.current.stopPlayback());
+      expect(result.current.isPlaying).toBe(false);
+      expect(result.current.isBuffering).toBe(false);
+      await act(async () => deliverAudio(new ArrayBuffer(8)));
+      expect(mockAudioEl.play).not.toHaveBeenCalled();
+    });
+
     it("stops existing playback before starting new one", async () => {
       const { result } = renderHook(() => useAudioPlayer());
       await waitFor(() => expect(result.current.voices.length).toBeGreaterThan(0));

@@ -60,7 +60,17 @@
 .strongs-entry-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 5px; font-size: 13px; color: var(--prologue-muted); }
 .strongs-open { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; min-height: 32px; color: var(--prologue-ink); }
 .strongs-open:hover { text-decoration: underline; }
-@media (max-width: 480px) {
-  .strongs-reader .strongs-tabs svg { display: none; }
-  .strongs-entry { padding-inline: 12px; }
+@media (max-width: 767px) {
+  .strongs-reader .prologue-hero { display: none; }
+  .strongs-reader .prologue-page-shell { padding: 8px 12px 20px; }
+  .strongs-reader .prologue-paper { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .strongs-reader .strongs-tabs { border-radius: 16px; padding: 5px; gap: 4px; }
+  .strongs-reader .strongs-tabs button { min-width: 0; min-height: 46px; padding-inline: 2px; font-size: 12px; font-weight: 700; }
+  .strongs-reader .strongs-tabs svg { display: block; flex: 0 0 16px; }
+  .strongs-reader [role="tabpanel"] { margin-top: 12px; }
+  .strongs-entry { padding: 12px; border-radius: 12px; }
+  .strongs-word-row { gap: 8px; }
+  .strongs-term { font-size: 17px; }
+  .strongs-listen { width: 36px; height: 36px; flex-basis: 36px; }
+  .strongs-reader .strongs-explanation { font-size: 14px; }
 }

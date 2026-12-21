@@ -5,7 +5,7 @@ import { useLanguage } from '@/components/languages/languageProvider';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import MobileBottomNav from '@/components/MobileBottomNav';
-import { Bell, CreditCard, Menu, Sun, Moon } from 'lucide-react';
+import { Bell, CreditCard, Sun, Moon } from 'lucide-react';
 import { Button } from './ui/button';
 import { useTheme } from '@/hooks/useTheme';
 import { routes } from './Routes/routes';
@@ -98,18 +98,14 @@ export function AppLayout({ children }: { children?: ReactNode }) {
       <div className="h-dvh flex w-full overflow-hidden bg-background">
         <AppSidebar />
         <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
-          <header className={`border-b border-border flex items-center px-4 lg:px-6 bg-background/80 backdrop-blur-sm sticky top-0 z-50 ${isAdminDashboard ? "h-12 shrink-0" : "h-14 md:h-16"}`}>
-            <SidebarTrigger className="me-4">
-              <Button variant="ghost" size="icon" className="h-8 w-8 md:h-10 md:w-10">
-                <Menu className="w-5 h-5 md:w-10 md:h-10" />
-              </Button>
-            </SidebarTrigger>
+          <header className={`border-b border-border flex shrink-0 items-center px-2 md:px-4 lg:px-6 bg-background text-foreground sticky top-0 z-50 ${isAdminDashboard ? "h-14 md:h-12" : "h-14 md:h-16"}`}>
+            <SidebarTrigger className="me-1 size-11 shrink-0 rounded-xl text-foreground hover:bg-muted hover:text-foreground md:me-4 [&_svg]:size-5" />
             {!isAdminDashboard && (
-              <h1 className="text-base md:text-lg font-semibold text-foreground">{pageTitle}</h1>
+              <h1 className="min-w-0 line-clamp-2 break-words text-sm leading-tight md:text-lg font-semibold text-foreground">{pageTitle}</h1>
             )}
-            <div className="ms-auto flex items-center gap-1">
+            <div className="ms-auto flex shrink-0 items-center md:gap-1">
               {isAdminDashboard && <AdminDashboardSearch />}
-              <Button variant="ghost" size="sm" className="relative gap-2" asChild>
+              <Button variant="ghost" size="sm" className="relative gap-2 max-md:size-11 max-md:p-0 hover:bg-muted hover:text-foreground" asChild>
                  <Link to={isAdmin ? routes.adminSubscriptions.path : routes.sower.path}
                    title={planLabel}
                    aria-label={pendingInvitations
@@ -118,7 +114,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
                   <CreditCard className="h-4 w-4" aria-hidden="true" />
                    <span className="hidden md:inline">{planLabel}</span>
                    {pendingInvitations > 0 && (
-                    <span aria-hidden="true" className="min-w-4 rounded-full bg-primary px-1 text-center text-xs text-primary-foreground">
+                    <span aria-hidden="true" className="max-md:absolute max-md:top-0 max-md:end-0 min-w-4 rounded-full bg-primary px-1 text-center text-xs text-primary-foreground">
                        {Math.min(pendingInvitations, 99)}
                     </span>
                   )}
@@ -126,11 +122,11 @@ export function AppLayout({ children }: { children?: ReactNode }) {
               </Button>
               <button
                 onClick={() => navigate(userInfo?.userRole === 1 ? routes.adminSupport.path : routes.support.path)}
-                className="relative flex items-center justify-center w-8 h-8 rounded-lg hover:bg-muted transition-all active:scale-95"
+                className="relative flex items-center justify-center size-11 md:size-8 rounded-lg hover:bg-muted transition-all active:scale-95"
                 title={tt("Support messages")}
                 aria-label={`${tt("Support messages")}: ${supportUnreadCount} ${tt("unread")}`}
               >
-                <Bell className="w-4 h-4 text-muted-foreground" />
+                <Bell className="size-4 text-foreground" />
                 {supportUnreadCount > 0 && (
                   <span className="absolute -end-1 -top-1 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold leading-4 text-center">
                     {supportUnreadCount > 99 ? "99+" : supportUnreadCount}
@@ -139,18 +135,18 @@ export function AppLayout({ children }: { children?: ReactNode }) {
               </button>
               <button
                 onClick={() => setThemeMode(themeMode === "dark" ? "light" : "dark")}
-                className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-muted transition-all active:scale-95"
+                className="flex items-center justify-center size-11 md:size-8 rounded-lg hover:bg-muted transition-all active:scale-95"
                 title={themeMode === "dark" ? tt("Switch to light mode") : tt("Switch to dark mode")}
               >
                 {themeMode === "dark" ? (
-                  <Sun className="w-4 h-4 text-muted-foreground" />
+                  <Sun className="size-4 text-foreground" />
                 ) : (
-                  <Moon className="w-4 h-4 text-muted-foreground" />
+                  <Moon className="size-4 text-foreground" />
                 )}
               </button>
             </div>
           </header>
-          <div data-scroll-root className={`flex-1 min-h-0 pb-16 md:pb-0 ${isAdminUsers ? "overflow-hidden" : "overflow-auto"}`}>
+          <div data-scroll-root className={`flex-1 min-h-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 ${isAdminUsers ? "overflow-hidden" : "overflow-auto"}`}>
             {location.pathname === routes.landing.path && pendingInvitations > 0 && (
               <aside aria-label={tt("Pending plan invitations")} className="mx-4 mt-4 rounded-xl border bg-card p-4 lg:mx-6">
                 <h2 className="mb-2 font-semibold">{tt("Pending plan invitations")}</h2>

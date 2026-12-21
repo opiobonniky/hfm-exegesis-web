@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Search, BookOpen, Heart } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Search, BookOpen, Heart, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingState, EmptyState } from "@/components/ui/states";
@@ -57,25 +57,35 @@ export function StrongsBrowseTab({
   onToggleFavorite,
   onLoadMore,
 }: StrongsBrowseTabProps) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const searching = Boolean(searchQuery.trim());
   const scopeLabel = passage.book
     ? `${tt(passage.book)}${passage.chapter ? ` ${displayDigits(passage.chapter)}` : ""}${passage.verse ? `:${displayDigits(passage.verse)}` : ""}`
     : tt("All books");
   return (
     <div className="space-y-4">
-      <BrowsePassageFields passage={passage} onChange={onSetPassage} />
-      <div className="flex items-end gap-3">
+      <div className="hidden md:block"><BrowsePassageFields passage={passage} onChange={onSetPassage} /></div>
+      <div className="flex items-end gap-2 md:gap-3">
         <div role="search" className="relative min-w-0 flex-1">
           <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" autoComplete="off" maxLength={120} aria-label={tt("Search Strong’s Dictionary")}
             placeholder={tt(passage.book ? "Search words in this passage" : "Search by word, Strong's number, or meaning...")}
             value={searchQuery} onChange={event => onSetSearchQuery(event.target.value)} className="ps-9" />
         </div>
-        <div className="shrink-0">
+        <button type="button" className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground md:hidden"
+          aria-label={tt("Browse filters")} aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen(open => !open)}>
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
+        </button>
+        <div className="hidden shrink-0 md:block">
           <p className="mb-1 text-sm">{tt("Original language")}</p>
           {languageFilter}
         </div>
       </div>
+      {filtersOpen && <div className="space-y-3 rounded-xl border border-border bg-background p-3 md:hidden">
+        <BrowsePassageFields passage={passage} onChange={onSetPassage} />
+        <div><p className="mb-1 text-sm">{tt("Original language")}</p>{languageFilter}</div>
+      </div>}
       {browseLoading && browseWords.length === 0 && <LoadingState message={tt(searching ? "Searching…" : "Loading words...")} />}
       {browseWords.length > 0 && (
         <>

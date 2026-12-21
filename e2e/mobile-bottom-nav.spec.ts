@@ -1,20 +1,17 @@
 // ── mobile-bottom-nav.spec.ts ──────────────────────────────────────────────
 // MobileBottomNav navigation test using mobile viewport (iPhone 14 Pro).
 //
-// Validates that all 6 bottom tabs navigate to the correct URL and that each
+// Validates that all four reader tabs navigate to the correct URL and that each
 // page renders meaningful content — with no 100ms flash after the AuthLoader
 // fix (removed isNavigating spinner on SPA transitions).
 //
 // AUTH STRATEGY
-//   Real backend login via page.request.post → inject token into localStorage
-//   → full page reload → AuthProvider reads localStorage on mount → logged in.
+//   Seed a paid reader fixture and mock API requests, so navigation does not
+//   depend on a local test account or an external billing state.
 
 import { test, expect, type Page } from "@playwright/test";
 
 const BASE = "http://localhost:8080";
-const BACKEND = "http://127.0.0.1:5001";
-const USERNAME = "e2etestuser";
-const PASSWORD = "TestPass123!";
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // MOBILE VIEWPORT (iPhone 14 Pro: 390×844)
@@ -36,37 +33,22 @@ const BOTTOM_NAV = 'nav.safe-area-inset-bottom';
 // AUTH HELPER
 // ═══════════════════════════════════════════════════════════════════════════════
 
-/** Log in via real API, inject token+user into localStorage, reload. */
+/** Load a paid reader fixture without relying on a backend test account. */
 async function loginViaAPI(page: Page) {
-  await page.goto(BASE, { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(500);
-
-  const resp = await page.request.post(`${BACKEND}/auth/login`, {
-    data: { username: USERNAME, password: PASSWORD },
+  await page.addInitScript(() => {
+    localStorage.setItem("auth_token", "web.mobile-nav-fixture");
+    localStorage.setItem("user_data", JSON.stringify({ id: "mobile-nav-fixture", userRole: 0, email: "reader@example.invalid" }));
+    localStorage.setItem("onboarding_completed", "true");
   });
-  const json = await resp.json();
-  const token = json.returnData?.token || "";
-  const userData = json.returnData || {};
-  console.log(`✅ Logged in: ${token.substring(0, 20)}...`);
-
-  await page.evaluate(
-    ({ tok, user }) => {
-      localStorage.setItem("auth_token", tok);
-      localStorage.setItem("user_data", JSON.stringify(user));
-      localStorage.setItem("onboarding_completed", "true");
-    },
-    { tok: token, user: userData },
-  );
-
-  // Reload — AuthProvider picks up localStorage on mount
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-
-  // Wait for splash to finish and dashboard content to render
-  try {
-    await page.waitForSelector('text="Explore"', { timeout: 12000 });
-  } catch {
-    console.log("⚠️ Dashboard 'Explore' not found after login, continuing");
-  }
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin === new URL(BASE).origin && !url.pathname.startsWith("/api/")) return route.continue();
+    const data = url.pathname.endsWith("/subscriptions/status")
+      ? { subscriptionTier: "individual", accessExpiresAt: "2099-01-01T00:00:00Z" }
+      : url.pathname.endsWith("/ledger/list") ? { entries: [], totalPages: 1 } : {};
+    return route.fulfill({ headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }, json: { returnCode: 200, returnData: data } });
+  });
+  await page.goto(BASE);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -76,23 +58,21 @@ async function loginViaAPI(page: Page) {
 interface TabTestCase {
   label: string;          // Button label text
   path: string;           // Expected URL path after click
-  navIndex: number;       // Button index in the bottom nav (0-5)
+  navIndex: number;       // Button index in the bottom nav (0-3)
   /** Playwright selector to confirm page content rendered (substring match). */
   contentSelector: string;
 }
 
 // Order must match NAV_TABS in MobileBottomNav.tsx:
-//   Home(0), Bible(1), Lab(2), Journal(3), Search(4), Profile(5)
+//   Home(0), Bible(1), Tools(2), Journal(3)
 // Content selectors use `main >>` prefix to scope searches to the page content
 // area. Without this, `text=Journal` matches the Journal tab button in the
 // bottom nav itself (instant resolve, no wait for actual page content).
 const TABS: TabTestCase[] = [
   { label: "Home",    path: "/",               navIndex: 0, contentSelector: "main >> text=Explore" },
-  { label: "Bible",   path: "/bible-library",  navIndex: 1, contentSelector: "main >> text=Bible" },
-  { label: "Lab",     path: "/lab-home",       navIndex: 2, contentSelector: "main >> text=Study the Word" },
+  { label: "Bible",   path: "/bible-books",    navIndex: 1, contentSelector: "main >> text=Bible" },
+  { label: "Tools",   path: "/strongs-dictionary", navIndex: 2, contentSelector: "main >> text=Browse" },
   { label: "Journal", path: "/journal",        navIndex: 3, contentSelector: "main >> text=Journal" },
-  { label: "Search",  path: "/search",         navIndex: 4, contentSelector: "main >> text=Search" },
-  { label: "Profile", path: "/settings",       navIndex: 5, contentSelector: "main >> text=Settings" },
 ];
 
 /** Scoped tab button locator by index — uniquely identifies each tab. */
@@ -105,8 +85,7 @@ function tabButton(page: Page, tab: TabTestCase) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 test.describe("MobileBottomNav navigation", () => {
-  // This suite makes up to 8 API login calls + navigates 6 tabs per test.
-  // A generous timeout prevents flaky failures on slower machines.
+  // Lazy-loaded pages can take longer on slower machines.
   test.setTimeout(90_000);
   test("Bottom nav is visible on mobile viewport", async ({ page }) => {
     await loginViaAPI(page);
@@ -115,7 +94,7 @@ test.describe("MobileBottomNav navigation", () => {
     await expect(nav).toBeVisible({ timeout: 5000 });
     console.log("✅ MobileBottomNav is visible");
 
-    // Verify all 6 tab buttons exist (by index)
+    // Verify all four app-style tab buttons exist (by index)
     for (const tab of TABS) {
       await expect(tabButton(page, tab)).toBeVisible({ timeout: 3000 });
     }

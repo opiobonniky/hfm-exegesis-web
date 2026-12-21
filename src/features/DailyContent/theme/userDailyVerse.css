@@ -10,3 +10,13 @@
 }
 .daily-verse-reflection { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--prologue-line); }
 .daily-verse-reflection h2 { margin-bottom: 8px; font-family: 'Spectral', Georgia, serif; font-size: 19px; }
+@media (max-width: 639px) {
+  .user-daily-verse .prologue-hero h1 { font-size: clamp(30px, 8vw, 38px); }
+  .user-daily-verse .daily-verse-quotation { font-size: clamp(21px, 5.9vw, 25px); line-height: 1.57; }
+  .user-daily-verse .devotion-actions { gap: 6px; }
+  .user-daily-verse .devotion-actions button { min-height: 40px; }
+}
+@media (max-width: 359px) {
+  .user-daily-verse .devotion-reading { padding: 18px; }
+  .user-daily-verse .devotion-actions button { padding-inline: 9px; font-size: 12px; }
+}

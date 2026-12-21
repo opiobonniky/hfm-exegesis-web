@@ -16,6 +16,7 @@ interface ChapterContentProps {
   headingsByChapter?: Record<string, ChapterHeading[]>;
   /** Verse currently being read aloud, or null when audio is off. */
   audioVerseKey?: string | null;
+  audioBuffering?: boolean;
   selectedVerses: string[];
   highlights: Record<string, ReaderHighlight>;
   favorites: Set<string>;
@@ -44,6 +45,7 @@ export default function ChapterContent({
   chapters,
   headingsByChapter = {},
   audioVerseKey = null,
+  audioBuffering = false,
   selectedVerses,
   highlights,
   favorites,
@@ -90,9 +92,10 @@ export default function ChapterContent({
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-16 pb-10 sm:space-y-20 sm:pb-16">
+    <div className="mx-auto w-full max-w-5xl space-y-8 pb-12 sm:space-y-20 sm:pb-16">
       {chapters.map((ch) => {
         const chapterKey = `${ch.book}-${ch.chapter}`;
+        const isReadingChapter = audioVerseKey?.startsWith(`${chapterKey}-`);
         return (
           <div
             key={chapterKey}
@@ -102,7 +105,7 @@ export default function ChapterContent({
             role="region"
             aria-labelledby={`${chapterKey}-title`}
           >
-            <header className="mb-8 border-b border-border/60 pb-6 text-center sm:mb-10 sm:pb-8">
+            <header className={cn("mb-5 border-b border-border/60 pb-4 text-center sm:mb-10 sm:pb-8", isReadingChapter && "rounded-xl border-primary/30 bg-primary/5 pt-2")}>
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#3F5E70] dark:text-slate-200">{tt("Chapter")}</p>
               <h2
                 id={`${chapterKey}-title`}
@@ -118,7 +121,7 @@ export default function ChapterContent({
                 <span className="tabular-nums text-primary">{digits(ch.chapter)}</span>
               </h2>
             </header>
-            <div className="font-serif leading-[2.05] tracking-[0.012em] text-foreground/90 sm:leading-[2.15]">
+            <div className="font-serif leading-[1.8] tracking-[0.012em] text-foreground/90 sm:leading-[2.15]">
               {(() => {
                 const headings = headingsByChapter[chapterKey] || [];
                 const sections = splitByHeadings(ch.verses, headings);
@@ -129,9 +132,8 @@ export default function ChapterContent({
                       <h3 className="my-6 text-center font-[family-name:var(--font-heading)] text-lg font-bold tracking-tight text-foreground sm:my-8 sm:text-xl">
                         {section.heading}
                       </h3>
-                    )}{" "}
-                    <div className="!block">
-                      {" "}
+                    )}
+                    <div>
                       {section.verses.map((verse) => {
                         const key = `${chapterKey}-${verse.verse}`;
                         const isSelected = selectedVerseSet.has(key);
@@ -143,9 +145,10 @@ export default function ChapterContent({
                         return (
                           <span
                             key={verse.verse}
+                            data-audio-state={isNowReading ? (audioBuffering ? "preparing" : "reading") : undefined}
                             className={cn(
-                              "group relative !inline whitespace-normal",
-                              isNowReading && "verse-reading",
+                              "group relative mb-5 block min-w-0 ps-8 whitespace-normal sm:mb-0 sm:inline sm:ps-0",
+                              isNowReading && (audioBuffering ? "verse-preparing" : "verse-reading"),
                             )}
                           >
                             <span
@@ -176,7 +179,7 @@ export default function ChapterContent({
                               style={hc ?? undefined}
                               data-highlight={highlight ? "true" : undefined}
                               className={cn(
-                                "-mx-0.5 inline cursor-pointer scroll-mt-20 whitespace-normal rounded-sm px-0.5 align-baseline transition-colors duration-200",
+                                "-mx-0.5 block cursor-pointer scroll-mt-28 whitespace-normal rounded-sm px-0.5 align-baseline transition-colors duration-200 sm:inline sm:scroll-mt-20",
                                 "hover:bg-primary/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                                 isSelected &&
                                   "bg-primary/10 ring-1 ring-primary/20",
@@ -185,13 +188,13 @@ export default function ChapterContent({
                             >
                               <sup
                                 className={cn(
-                                  "select-none pe-0.5 font-sans text-[0.58em] font-bold leading-none text-[#3F5E70] dark:text-slate-200 transition-colors hover:text-primary",
+                                  "absolute start-1 top-[0.55em] select-none font-sans text-[0.65em] font-bold leading-none text-[#3F5E70] dark:text-slate-200 transition-colors hover:text-primary sm:static sm:pe-0.5 sm:text-[0.58em]",
                                   isSelected && "text-primary",
                                   isNowReading && "text-primary",
                                 )}
                               >
                                 {digits(verse.verse)}
-                                {isNowReading && (
+                                {isNowReading && !audioBuffering && (
                                   <span className="verse-eq" aria-hidden="true">
                                     <span />
                                     <span />
@@ -199,7 +202,7 @@ export default function ChapterContent({
                                   </span>
                                 )}
                               </sup>
-                              {"\u00a0"}
+                              <span className="hidden sm:inline">{"\u00a0"}</span>
                               <span className="notranslate" translate="no" lang={ch.language} dir="auto" data-scripture-text="true">
                                 {verse.text}
                               </span>
@@ -207,10 +210,10 @@ export default function ChapterContent({
                             {!toolbarHidden && (
                               <span
                                 className={cn(
-                                  "absolute -top-11 start-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-200 pointer-events-none translate-y-1 group-hover:translate-y-0 group-focus-within:translate-y-0",
+                                  "pointer-events-none hidden -translate-y-1 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 sm:absolute sm:-top-11 sm:start-0 sm:inline",
                                   "z-[70]",
                                   isSelected &&
-                                    "max-sm:opacity-100 max-sm:translate-y-0",
+                                    "max-sm:relative max-sm:mt-2 max-sm:block max-sm:translate-y-0 max-sm:opacity-100",
                                 )}
                               >
                                 <span className="pointer-events-auto block">
@@ -249,7 +252,7 @@ export default function ChapterContent({
                                 />
                                 <span>{note}</span>
                               </span>
-                            )}{" "}
+                            )}
                           </span>
                         );
                       })}

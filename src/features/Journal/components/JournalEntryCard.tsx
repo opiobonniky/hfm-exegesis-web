@@ -18,7 +18,7 @@ export function JournalEntryCard({ entry, selectionMode = false, selected = fals
   const begin = () => { held.current = true; onBeginSelection?.(entry.id); };
   const date = entry.createdOn || entry.updatedOn;
   return <article role="button" tabIndex={0} aria-label={`${entry.title || tt("Untitled Entry")}${selectionMode ? `, ${selected ? tt("selected") : tt("not selected")}` : ""}`} aria-pressed={selectionMode ? selected : undefined}
-    className={cn("group rounded-2xl border bg-card p-5 text-start shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", selected ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border")}
+    className={cn("group rounded-xl border bg-card p-4 text-start shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:rounded-2xl sm:p-5", selected ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border")}
     onPointerDown={e => { if (e.button !== 0 || (e.target as HTMLElement).closest("button,a,input")) return; cancelHold(); held.current = false; origin.current = { x: e.clientX, y: e.clientY }; timer.current = setTimeout(begin, 450); }}
     onPointerMove={e => { if (Math.hypot(e.clientX - origin.current.x, e.clientY - origin.current.y) > 10) cancelHold(); }}
     onPointerUp={cancelHold} onPointerCancel={cancelHold} onPointerLeave={cancelHold}
@@ -34,10 +34,10 @@ export function JournalEntryCard({ entry, selectionMode = false, selected = fals
     <h2 className="mb-2 line-clamp-2 text-base font-semibold">{entry.title || tt("Untitled Entry")}</h2>
     <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{entry.content}</p>
     {entry.bookName && <p className="mt-3 text-xs font-medium text-primary">{entry.bookName} {entry.chapter}{entry.verseNumber != null ? `:${entry.verseNumber}` : ""}</p>}
-    <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+    <footer className="mt-3 flex flex-wrap items-center justify-between gap-1 border-t pt-2 sm:mt-4 sm:gap-2 sm:pt-3">
       <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3" />{date && !Number.isNaN(Date.parse(date)) ? displayDate(date, undefined, { month: "short", day: "numeric" }) : ""}</span>
       {!selectionMode && <div className="flex items-center gap-1">
-        {onAction && <><Button size="sm" variant="ghost" className="gap-1 text-red-600 dark:text-red-400" aria-label={tt("Download PDF")} onClick={() => onAction("pdf", entry)}><Download className="size-4" />PDF</Button><Button size="icon" variant="ghost" className="size-9 text-primary" aria-label={tt("Share entry")} onClick={() => onAction("share", entry)}><Share2 className="size-4" /></Button></>}
+        {onAction && <><Button size="sm" variant="ghost" className="size-9 gap-1 p-0 text-muted-foreground sm:h-9 sm:w-auto sm:px-3" aria-label={tt("Download PDF")} onClick={() => onAction("pdf", entry)}><Download className="size-4" /><span className="hidden sm:inline">PDF</span></Button><Button size="icon" variant="ghost" className="size-9 text-muted-foreground" aria-label={tt("Share entry")} onClick={() => onAction("share", entry)}><Share2 className="size-4" /></Button></>}
         {onFavorite && isOwner && <Button size="icon" variant="ghost" className="size-9" aria-label={tt("Toggle favorite")} aria-pressed={!!entry.isFavorite} onClick={() => onFavorite(entry.id)}><Star className={cn("size-4", entry.isFavorite && "fill-amber-500 text-amber-500")} /></Button>}
         {onDelete && isOwner && <Button size="icon" variant="ghost" className="size-9 text-destructive" aria-label={tt("Delete entry")} onClick={() => onDelete(entry)}><Trash2 className="size-4" /></Button>}
       </div>}

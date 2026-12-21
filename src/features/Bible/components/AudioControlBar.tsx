@@ -76,8 +76,8 @@ export default function AudioControlBar({
         </div>
       )}
 
-      <div className="flex min-h-12 items-center gap-1.5 px-2 py-1.5 sm:gap-2 sm:px-3">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 px-2 py-1.5 sm:min-h-12 sm:flex-nowrap sm:gap-2 sm:px-3">
+        <div className="flex min-w-0 basis-full items-center gap-1.5 sm:basis-auto sm:flex-1">
           <span
             className={cn(
               "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
@@ -108,7 +108,10 @@ export default function AudioControlBar({
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
             )}
           </span>
-          <p className="min-w-0 truncate font-[family-name:var(--font-heading)] text-xs font-bold text-foreground sm:text-sm">
+          <p role="status" aria-live="polite" className="min-w-0 flex-1 truncate font-[family-name:var(--font-heading)] text-xs font-bold text-foreground sm:text-sm">
+            <span className="me-1 text-primary">
+              {audioState.isBuffering ? tt("Preparing voice") : audioState.isPaused ? tt("Paused") : tt("Reading")}
+            </span>
             {bookName} {displayDigits(`${chapter}:${currentPosition}`, lang)}
           </p>
           <span className="shrink-0 text-[9px] font-medium tabular-nums text-muted-foreground sm:text-[10px]">
@@ -116,43 +119,45 @@ export default function AudioControlBar({
           </span>
         </div>
 
-        <PlaybackControls
-          isPaused={audioState.isPaused}
-          currentVerseIdx={audioState.currentVerseIdx}
-          totalVerses={audioState.totalVerses}
-          previousLabel={t.bibleReader.previousVerse}
-          resumeLabel={t.bibleReader.resumeAudio}
-          pauseLabel={t.bibleReader.pauseAudio}
-          nextLabel={t.bibleReader.nextVerse}
-          onPrevious={audioActions.skipBackward}
-          onTogglePause={audioActions.togglePause}
-          onNext={audioActions.skipForward}
-        />
+        <div className="flex w-full items-center justify-center gap-2 sm:contents">
+          <PlaybackControls
+            isPaused={audioState.isPaused}
+            currentVerseIdx={audioState.currentVerseIdx}
+            totalVerses={audioState.totalVerses}
+            previousLabel={t.bibleReader.previousVerse}
+            resumeLabel={t.bibleReader.resumeAudio}
+            pauseLabel={t.bibleReader.pauseAudio}
+            nextLabel={t.bibleReader.nextVerse}
+            onPrevious={audioActions.skipBackward}
+            onTogglePause={audioActions.togglePause}
+            onNext={audioActions.skipForward}
+          />
 
-        <div className="hidden h-6 w-px bg-border/60 sm:block" />
+          <div className="hidden h-6 w-px bg-border/60 sm:block" />
 
-        <button
-          type="button"
-          onClick={() => setExpanded((current) => !current)}
-          aria-label={expanded ? tt("Hide audio settings") : tt("Show audio settings")}
-          aria-expanded={expanded}
-          className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            expanded
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-        >
-          <Settings2 className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={audioActions.stopPlayback}
-          aria-label={t.bibleReader.stopAudio}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Square className="h-3 w-3" fill="currentColor" />
-        </button>
+          <button
+            type="button"
+            onClick={() => setExpanded((current) => !current)}
+            aria-label={expanded ? tt("Hide audio settings") : tt("Show audio settings")}
+            aria-expanded={expanded}
+            className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              expanded
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Settings2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={audioActions.stopPlayback}
+            aria-label={t.bibleReader.stopAudio}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Square className="h-3 w-3" fill="currentColor" />
+          </button>
+        </div>
       </div>
     </ReaderDock>
   );

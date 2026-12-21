@@ -18,7 +18,7 @@ export interface AudioPlayerState {
 }
 
 export interface AudioPlayerActions {
-  startPlayback: (verses: { text: string }[], startIdx?: number) => void;
+  startPlayback: (verses: { text: string; language?: string }[], startIdx?: number) => void;
   stopPlayback: () => void;
   pausePlayback: () => void;
   resumePlayback: () => void;
@@ -204,7 +204,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const isReadingRef = useRef(false);
   const isPausedRef = useRef(false);
-  const versesRef = useRef<{ text: string }[]>([]);
+  const versesRef = useRef<{ text: string; language?: string }[]>([]);
   const currentIdxRef = useRef(0);
   const speechRateRef = useRef(1.0);
   const volumeRef = useRef(1.0);
@@ -412,7 +412,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
     const verses = versesRef.current;
     const end = Math.min(fromIdx + PREFETCH_AHEAD, verses.length);
     for (let i = fromIdx; i < end; i++) {
-      const text = verses[i]?.text;
+      const text = verses[i]?.text && normalizeForSpeech(verses[i].text);
       if (!text) continue;
       void fetchVerseAudio(text);
     }
@@ -420,7 +420,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
 
   // Web Speech API fallback
   const playWebSpeech = useCallback(
-    (text: string): Promise<void> => {
+    (text: string, language?: string): Promise<void> => {
       return new Promise((resolve) => {
         if (!("speechSynthesis" in window)) {
           resolve();
@@ -428,6 +428,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
         }
 
         const u = new SpeechSynthesisUtterance(text);
+        u.lang = language || selectedVoice?.voiceId.match(/^[a-z]{2,3}-[A-Z]{2}/)?.[0] || "en-US";
         u.rate = speechRateRef.current;
         u.volume = volumeRef.current;
         u.pitch = 1.0;
@@ -440,6 +441,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
           const voices = window.speechSynthesis.getVoices();
           const svn = selectedVoice.name.toLowerCase();
           const match = voices.find((v) => {
+            if (language && !v.lang.toLowerCase().startsWith(language.toLowerCase().split("-")[0])) return false;
             const vn = v.name.toLowerCase();
             const shortName = svn.split("(")[0].trim();
             return vn.includes(shortName) || shortName.includes(vn);
@@ -464,6 +466,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
         u.onerror = () => settle();
 
         window.speechSynthesis.speak(u);
+        if (isPausedRef.current) window.speechSynthesis.pause();
       });
     },
     [selectedVoice],
@@ -471,7 +474,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
 
   // TTS API path (backed by Edge TTS / ElevenLabs)
   const playTTS = useCallback(
-    async (text: string, verseIdx: number): Promise<void> => {
+    async (text: string, verseIdx: number, language?: string): Promise<void> => {
       const startEpoch = epochRef.current;
 
       const keyStr = cacheKeyToString({
@@ -482,8 +485,14 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       // Only surface the buffering indicator when synthesis isn't already ready
       if (!audioCacheRef.current.has(keyStr)) setIsBuffering(true);
 
-      const audio = await fetchVerseAudio(text);
-      setIsBuffering(false);
+      const pending = fetchVerseAudio(text);
+      let interruptWait: () => void = () => {};
+      const interrupted = new Promise<null>(resolve => {
+        interruptWait = () => resolve(null);
+        settleCurrentRef.current = interruptWait;
+      });
+      const audio = await Promise.race([pending, interrupted]);
+      if (settleCurrentRef.current === interruptWait) settleCurrentRef.current = null;
 
       // Playback was stopped/restarted while we were fetching, or the user
       // skipped to a different verse — discard the stale result (it stays
@@ -495,10 +504,12 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       ) {
         return;
       }
+      setIsBuffering(false);
 
       if (!audio) {
-        // Synthesis failed — fall back to Web Speech
-        await playWebSpeech(text);
+        // The backend failed: only then use the device's built-in voice.
+        prefetchUpcoming(verseIdx + 1);
+        await playWebSpeech(text, language);
         return;
       }
 
@@ -521,22 +532,30 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
         audio.onended = settle;
         audio.onerror = settle;
 
-        audio.play().catch(() => {
+        audio.play().then(() => {
+          // Don't compete with the first cold synthesis request. Once audio
+          // actually starts, prepare the following verses in the background.
+          if (!settled) prefetchUpcoming(verseIdx + 1);
+        }).catch(async () => {
+          if (settled) return;
+          audio.pause();
+          audioRef.current = null;
+          prefetchUpcoming(verseIdx + 1);
+          await playWebSpeech(text, language);
           settle();
-          void playWebSpeech(text);
         });
         if (isPausedRef.current) audio.pause();
       });
     },
-    [fetchVerseAudio, playWebSpeech],
+    [fetchVerseAudio, playWebSpeech, prefetchUpcoming],
   );
 
   const playVerse = useCallback(
-    async (text: string, verseIdx: number): Promise<void> => {
+    async (text: string, verseIdx: number, language?: string): Promise<void> => {
       if (ttsEnabled) {
-        await playTTS(text, verseIdx);
+        await playTTS(text, verseIdx, language);
       } else {
-        await playWebSpeech(text);
+        await playWebSpeech(text, language);
       }
     },
     [ttsEnabled, playTTS, playWebSpeech],
@@ -566,8 +585,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       // TTS pool before any prefetches, then warm the cache for the verses
       // that follow. By the time the current verse ends, the next audio is
       // usually already synthesized and playback continues without a gap.
-      const playPromise = playVerse(spokenText, idx);
-      prefetchUpcoming(idx + 1);
+      const playPromise = playVerse(spokenText, idx, versesRef.current[idx].language);
       await playPromise;
 
       // Superseded by stop/restart while this verse was playing.
@@ -619,7 +637,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       setIsPaused(false);
       setIsBuffering(false);
     }
-  }, [playVerse, prefetchUpcoming]);
+  }, [playVerse]);
 
   // Always-fresh accessor so actions can (re)start the loop with the latest
   // closure (e.g. after a voice change recreated playVerse).
@@ -629,7 +647,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
   // ── Public actions ──
 
   const startPlayback = useCallback(
-    (verses: { text: string }[], startIdx = 0) => {
+    (verses: { text: string; language?: string }[], startIdx = 0) => {
       // Bump the epoch so any in-flight loop/fetch from a previous session
       // exits instead of fighting the new one, then cut current audio.
       epochRef.current += 1;

@@ -11,6 +11,7 @@ import FontSizeControls from "./FontSizeControls";
 import VerseMultiSelectBar from "./VerseMultiSelectBar";
 import BottomActionBar from "./BottomActionBar";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import { cn } from "@/lib/utils";
 
 export default function BibleReaderBody({
   scrollRef,
@@ -73,12 +74,15 @@ export default function BibleReaderBody({
         <main
           ref={scrollRef}
           aria-busy={loading}
-          className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-7 [overflow-anchor:none] sm:px-8 sm:py-10 lg:px-12"
+          className={cn(
+            "relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-3 [overflow-anchor:none] sm:px-8 sm:py-10 lg:px-12",
+            audioActive && "pb-24 sm:pb-10",
+          )}
         >
           <FontSizeControls
             fontSize={fontSize}
             onFontSizeChange={onFontSizeChange}
-            className="sm:hidden mb-4"
+            className="mb-3 sm:hidden"
           />
 
           {loading && chapters.length === 0 ? (
@@ -99,6 +103,7 @@ export default function BibleReaderBody({
                 chapters={chapters}
                 headingsByChapter={headingsByChapter}
                 audioVerseKey={audioVerseKey}
+                audioBuffering={audioState.isBuffering}
                 selectedVerses={selectedVerses}
                 highlights={highlights}
                 favorites={favorites}

@@ -90,8 +90,8 @@ export default function VerseMultiSelectBar({
   return (
     <ReaderDock
       barClassName={cn(
-        "flex items-center justify-center gap-0.5 overflow-x-auto px-2",
-        "sm:mx-auto sm:w-fit sm:max-w-full sm:px-3",
+        "flex max-w-full items-center justify-start gap-0.5 overflow-x-auto overscroll-x-contain px-2",
+        "sm:mx-auto sm:w-fit sm:justify-center sm:px-3",
       )}
     >
         {/* Count badge */}

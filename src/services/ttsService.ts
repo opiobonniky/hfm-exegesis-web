@@ -48,7 +48,6 @@ export const ttsService = {
       },
       { responseType: "arraybuffer" },
     );
-    console.log("ttsService.speak response:", JSON.stringify(response));
     return response.data;
   },
 };

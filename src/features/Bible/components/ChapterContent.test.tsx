@@ -63,6 +63,55 @@ describe("ChapterContent verse toolbar visibility", () => {
     expect(container.firstElementChild).toHaveClass("max-w-5xl");
   });
 
+  it("keeps mobile verse numbers in the gutter and each verse selectable", () => {
+    const { container, getByRole } = renderChapterContent(false);
+    const verse = getByRole("button", { name: /^John 3:16\./ });
+    expect(verse).toHaveClass("block", "sm:inline");
+    expect(verse.querySelector("sup")).toHaveClass("absolute", "start-1", "sm:static");
+    expect(verse.closest(".group")).toHaveClass("ps-8");
+  });
+
+  it("distinguishes preparation from active narration of the chapter", () => {
+    const { container, rerender } = render(
+      <ChapterContent
+        chapters={chapters}
+        selectedVerses={[]}
+        highlights={{}}
+        favorites={new Set<string>()}
+        verseNotes={{}}
+        onToggleVerse={() => {}}
+        onToggleHighlight={() => {}}
+        onToggleFavorite={() => {}}
+        onExplainVerse={() => {}}
+        chapterRefs={emptyRecordRef<HTMLDivElement>()}
+        verseRefs={emptyRecordRef<HTMLSpanElement | null>()}
+        audioVerseKey="John-3-16"
+        audioBuffering
+      />,
+    );
+    expect(container.querySelector('[data-audio-state="preparing"]')).toHaveClass("verse-preparing");
+    expect(container.querySelector("header")).toHaveClass("bg-primary/5");
+    rerender(
+      <ChapterContent
+        chapters={chapters}
+        selectedVerses={[]}
+        highlights={{}}
+        favorites={new Set<string>()}
+        verseNotes={{}}
+        onToggleVerse={() => {}}
+        onToggleHighlight={() => {}}
+        onToggleFavorite={() => {}}
+        onExplainVerse={() => {}}
+        chapterRefs={emptyRecordRef<HTMLDivElement>()}
+        verseRefs={emptyRecordRef<HTMLSpanElement | null>()}
+        audioVerseKey="John-3-16"
+        audioBuffering={false}
+      />,
+    );
+    expect(container.querySelector('[data-audio-state="reading"]')).toHaveClass("verse-reading");
+    expect(container.querySelectorAll(".verse-eq span")).toHaveLength(3);
+  });
+
   it("renders a toolbar for every verse while no overlay is open", () => {
     const { container } = renderChapterContent(false);
     expect(getToolbars(container)).toHaveLength(chapters[0].verses.length);

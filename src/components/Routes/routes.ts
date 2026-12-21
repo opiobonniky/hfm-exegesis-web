@@ -465,7 +465,7 @@ const routeConfigs = {
     component: LabHome,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Study Bible"),
+    title: tt("Exegesis Lab"),
   },
   labReview: {
     path: "/lab-review/:sessionId",

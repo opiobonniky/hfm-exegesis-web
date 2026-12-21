@@ -450,8 +450,8 @@ body font[class*='VIpgJd-yAWNEb-'] *::selection {
   }
   /* Gentle glow pulse synced to the sweep, signalling "this verse". */
   @keyframes verse-reading-glow {
-    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.0); }
-    50% { box-shadow: 0 0 18px 4px hsl(var(--primary) / 0.35); }
+    0%, 100% { box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 0 0 0 hsl(var(--primary) / 0.0); }
+    50% { box-shadow: inset 3px 0 0 hsl(var(--primary)), 0 0 18px 4px hsl(var(--primary) / 0.35); }
   }
   /* Equalizer bars shown next to the verse number while its audio plays. */
   @keyframes verse-eq-bar {
@@ -510,6 +510,13 @@ body font[class*='VIpgJd-yAWNEb-'] *::selection {
       verse-reading-sweep 2.6s ease-in-out infinite,
       verse-reading-glow 2.6s ease-in-out infinite;
     border-radius: 0.375rem;
+    box-shadow: inset 3px 0 0 hsl(var(--primary));
+  }
+
+  .verse-preparing {
+    border-radius: 0.375rem;
+    background: hsl(var(--primary) / 0.08);
+    box-shadow: inset 3px 0 0 hsl(var(--primary) / 0.45);
   }
 
   .verse-eq {

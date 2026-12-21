@@ -179,7 +179,7 @@ const userNavItems: NavItem[] = [
     url: routes.strongsDictionary.path,
     icon: Microscope,
   },
-  { title: "Study Bible", url: routes.studyBible.path, icon: BookText },
+  { title: "Exegesis Lab", url: routes.studyBible.path, icon: BookText },
   { title: "Support", url: routes.support.path, icon: LifeBuoy },
 ];
 
@@ -410,7 +410,7 @@ function BibleNavItem({
 
 export function AppSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar();
-  const collapsed = state === "collapsed";
+  const collapsed = !isMobile && state === "collapsed";
   const location = useLocation();
   const { userInfo, logout } = useAuth();
   const { t, isRtl } = useLanguage();
@@ -531,7 +531,7 @@ export function AppSidebar() {
             : "border-r border-border/50 [&>div]:border-r-0",
           "bg-[#203B50] text-white shadow-[4px_0_24px_hsl(var(--primary)/0.25)] transition-all duration-300 ease-out",
           "[&>div]:bg-[#203B50] [&>div]:text-white",
-          collapsed ? "w-[68px]" : "w-64",
+          !isMobile && (collapsed ? "w-[68px]" : "w-64"),
         )}
         collapsible="icon"
       >
@@ -539,12 +539,16 @@ export function AppSidebar() {
            HEADER — Minimal brand mark
            ═══════════════════════════════════════════════════════════════════ */}
         <SidebarHeader
-          className={collapsed ? "px-2 pt-4 pb-2" : "px-4 pt-6 pb-4"}
+          className={cn("shrink-0", isMobile
+            ? "px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]"
+            : collapsed ? "px-2 pt-4 pb-2" : "px-4 pt-6 pb-4")}
         >
           <NavLink
             to={routes.landing.path}
+            onClick={closeMobileSidebar}
             className={cn(
-              "group relative block overflow-hidden rounded-2xl border border-primary-foreground/20 bg-primary-foreground/10 p-2 transition-all duration-200 hover:border-primary-foreground/35 hover:bg-primary-foreground/15 hover:shadow-sm",
+              "group relative block overflow-hidden rounded-2xl border border-white/20 bg-white/10 transition-colors hover:bg-white/15 focus-visible:outline-white",
+              isMobile ? "mx-auto w-fit px-5 py-1" : "p-2",
               collapsed ? "mx-auto" : "",
             )}
           >
@@ -553,7 +557,7 @@ export function AppSidebar() {
               <div
                 className={cn(
                   "mx-auto flex items-center justify-center",
-                  collapsed ? "w-10 h-10" : "w-[140px] h-[140px]",
+                  isMobile ? "size-[clamp(3.5rem,14dvh,7rem)]" : collapsed ? "w-10 h-10" : "w-[140px] h-[140px]",
                 )}
               >
                 <img
@@ -561,7 +565,7 @@ export function AppSidebar() {
                   alt={APP_NAME}
                   className={cn(
                     "object-contain brightness-0 invert drop-shadow-[0_2px_10px_rgba(255,255,255,0.18)]",
-                    collapsed ? "w-8 h-8 p-0.5" : "w-full h-full p-3",
+                    collapsed ? "w-8 h-8 p-0.5" : "size-full md:p-3",
                   )}
                 />
               </div>
@@ -572,7 +576,7 @@ export function AppSidebar() {
         {/* ═══════════════════════════════════════════════════════════════════
            NAVIGATION
            ═══════════════════════════════════════════════════════════════════ */}
-        <SidebarContent className="sidebar-scroll relative overflow-y-auto overflow-x-hidden bg-[#203B50] px-2 py-2">
+        <SidebarContent className="sidebar-scroll relative overflow-y-auto overflow-x-hidden overscroll-contain bg-[#203B50] px-2 py-2">
           {/* ── Main Menu ── */}
           <nav className="relative rounded-2xl border border-white/15 p-1">
             <ul
@@ -601,15 +605,16 @@ export function AppSidebar() {
            FOOTER — Compact: user avatar + sign out only
            ═══════════════════════════════════════════════════════════════════ */}
         <SidebarFooter
-          className={cn(collapsed ? "px-2 pb-3 pt-2" : "px-3 pb-4 pt-1")}
+          className={cn("shrink-0 border-t border-white/20 bg-[#203B50] pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]", collapsed ? "px-2" : "px-3")}
         >
           {/* {─ Sign Out Button ─} */}
           <button
             type="button"
+            aria-label={t.sidebar?.logout || tt("Sign Out")}
             onClick={() => void logout({ reloadPage: isAdmin })}
             className={cn(
-              "door-hover flex items-center w-full rounded-xl border border-transparent transition-all duration-200",
-              "text-primary-foreground/65 hover:border-red-300/25 hover:bg-gradient-to-r hover:from-red-300/15 hover:to-transparent hover:text-red-100",
+              "door-hover flex min-h-11 items-center w-full rounded-xl border border-white/20 bg-white/10 transition-colors",
+              "text-white hover:border-red-200/50 hover:bg-red-950/40 focus-visible:outline-white",
               collapsed ? "justify-center p-2" : "gap-3 px-3 py-2.5",
             )}
           >
@@ -619,7 +624,7 @@ export function AppSidebar() {
                 collapsed ? "w-9 h-9" : "w-8 h-8",
               )}
             >
-              <LogOut className="door-icon w-3.5 h-3.5 transition-all duration-200" />
+              <LogOut className="door-icon size-5 text-red-100" />
             </div>
             {!collapsed && (
               <span className="text-sm font-medium">

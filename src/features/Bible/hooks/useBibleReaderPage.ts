@@ -364,6 +364,7 @@ export function useBibleReaderPage() {
         .filter((verse) => verse.text)
         .map((verse) => ({
           text: verse.text,
+          language: chapter.language,
           key: `${chapter.book}-${chapter.chapter}-${verse.verse}`,
           book: chapter.book,
           chapter: chapter.chapter,
@@ -480,9 +481,13 @@ export function useBibleReaderPage() {
     audio.startPlayback([
       {
         text: verseActionTarget.text,
+        language: reader.chapters.find(chapter =>
+          chapter.book === verseActionTarget.book &&
+          chapter.chapter === verseActionTarget.chapter,
+        )?.language,
       },
     ]);
-  }, [audio, verseActionTarget]);
+  }, [audio, reader.chapters, verseActionTarget]);
 
   const handleActionHighlight = useCallback(async () => {
     if (!verseActionTarget) return;
@@ -585,6 +590,7 @@ export function useBibleReaderPage() {
         ...verse,
         book: chapter.book,
         chapter: chapter.chapter,
+        language: chapter.language,
       })),
   );
 
@@ -647,6 +653,7 @@ export function useBibleReaderPage() {
     if (selectedVerseData.length === 0) return;
     const playlist = selectedVerseData.map((verse) => ({
       text: verse.text,
+      language: verse.language,
       key: `${verse.book}-${verse.chapter}-${verse.verse}`,
       book: verse.book,
       chapter: verse.chapter,

@@ -233,7 +233,12 @@ export function useJournalPageFull() {
     else setSelectionMode(true);
   }, [exitSelectionMode, selectionMode]);
   const handleViewModeChange = useCallback((value: string) => {
-    if (value === "my" || value === "discover") setViewMode(value);
+    if (value === "my" || value === "discover") {
+      setViewMode(value);
+      setPage(1);
+      setSelectionMode(false);
+      setSelectedIds(new Set());
+    }
   }, []);
   const clearAllFilters = useCallback(() => {
     setSearch("");
