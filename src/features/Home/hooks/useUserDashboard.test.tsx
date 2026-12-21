@@ -30,7 +30,6 @@ const { homeApi, getCurrentSession } = vi.hoisted(() => ({
     getReadHistory: vi.fn(),
     getLatestJournal: vi.fn(),
     getRecentActivity: vi.fn(),
-    getTodaysExegesis: vi.fn(),
     getTodaysDevotion: vi.fn(),
   },
   getCurrentSession: vi.fn(),
@@ -47,7 +46,6 @@ const resetApi = () => {
   homeApi.getReadHistory.mockReset().mockResolvedValue(ok({ readHistories: [] }));
   homeApi.getLatestJournal.mockReset().mockResolvedValue(ok({ entries: [] }));
   homeApi.getRecentActivity.mockReset().mockResolvedValue(ok([{ id: 7, type: "highlight", book: "John" }]));
-  homeApi.getTodaysExegesis.mockReset().mockResolvedValue(ok({ title: "Exegesis" }));
   homeApi.getTodaysDevotion.mockReset().mockResolvedValue(ok({ title: "Devotion" }));
   getCurrentSession.mockReset().mockResolvedValue(null);
 };
@@ -59,7 +57,6 @@ describe("useUserDashboard loading", () => {
   it("stops loading without waiting for the slow deferred requests", async () => {
     // Session / exegesis / devotion never settle: the page must still paint.
     getCurrentSession.mockReturnValue(deferred<null>().promise);
-    homeApi.getTodaysExegesis.mockReturnValue(deferred<never>().promise);
     homeApi.getTodaysDevotion.mockReturnValue(deferred<never>().promise);
 
     const { result } = renderHook(() => useUserDashboard());
@@ -119,7 +116,6 @@ describe("useUserDashboard loading", () => {
 
     const { result } = renderHook(() => useUserDashboard());
     await act(async () => { await Promise.resolve(); });
-    expect(result.current.data.dailyExegesis?.title).toBe("Exegesis");
     expect(result.current.data.dailyDevotion?.title).toBe("Devotion");
     expect(result.current.data.currentSession).toBeNull();
 

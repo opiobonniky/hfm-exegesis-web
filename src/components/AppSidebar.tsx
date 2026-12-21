@@ -96,7 +96,6 @@ const adminNavItems: NavItem[] = [
     activePaths: [
       routes.adminDailyExegesis.path,
       routes.addDailyExegesis.path,
-      routes.dailyExegesisDetail.path,
     ],
   },
   {
@@ -154,11 +153,6 @@ const userNavItems: NavItem[] = [
   { title: "Bible app", url: routes.bibleBookSelection.path, icon: BookText },
   { title: "Search Bible", url: routes.search.path, icon: SearchIcon },
   { title: "Verse Teaching", url: routes.userDailyVerse.path, icon: Sun },
-  {
-    title: "Daily Exegesis",
-    url: routes.dailyExegesis.path,
-    icon: BookOpen,
-  },
   {
     title: "Verse Devotionals",
     url: routes.userDevotions.path,

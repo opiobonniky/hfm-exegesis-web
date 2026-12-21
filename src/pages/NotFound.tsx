@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -26,15 +26,12 @@ const NotFound = () => {
         <p className="mb-4 text-xl text-muted-foreground">
           {t.error?.pageNotFound || tt("Oops! Page not found")}
         </p>
-        <button
-          onClick={() => {
-            // Attempt to open the mobile app via the custom scheme
-            window.location.href = "exegesis://sower";
-          }}
-          className="mb-4 text-primary underline hover:text-primary/90"
+        <Link
+          to="/"
+          className="mb-4 inline-block text-primary underline hover:text-primary/90"
         >
           {t.common?.goHome || tt("Return to Home")}
-        </button>
+        </Link>
       </div>
     </div>
   );

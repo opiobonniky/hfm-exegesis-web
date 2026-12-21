@@ -15,6 +15,5 @@ export { DashboardMainContent } from "./DashboardMainContent";
 export { DashboardSidebar } from "./DashboardSidebar";
 export { DashboardBody } from "./DashboardBody";
 export { ContinueReadingCard } from "./ContinueReadingCard";
-export { DailyExegesisCard } from "./DailyExegesisCard";
 export { DailyDevotionCard } from "./DailyDevotionCard";
 export { LatestJournalCard } from "./LatestJournalCard";

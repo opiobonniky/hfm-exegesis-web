@@ -63,7 +63,6 @@ const AdminVerseExplanations = lazy(() => import("@/features/Admin/pages/AdminVe
 const AdminBibleDownloads = lazy(() => import("@/features/Admin/pages/AdminBibleDownloads"));
 const DailyVerseDetail = lazy(() => import("@/features/DailyContent/pages/DailyVerseDetail"));
 const DailyDevotionDetail = lazy(() => import("@/features/DailyContent/pages/DailyDevotionDetail"));
-const DailyExegesisDetail = lazy(() => import("@/features/DailyContent/pages/DailyExegesisDetail"));
 const AdminDailyExegesis = lazy(() => import("@/features/Admin/pages/AdminDailyExegesis"));
 const AdminJournalModeration = lazy(() => import("@/features/Admin/pages/AdminJournalModeration"));
 const AdminUsersPage = lazy(() => import("@/features/Admin/pages/AdminUsersPage"));
@@ -82,7 +81,6 @@ const ReadingSettings = lazy(() => import("@/features/ReadingSettings/pages/Read
 const NotificationSettings = lazy(() => import("@/features/NotificationSettings/pages/NotificationSettings"));
 const StrongsDictionary = lazy(() => import("@/features/StrongsDictionary/pages/StrongsDictionary"));
 const GuestEntry = lazy(() => import("@/features/GuestEntry/pages/GuestEntry"));
-const DailyExegesis = lazy(() => import("@/features/DailyContent/pages/DailyExegesis"));
 const SowerPage = lazy(() => import("@/features/Subscription/pages/SowerPage"));
 const Support = lazy(() => import("@/features/support/pages/Support"));
 const AdminSupport = lazy(() => import("@/features/support/pages/AdminSupport"));
@@ -645,13 +643,6 @@ const routeConfigs = {
     requiresLayout: true,
     title: tt("Daily Devotion Detail"),
   },
-  dailyExegesisDetail: {
-    path: "/daily-exegesis-detail",
-    component: DailyExegesisDetail,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Daily Exegesis Detail"),
-  },
   adminJournalModeration: {
     path: "/admin/journal-moderation",
     component: AdminJournalModeration,
@@ -744,13 +735,6 @@ const routeConfigs = {
     isProtected: false,
     requiresLayout: false,
     title: tt("Welcome"),
-  },
-  dailyExegesis: {
-    path: "/daily-exegesis",
-    component: DailyExegesis,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Daily Exegesis"),
   },
   sower: {
     path: "/sower",

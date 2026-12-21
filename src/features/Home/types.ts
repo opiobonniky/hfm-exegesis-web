@@ -79,13 +79,6 @@ export interface UserDashboardSession {
   updatedOn: string;
 }
 
-export interface UserDashboardExegesis {
-  id: number;
-  title: string;
-  passageReference: string;
-  introduction?: string;
-  displayDate: string;
-}
 
 export interface UserDashboardDevotion {
   id: number;

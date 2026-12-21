@@ -1,7 +1,8 @@
 import { useLanguage } from "@/components/languages/languageProvider";
 import { displayNumber } from "@/services/numberLocale/format";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -22,30 +23,47 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const [search] = useSearchParams();
-  const [interval, setInterval] = useState<"month" | "year">(() => state?.billing === "year" ? "year" : "month");
+  const startsAnnual = ["individual", "family", "group"].includes(subscriptionTier);
+  const [interval, setInterval] = useState<"month" | "year">(() =>
+    state?.billing === "year" ? "year" : state?.billing === "month" ? "month" : startsAnnual ? "year" : "month");
   const invite = readPlanInvite(search);
   const checkoutResult = search.get("subscription");
   const inviteLinks = invite ? planInviteLinks(invite, window.location.origin) : null;
   const mobileBrowser = isMobileBrowser(navigator.userAgent);
   const androidBrowser = isAndroidBrowser(navigator.userAgent);
   const [catalogue, setCatalogue] = useState<StudyPlanCatalogue>();
+  const [catalogueState, setCatalogueState] = useState<"loading" | "ready" | "error">("loading");
   const [counts, setCounts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    void sendGetRequest<StudyPlanCatalogue>("subscriptions", "study-plans").then(result => {
-      if (active && result.returnCode === 200) setCatalogue(result.returnData);
-    }).catch(() => {});
-    return () => { active = false; };
+  const loadCatalogue = useCallback(async () => {
+    setCatalogueState("loading");
+    try {
+      const result = await sendGetRequest<StudyPlanCatalogue>("subscriptions", "study-plans");
+      if (result.returnCode === 200 && result.returnData) {
+        setCatalogue(result.returnData);
+        setCatalogueState("ready");
+      } else {
+        setCatalogueState("error");
+      }
+    } catch {
+      setCatalogueState("error");
+    }
   }, []);
+  useEffect(() => { void loadCatalogue(); }, [loadCatalogue]);
   useEffect(() => {
     if (signedIn && checkoutResult === "success") void refresh();
   }, [signedIn, checkoutResult, refresh]);
   const money = (amount: number) => displayNumber(amount, lang, {
     style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   });
-  const features = tt("Bible reading, verse explanations, word studies, reading plans, devotionals, and journaling.");
+  const planFeatures = [
+    tt("Bible Reading"),
+    tt("Verse Explanations and Word Studies"),
+    tt("Bible Reading Plans"),
+    tt("Daily Verses and Devotionals"),
+    tt("Journaling and Reflection"),
+  ];
   const periodPlans = interval === "year" ? catalogue?.annualPlans : catalogue?.plans;
   const plans = [
     {
@@ -67,10 +85,13 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
     },
   ].map(plan => {
     const published = periodPlans?.find(item => item.id === plan.id);
-    return { ...plan,
-      price: published ? published.price / 100 : interval === "year" ? Math.round(plan.price * 100 * 12 * .85) / 100 : plan.price,
-      extra: published?.extraPrice !== undefined ? published.extraPrice / 100 :
-        plan.extra === undefined ? undefined : interval === "year" ? Math.round(plan.extra * 100 * 12 * .85) / 100 : plan.extra,
+    const price = published ? published.price / 100 : interval === "year" ? Math.round(plan.price * 100 * 12 * .85) / 100 : plan.price;
+    const extra = published?.extraPrice !== undefined ? published.extraPrice / 100 :
+      plan.extra === undefined ? undefined : interval === "year" ? Math.round(plan.extra * 100 * 12 * .85) / 100 : plan.extra;
+    const monthlyPublished = catalogue?.plans?.find(item => item.id === plan.id);
+    const monthlyBase = monthlyPublished ? monthlyPublished.price / 100 : plan.price;
+    return { ...plan, price, extra,
+      annualSavings: interval === "year" ? Math.max(0, Math.round((monthlyBase * 12 - price) * 100) / 100) : 0,
     };
   });
   const available = (id: string, price: number, extra?: number) => periodPlans?.some(plan =>
@@ -103,18 +124,32 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   const planCard = (plan: (typeof plans)[number]) => {
     const current = hasActivePlan && subscriptionTier === (interval === "month" ? `${plan.id}_monthly` : plan.id);
     const extra = plan.extra !== undefined;
+    const popular = plan.id === "family";
     return (
-      <article key={plan.id} className={cn("flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-3 [overflow-wrap:anywhere] sm:p-5", current && "border-primary")}>
+      <article key={plan.id} className={cn("flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-3 [overflow-wrap:anywhere] sm:p-5",
+        (current || popular) && "border-primary", popular && "shadow-sm ring-1 ring-primary/20")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-foreground">{plan.title}</h2>
-          {current && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{tt("Your plan")}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {current && (
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{tt("Your plan")}</span>
+            )}
+            {popular && !current && (
+              <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{tt("Most popular")}</span>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="text-2xl font-bold text-foreground">
+            {money(plan.price)} <span className="text-sm font-medium text-muted-foreground">{interval === "year" ? tt("billed yearly") : tt("per month")}</span>
+          </p>
+          {interval === "year" && <p className="mt-0.5 text-xs text-muted-foreground">{tt("Equivalent to {price} per month.").replace("{price}", money(plan.price / 12))}</p>}
+          {interval === "year" && plan.annualSavings > 0 && (
+            <p className="mt-1.5 inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              {tt("Save {amount} a year").replace("{amount}", money(plan.annualSavings))}
+            </p>
           )}
         </div>
-        <p className="text-2xl font-bold text-foreground">
-          {money(plan.price)} <span className="text-sm font-medium text-muted-foreground">{interval === "year" ? tt("billed yearly") : tt("per month")}</span>
-        </p>
-        {interval === "year" && <p className="text-xs text-muted-foreground">{tt("Equivalent to {price} per month.").replace("{price}", money(plan.price / 12))}</p>}
         <p className="text-sm font-semibold text-foreground">{plan.members}</p>
         {extra && (
           <p className="text-xs text-muted-foreground">
@@ -123,7 +158,14 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
         )}
         {plan.id === "individual" && <p className="text-xs text-muted-foreground">{tt("Additional members are not available on Individual.")}</p>}
         <p className="text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">{features}</p>
+        <ul className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+          {planFeatures.map(feature => (
+            <li key={feature} className="flex items-start gap-1.5">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
         {canSubscribe && extra && available(plan.id, plan.price, plan.extra) && (
           <label className="mt-1 text-sm">
             {tt("Additional members")}
@@ -138,7 +180,10 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
         {canSubscribe && (
           <Button className="mt-auto h-auto min-h-11 w-full whitespace-normal py-2" disabled={!available(plan.id, plan.price, plan.extra) || !!busy ||
             !/^\d*$/.test(counts[plan.id] ?? "") || Number(counts[plan.id] || 0) > (catalogue?.maxExtraMembers ?? 0)}
-            onClick={() => void checkout(plan.id)}>{plan.choose}</Button>
+            onClick={() => void checkout(plan.id)}>
+            {busy === plan.id && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+            {plan.choose}
+          </Button>
         )}
       </article>
     );
@@ -218,10 +263,26 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
       {checkoutResult === "success" && <p role="status" className="mb-6 text-center">{tt("Checkout completed. Plan access is confirmed after payment.")}</p>}
       {checkoutResult === "cancelled" && <p role="status" className="mb-6 text-center">{tt("Checkout was canceled. You can choose a plan when ready.")}</p>}
       {error && <p role="alert" className="mb-6 text-center text-destructive">{error}</p>}
-      <div role="group" aria-label={tt("Billing interval")} className="mb-5 flex flex-wrap justify-center gap-3">
-        <Button variant={interval === "month" ? "default" : "outline"} aria-pressed={interval === "month"} onClick={() => setInterval("month")}>{tt("Monthly")}</Button>
-        <Button variant={interval === "year" ? "default" : "outline"} aria-pressed={interval === "year"} onClick={() => setInterval("year")}>{tt("Annual — save 15%")}</Button>
+      <div className="mx-auto mb-5 flex max-w-3xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3 text-center">
+        <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{tt("Save 15%")}</span>
+        <p className="text-sm font-semibold text-foreground sm:text-base">{tt("Choose yearly billing and save 15% on every plan.")}</p>
       </div>
+      <div role="group" aria-label={tt("Billing interval")} className="mb-5 flex flex-wrap justify-center gap-3">
+        <Button type="button" variant={interval === "month" ? "default" : "outline"} aria-pressed={interval === "month"} onClick={() => setInterval("month")}>{tt("Monthly")}</Button>
+        <Button type="button" variant={interval === "year" ? "default" : "outline"} aria-pressed={interval === "year"} onClick={() => setInterval("year")}>{tt("Annual — save 15%")}</Button>
+      </div>
+      {catalogueState === "loading" && !catalogue && (
+        <p role="status" className="mb-5 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          {tt("Loading plan prices…")}
+        </p>
+      )}
+      {catalogueState === "error" && (
+        <div role="alert" className="mb-5 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
+          <span>{tt("Could not load plan prices.")}</span>
+          <Button type="button" variant="outline" size="sm" onClick={() => void loadCatalogue()}>{tt("Retry")}</Button>
+        </div>
+      )}
       {!canSubscribe ? (
         <details className="mx-auto max-w-5xl rounded-2xl border bg-card px-3 sm:px-4">
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-foreground">{tt("Compare other plans")}</summary>

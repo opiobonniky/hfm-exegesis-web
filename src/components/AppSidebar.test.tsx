@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { AppSidebar } from './AppSidebar';
 
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ userInfo: { userRole: 1 }, logout: vi.fn() }) }));
+const auth = vi.hoisted(() => ({ role: 1 }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ userInfo: { userRole: auth.role }, logout: vi.fn() }) }));
 vi.mock('@/components/languages/languageProvider', () => ({ useLanguage: () => ({ t: {}, isRtl: false }) }));
 vi.mock('@/components/languages/hardcodedTranslate', () => ({ tt: (text: string) => text }));
 vi.mock('@/components/ui/sidebar', () => ({
@@ -13,7 +14,7 @@ vi.mock('@/components/ui/sidebar', () => ({
   SidebarHeader: ({ children }: any) => <header>{children}</header>,
   SidebarFooter: ({ children }: any) => <footer>{children}</footer>,
 }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); auth.role = 1; });
 
 it('links each admin daily-content type to its own page, without a combined menu item', () => {
   render(<MemoryRouter initialEntries={['/add-daily-devotion']}><AppSidebar /></MemoryRouter>);
@@ -21,4 +22,11 @@ it('links each admin daily-content type to its own page, without a combined menu
   expect(screen.getByRole('link', { name: 'Daily Devotions' })).toHaveAttribute('href', '/daily-devotions');
   expect(screen.getByRole('link', { name: 'Daily Exegesis' })).toHaveAttribute('href', '/admin/daily-exegesis');
   expect(screen.queryByRole('link', { name: 'Daily Content' })).toBeNull();
+});
+
+it('removes the reader Daily Exegesis page from the sidebar', () => {
+  auth.role = 0;
+  render(<MemoryRouter initialEntries={['/home']}><AppSidebar /></MemoryRouter>);
+  expect(screen.queryByRole('link', { name: 'Daily Exegesis' })).toBeNull();
+  expect(document.querySelector('a[href="/daily-exegesis"]')).toBeNull();
 });

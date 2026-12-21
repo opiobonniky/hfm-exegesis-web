@@ -10,7 +10,6 @@ import { homeApi } from "../services/homeApi";
 import type {
   UserDashboardActivity,
   UserDashboardDevotion,
-  UserDashboardExegesis,
   UserDashboardJournalEntry,
   UserDashboardPlan,
   UserDashboardStats,
@@ -57,7 +56,6 @@ export function useUserDashboard() {
   const [recentActivity, setRecentActivity] = useState<UserDashboardActivity[]>([]);
   const [lastRead, setLastRead] = useState<UserDashboardActivity | null>(null);
   const [currentSession, setCurrentSession] = useState<ExegesisSession | null>(null);
-  const [dailyExegesis, setDailyExegesis] = useState<UserDashboardExegesis | null>(null);
   const [dailyDevotion, setDailyDevotion] = useState<UserDashboardDevotion | null>(null);
   const [latestEntry, setLatestEntry] = useState<UserDashboardJournalEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,9 +171,6 @@ export function useUserDashboard() {
           if (aliveRef.current && value && !value.completed) setCurrentSession(value);
         })
         .catch((error) => console.error('[Dashboard] session failed', error)),
-      homeApi.getTodaysExegesis().then((res) => {
-        if (aliveRef.current && res.returnCode === 200) setDailyExegesis(res.returnData);
-      }),
       homeApi.getTodaysDevotion().then((res) => {
         if (aliveRef.current && edition === activeBible() && res.returnCode === 200) setDailyDevotion(res.returnData);
       }),
@@ -197,7 +192,7 @@ export function useUserDashboard() {
   return {
     data: {
       isRtl, name, initial, dailyVerse, verseText, readingPlans, stats, recentActivity,
-      lastRead, currentSession, dailyExegesis, dailyDevotion, latestEntry, loading,
+      lastRead, currentSession, dailyDevotion, latestEntry, loading,
     },
     actions: { navigate, fetchAll },
   };

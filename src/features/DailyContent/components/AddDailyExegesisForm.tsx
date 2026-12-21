@@ -38,7 +38,7 @@ export function AddDailyExegesisForm({ data, actions }: FormProps & { data: AddD
         <PublishToggle published={data.published} onCheckedChange={actions.setPublished} publishedLabel="Published" publishedDesc="Show to all users" />
         <DateTimeFields selectedDate={data.selectedDate} setSelectedDate={actions.setSelectedDate} selectedTime={data.selectedTime} handleTimeChange={actions.handleTimeChange} />
       </Section>
-      <DailyContentFormActions cancelTo="/daily-exegesis" cancelLabel={data.t.common.cancel} saveLabel={data.isEditing ? "Update Exegesis" : "Create Exegesis"} disabled={data.saveDisabled} onSave={actions.handleSave} />
+      <DailyContentFormActions cancelTo="/admin/daily-exegesis" cancelLabel={data.t.common.cancel} saveLabel={data.isEditing ? "Update Exegesis" : "Create Exegesis"} disabled={data.saveDisabled} onSave={actions.handleSave} />
     </form>
   );
 }

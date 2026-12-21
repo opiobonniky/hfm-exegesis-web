@@ -1,5 +1,4 @@
 import { ContinueReadingCard } from "./ContinueReadingCard";
-import { DailyExegesisCard } from "./DailyExegesisCard";
 import { DailyDevotionCard } from "./DailyDevotionCard";
 import { LatestJournalCard } from "./LatestJournalCard";
 import QuickAccessIcons from "./QuickAccessIcons";
@@ -21,7 +20,6 @@ export function DashboardSidebar({ model }: Props) {
         navigate={model.navigate}
         onSeeAll={() => model.navigate(routes.highlights.path)}
       />
-      <DailyExegesisCard model={model} />
       <DailyDevotionCard model={model} />
       <LatestJournalCard model={model} />
     </div>

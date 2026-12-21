@@ -55,7 +55,23 @@ type SupportRealtimeContextValue = {
   subscribe: (listener: SupportRealtimeListener) => () => void;
 };
 
-const SupportRealtimeContext = createContext<SupportRealtimeContextValue | null>(null);
+/**
+ * Safe no-op context used when a consumer renders outside the provider, or in
+ * dev when Vite HMR swaps the provider module (new context object) while a
+ * lazily loaded page still holds the previous one. Pages keep working over
+ * REST until the next reload instead of crashing the whole route.
+ */
+const disconnectedSupportRealtime: SupportRealtimeContextValue = {
+  connected: false,
+  syncThread: () => Promise.reject(new Error("Support is offline")),
+  userUnreadCount: 0,
+  adminUnreadCount: 0,
+  supportRevision: 0,
+  refreshUnread: async () => {},
+  subscribe: () => () => {},
+};
+
+const SupportRealtimeContext = createContext<SupportRealtimeContextValue>(disconnectedSupportRealtime);
 
 export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated, userInfo } = useAuth();
@@ -272,9 +288,5 @@ export function SupportRealtimeProvider({ children }: { children: ReactNode }) {
 }
 
 export function useSupportRealtime() {
-  const value = useContext(SupportRealtimeContext);
-  if (!value) {
-    throw new Error("useSupportRealtime must be used within SupportRealtimeProvider");
-  }
-  return value;
+  return useContext(SupportRealtimeContext);
 }

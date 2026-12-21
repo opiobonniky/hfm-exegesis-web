@@ -21,8 +21,6 @@ export const homeApi = {
     sendPostRequest("bible", "get-read-history", { page, pageSize }),
   getLatestJournal: (page = 0, pageSize = 1) =>
     sendPostRequest("journal", "get-all", { page, pageSize }),
-  getTodaysExegesis: () =>
-    sendPostRequest("bible", "get-todays-exegesis", {}),
   getTodaysDevotion: () =>
     sendPostRequest("bible", "get-todays-devotion", { bibleVersion: activeBible() }),
 };
