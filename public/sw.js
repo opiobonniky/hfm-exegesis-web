@@ -5,8 +5,8 @@
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
-const CACHE_NAME = "exegesis-v7";
-const STATIC_CACHE = "exegesis-static-v7";
+const CACHE_NAME = "exegesis-v8";
+const STATIC_CACHE = "exegesis-static-v8";
 
 // Detect development mode: localhost or 127.0.0.1 → no caching.
 const IS_DEV = self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1";
@@ -78,24 +78,23 @@ try {
   console.warn("[FCM SW] messaging init failed:", error);
 }
 
-// Assets to pre-cache on install
+// Only fetch the offline essentials on install. Other icons load on demand.
 const PRECACHE_URLS = [
   "/",
   "/app-shell.html",
   "/manifest.json",
-  "/exegesis-icon-16x16.png",
-  "/exegesis-icon-32x32.png",
-  "/exegesis-icon-48x48.png",
-  "/exegesis-icon-64x64.png",
-  "/exegesis-icon-128x128.png",
-  "/exegesis-icon-180x180.png",
   "/exegesis-icon-192x192.png",
-  "/exegesis-icon-256x256.png",
   "/exegesis-icon-512x512.png",
-  "/exegesis-logo.png",
-  "/exegesis-icon.ico",
-  "/placeholder.svg",
 ];
+
+// A host challenge may be a successful 202 or a redirect to an HTML page.
+// Always return it to the browser, but never save it as an offline asset.
+function canCache(response, documentRequest) {
+  if (response.status !== 200 || response.redirected) return false;
+  if (/private|no-store/i.test(response.headers.get("Cache-Control") || "")) return false;
+  const html = /^text\/html\b/i.test(response.headers.get("Content-Type") || "");
+  return html === documentRequest;
+}
 
 // Never store API responses here. Public, checksum-validated reading packs are
 // installed by the application, not by a generic URL-only response cache.
@@ -110,8 +109,12 @@ self.addEventListener("install", (event) => {
   }
 
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => {
-      return cache.addAll(PRECACHE_URLS);
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      for (const path of PRECACHE_URLS) {
+        const response = await fetch(path);
+        if (!canCache(response, path === "/" || path === "/app-shell.html")) continue;
+        await cache.put(path, response);
+      }
     }),
   );
   // Activate immediately without waiting for old SW to close
@@ -171,6 +174,7 @@ self.addEventListener("fetch", (event) => {
   // same-origin images. Do not fall back to a previous account's cached result.
   if (url.origin !== self.location.origin || request.headers.has('Authorization') ||
       url.pathname.startsWith('/__/auth/') ||
+      url.pathname.startsWith('/.well-known/') ||
       /^\/(auth|admin|journal|subscriptions|support|push|media|uploads)(\/|$)/.test(url.pathname) ||
       url.searchParams.has('sig')) return;
 
@@ -185,7 +189,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok && !/private|no-store/i.test(response.headers.get('Cache-Control') || '')) {
+          if (canCache(response, false)) {
             const cloned = response.clone();
             caches.open(STATIC_CACHE).then((cache) => cache.put(request, cloned));
           }
@@ -203,7 +207,8 @@ self.addEventListener("fetch", (event) => {
   // ── Static media (cache-first) ──
   if (
     url.origin === self.location.origin &&
-    (url.pathname.startsWith('/assets/') || PRECACHE_URLS.includes(url.pathname)) &&
+    (url.pathname.startsWith('/assets/') || PRECACHE_URLS.includes(url.pathname) ||
+      /^\/(exegesis-icon(-\d+x\d+)?\.(png|ico)|exegesis-logo\.png|placeholder\.svg)$/.test(url.pathname)) &&
     (request.destination === "font" ||
       request.destination === "image" ||
       url.pathname.match(/\.(woff2?|ttf|png|jpg|jpeg|svg|ico|json)$/))
@@ -212,7 +217,7 @@ self.addEventListener("fetch", (event) => {
       caches.match(request).then((cached) => {
         return cached || fetch(request).then((response) => {
           // Cache the fetched response for next time
-          if (response.ok && !/private|no-store/i.test(response.headers.get('Cache-Control') || '')) {
+          if (canCache(response, false)) {
             const cloned = response.clone();
             caches.open(STATIC_CACHE).then((cache) => cache.put(request, cloned));
           }
@@ -228,7 +233,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // Cache the HTML page
+          if (!canCache(response, true)) return response;
           const cloned = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(request, cloned);

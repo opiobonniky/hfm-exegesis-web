@@ -1,133 +1,171 @@
-import { ArrowLeft, BookOpen, Search, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import {
+  ArrowLeft, BookOpen, BookmarkCheck, ChevronRight, Feather, Landmark,
+  Mail, ScrollText, Search, SearchX, Sparkles, X,
+} from "lucide-react";
+import { tt } from "@/components/languages/hardcodedTranslate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { BibleBookSelectionProps } from "../types";
 
+// Canonical numbers stay stable when book names are translated or filtered.
+const law = "bg-teal-50 text-teal-800 dark:bg-teal-400/10 dark:text-teal-300";
+const history = "bg-sky-50 text-sky-800 dark:bg-sky-400/10 dark:text-sky-300";
+const wisdom = "bg-amber-50 text-amber-900 dark:bg-amber-400/10 dark:text-amber-300";
+const prophecy = "bg-violet-50 text-violet-800 dark:bg-violet-400/10 dark:text-violet-300";
+const letters = "bg-rose-50 text-rose-800 dark:bg-rose-400/10 dark:text-rose-300";
+const sections = [
+  { first: 1, last: 5, label: "The Law", icon: ScrollText, color: law },
+  { first: 6, last: 17, label: "Historical Books", icon: Landmark, color: history },
+  { first: 18, last: 22, label: "Poetry and Wisdom", icon: Feather, color: wisdom },
+  { first: 23, last: 27, label: "Major Prophets", icon: BookOpen, color: prophecy },
+  { first: 28, last: 39, label: "Minor Prophets", icon: ScrollText, color: letters },
+  { first: 40, last: 44, label: "Gospels and Acts", icon: BookOpen, color: law },
+  { first: 45, last: 57, label: "Paul’s Letters", icon: Mail, color: history },
+  { first: 58, last: 65, label: "General Letters", icon: Mail, color: wisdom },
+  { first: 66, last: 66, label: "Prophecy", icon: Sparkles, color: prophecy },
+];
+
 export default function BibleBookSelection({
-  books,
-  tabs,
-  activeTestament,
-  selectedBook,
-  searchQuery,
-  isFiltering,
-  isRtl,
-  title,
-  subtitle,
-  searchPlaceholder,
-  noResultsLabel,
-  chaptersLabel,
-  currentBookLabel,
-  backLabel,
-  onBack,
-  onSearchChange,
-  onClearSearch,
-  onTestamentChange,
-  onSelectBook,
+  books, tabs, activeTestament, selectedBook, searchQuery, isFiltering, isRtl,
+  title, subtitle, searchPlaceholder, noResultsLabel, chaptersLabel, currentBookLabel,
+  backLabel, onBack, onSearchChange, onClearSearch, onTestamentChange, onSelectBook,
 }: BibleBookSelectionProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const current = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+    if (!searchQuery.trim()) current.current?.scrollIntoView({ block: "nearest" });
+  }, [activeTestament, searchQuery, selectedBook]);
+
+  const clear = () => {
+    onClearSearch();
+    input.current?.focus();
+  };
+
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background" dir={isRtl ? "rtl" : "ltr"}>
-      <header className="shrink-0 border-b border-primary-foreground/20 bg-primary text-primary-foreground shadow-sm">
-        <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-3 px-3 sm:px-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onBack}
-            aria-label={backLabel}
-            className="shrink-0 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
-          >
+    <section aria-label={`${title} · ${subtitle}`} className="flex h-full min-h-0 flex-col bg-background" dir={isRtl ? "rtl" : "ltr"}>
+      <header className="shrink-0 border-b bg-card">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:gap-5 lg:py-5 xl:px-10">
+          <Button variant="outline" size="icon" onClick={onBack} aria-label={backLabel}
+            className="h-[44px] w-[44px] shrink-0 rounded-xl bg-card">
             <ArrowLeft className={cn("h-5 w-5", isRtl && "rotate-180")} />
           </Button>
-          <div className="min-w-0 flex-1 text-center">
-            <h1 className="truncate font-[family-name:var(--font-heading)] text-lg font-bold tracking-tight sm:text-xl">{title}</h1>
-            <p className="mt-0.5 text-[11px] font-medium text-primary-foreground/70">{subtitle}</p>
+          <div className="relative min-w-0 flex-1 lg:order-last lg:ms-auto lg:max-w-md">
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+            <Input
+              ref={input}
+              value={searchQuery}
+              aria-label={searchPlaceholder}
+              placeholder={searchPlaceholder}
+              onChange={event => onSearchChange(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Escape") clear();
+                if (event.key === "Enter" && !event.nativeEvent.isComposing && books.length === 1) {
+                  onSelectBook(books[0].bookName);
+                }
+              }}
+              className="h-[44px] rounded-xl bg-background/70 px-[42px] text-[16px] md:text-[15px]"
+            />
+            {searchQuery && (
+              <button type="button" onClick={clear} aria-label={tt("Clear search")}
+                className="absolute end-0 top-0 grid h-[44px] w-[44px] place-items-center rounded-xl text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/10">
-            <BookOpen className="h-5 w-5" />
-          </span>
+          <div className="grid w-full grid-cols-2 gap-1 rounded-xl bg-muted p-1 lg:w-auto">
+            {tabs.map(tab => {
+              const active = !isFiltering && activeTestament === tab.value;
+              return (
+                <button key={tab.value} type="button" aria-pressed={active}
+                  onClick={() => {
+                    onClearSearch();
+                    onTestamentChange(tab.value);
+                  }}
+                  className={cn(
+                    "flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-1 text-[13px] font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-[15px]",
+                    active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
+                  )}>
+                  {tab.label}
+                  <span className={cn("rounded-md px-1.5 py-0.5 text-[12px] tabular-nums", active ? "bg-primary-foreground/15" : "bg-card")}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-5xl shrink-0 flex-col gap-3 border-b border-border/50 px-4 py-4 sm:px-6">
-        <div className="relative">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder={searchPlaceholder}
-            className="h-11 rounded-xl bg-muted/35 ps-10 pe-10"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={onClearSearch}
-              aria-label={searchPlaceholder}
-              className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges]">
+        <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-5 pb-16 sm:space-y-8 sm:px-6 sm:pt-7 xl:px-10">
+          {isFiltering && <p role="status" className="text-sm font-medium text-muted-foreground">
+            {tt("Search results")} · {books.length}
+          </p>}
+          {!books.length && (
+            <div className="flex min-h-56 flex-col items-center justify-center gap-4 text-center">
+              <SearchX className="h-9 w-9 text-muted-foreground" />
+              <p className="max-w-full break-words font-medium">{noResultsLabel} “{searchQuery}”</p>
+              <Button variant="outline" onClick={clear}>{tt("Clear search")}</Button>
+            </div>
           )}
+          {sections.map(({ first, last, label, icon: Icon, color }) => {
+            const group = books.filter(book => book.bookNumber >= first && book.bookNumber <= last);
+            if (!group.length) return null;
+            return (
+              <section key={first} aria-labelledby={`books-${first}`}>
+                <div className="mb-3 flex items-center gap-2.5">
+                  <Icon aria-hidden size={19} className="text-foreground/70" />
+                  <h2 id={`books-${first}`} className="text-[17px] font-semibold sm:text-[20px]">{tt(label)}</h2>
+                  <span className="ms-1 h-px flex-1 bg-border" />
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(185px,1fr))] sm:gap-3 xl:grid-cols-5">
+                  {group.map(book => {
+                    const selected = book.bookName === selectedBook;
+                    return (
+                      <button
+                        key={book.bookName}
+                        ref={selected ? current : undefined}
+                        type="button"
+                        aria-current={selected ? "true" : undefined}
+                        onClick={() => onSelectBook(book.bookName)}
+                        className={cn(
+                          "group flex min-h-[76px] scroll-my-4 items-center gap-2 rounded-xl border bg-card px-2.5 py-3 text-start shadow-sm transition-colors hover:border-primary/60 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-3 sm:px-3.5",
+                          selected && "border-primary bg-primary/10 ring-1 ring-primary",
+                        )}
+                      >
+                        <span aria-hidden className={cn(
+                          "grid h-[30px] w-[25px] shrink-0 place-items-center rounded-lg text-[11px] font-bold tabular-nums sm:h-[38px] sm:w-[33px] sm:text-[13px]",
+                          selected ? "bg-primary text-primary-foreground" : color,
+                        )}>
+                          {String(book.bookNumber).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] sm:text-[16px]">
+                            {book.displayName || book.bookName}
+                          </span>
+                          <span className="mt-1 block text-[12px] text-muted-foreground sm:text-[13px]">
+                            {book.maxChapter} {book.maxChapter === 1 ? tt("chapter") : chaptersLabel}
+                          </span>
+                        </span>
+                        {selected ? (
+                          <BookmarkCheck aria-label={currentBookLabel} className="h-4 w-4 shrink-0 text-foreground" />
+                        ) : (
+                          <ChevronRight aria-hidden className={cn("hidden h-4 w-4 shrink-0 text-muted-foreground/60 group-hover:text-foreground sm:block", isRtl && "rotate-180")} />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
-
-        {!isFiltering && (
-          <div className="grid grid-cols-2 gap-1 rounded-xl border border-border/50 bg-muted/45 p-1">
-            {tabs.map((tab) => (
-              <button
-                type="button"
-                key={tab.value}
-                onClick={() => onTestamentChange(tab.value)}
-                className={cn(
-                  "flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold transition-all",
-                  activeTestament === tab.value
-                    ? "bg-background text-foreground shadow-sm ring-1 ring-border/50"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span>{tab.label}</span>
-                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">{tab.count}</span>
-              </button>
-            ))}
-          </div>
-        )}
       </div>
-
-      <main className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-5xl px-4 py-5 pb-12 sm:px-6">
-          {books.length === 0 ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-center text-muted-foreground">
-              <BookOpen className="h-9 w-9 stroke-[1.5]" />
-              <p className="text-sm font-medium">{noResultsLabel} &quot;{searchQuery}&quot;</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-              {books.map((book) => {
-                const isCurrent = book.bookName === selectedBook;
-                return (
-                  <button
-                    type="button"
-                    key={book.bookName}
-                    onClick={() => onSelectBook(book.bookName)}
-                    className={cn(
-                      "group relative min-h-24 rounded-2xl border bg-card px-3 py-4 text-start shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isCurrent && "border-primary/60 bg-primary/[0.06] ring-1 ring-primary/20",
-                    )}
-                  >
-                    <span className="block truncate font-[family-name:var(--font-heading)] text-sm font-bold text-foreground sm:text-base">{book.displayName || book.bookName}</span>
-                    <span className={cn("mt-2 block text-[11px] font-semibold text-muted-foreground", isCurrent && "text-primary")}>
-                      {isCurrent && <span className="me-1" aria-label={currentBookLabel}>●</span>}
-                      {book.maxChapter} {chaptersLabel}
-                    </span>
-                    <span className={cn(
-                      "absolute inset-y-3 start-0 w-0.5 rounded-full opacity-55 transition-opacity group-hover:opacity-100",
-                      book.testament === "Old" ? "bg-indigo-500" : "bg-amber-500",
-                    )} />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </main>
     </section>
   );
 }

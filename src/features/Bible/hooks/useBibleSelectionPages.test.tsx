@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mocks.navigate,
-  useSearchParams: () => [new URLSearchParams(mocks.search)],
+  useLocation: () => ({ state: Object.fromEntries(new URLSearchParams(mocks.search)) }),
 }));
 
 vi.mock("@/components/languages/languageProvider", () => ({
@@ -44,7 +44,7 @@ describe("Bible selection page hooks", () => {
 
     act(() => result.current.actions.selectBook("1 Corinthians"));
 
-    expect(mocks.navigate).toHaveBeenCalledWith("/bible-chapters?book=1%20Corinthians");
+    expect(mocks.navigate).toHaveBeenCalledWith("/bible-chapters", { state: { book: "1 Corinthians" } });
   });
 
   it("searches across both testaments", () => {
@@ -70,7 +70,7 @@ describe("Bible selection page hooks", () => {
     act(() => result.current.actions.selectChapter(23));
 
     expect(mocks.navigate).toHaveBeenCalledWith(
-      "/bible-reader?book=Psalms&chapter=23",
+      "/bible-reader", { state: { book: "Psalms", chapter: 23 } },
     );
   });
 
@@ -81,7 +81,7 @@ describe("Bible selection page hooks", () => {
     act(() => result.current.actions.selectBook());
 
     expect(mocks.navigate).toHaveBeenCalledWith(
-      "/bible-books?book=Song%20of%20Solomon",
+      "/bible-books", { state: { book: "Song of Solomon" } },
     );
   });
 });

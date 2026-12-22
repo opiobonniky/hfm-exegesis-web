@@ -105,20 +105,15 @@ export default function ChapterContent({
             role="region"
             aria-labelledby={`${chapterKey}-title`}
           >
-            <header className={cn("mb-5 border-b border-border/60 pb-4 text-center sm:mb-10 sm:pb-8", isReadingChapter && "rounded-xl border-primary/30 bg-primary/5 pt-2")}>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#3F5E70] dark:text-slate-200">{tt("Chapter")}</p>
+            <header className={cn("mb-5 py-2 text-center sm:mb-7", isReadingChapter && "rounded-xl bg-primary/5")}>
+              <p className="mb-2 flex items-center justify-center gap-3 text-[clamp(11px,0.5em,15px)] font-semibold uppercase tracking-[0.2em] text-muted-foreground before:h-px before:w-12 before:bg-primary/30 after:h-px after:w-12 after:bg-primary/30">
+                {tt("Chapter")}
+              </p>
               <h2
                 id={`${chapterKey}-title`}
-                className="font-[family-name:var(--font-heading)] text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                className="text-balance text-[clamp(30px,1.55em,44px)] font-bold leading-[1.2] tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-[clamp(36px,1.65em,60px)] lg:text-[1.4em]"
               >
-                <span>{ch.book}</span>
-                <span
-                  className="mx-2 text-muted-foreground/50"
-                  aria-hidden="true"
-                >
-                  /
-                </span>
-                <span className="tabular-nums text-primary">{digits(ch.chapter)}</span>
+                {ch.book}{"\u00a0"}<span className="text-primary">{digits(ch.chapter)}</span>
               </h2>
             </header>
             <div className="font-serif leading-[1.8] tracking-[0.012em] text-foreground/90 sm:leading-[2.15]">
@@ -129,7 +124,7 @@ export default function ChapterContent({
                 return sections.map((section, sectionIndex) => (
                   <Fragment key={`${chapterKey}-section-${sectionIndex}`}>
                     {section.heading && (
-                      <h3 className="my-6 text-center font-[family-name:var(--font-heading)] text-lg font-bold tracking-tight text-foreground sm:my-8 sm:text-xl">
+                      <h3 className="mx-auto mb-[0.55em] mt-[1.4em] max-w-[34ch] text-balance text-center text-[clamp(21px,1.05em,36px)] font-semibold leading-[1.35] tracking-normal text-primary [overflow-wrap:anywhere] first:mt-0 sm:text-[clamp(24px,1.1em,50px)] lg:text-[1.15em]">
                         {section.heading}
                       </h3>
                     )}

@@ -408,9 +408,9 @@ export function useJournalEntryPage() {
   }, []);
   const handleOpenBibleReader = useCallback(() => {
     if (entry.bookName && entry.chapter && entry.verseNumber) {
-      navigate(
-        `/bible-reader?book=${entry.bookName}&chapter=${entry.chapter}`,
-      );
+      navigate("/bible-reader", {
+        state: { book: entry.bookName, chapter: entry.chapter, verse: entry.verseNumber },
+      });
     }
   }, [entry.bookName, entry.chapter, entry.verseNumber, navigate]);
 

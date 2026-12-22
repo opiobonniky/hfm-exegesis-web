@@ -52,7 +52,7 @@ export function useFavoritesPage() {
   }, [toast]);
 
   const goToReader = useCallback((book: string, ch: number) => {
-    navigate(`/bible-reader?book=${book}&chapter=${ch}`);
+    navigate("/bible-reader", { state: { book, chapter: ch } });
   }, [navigate]);
 
   const filtered = useMemo(() => {

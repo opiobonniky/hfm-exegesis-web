@@ -17,10 +17,29 @@ function worker(globals: Record<string, unknown> = {}) {
   runInNewContext(readFileSync('public/sw.js', 'utf8'), { self, URL, console, importScripts: vi.fn(), firebase: { initializeApp: vi.fn(), messaging: () => ({ onBackgroundMessage: vi.fn() }) }, ...globals });
   return handlers;
 }
-it.each(['/journal/entries', '/subscriptions/status', '/auth/profile', '/media/private.png?sig=abc', '/uploads/profile.jpg', '/api/other'])('never intercepts private/API response %s', path => {
+it.each(['/journal/entries', '/subscriptions/status', '/auth/profile', '/media/private.png?sig=abc', '/uploads/profile.jpg', '/api/other', '/.well-known/captcha/'])('never intercepts private/API response %s', path => {
   const handlers = worker(); const respondWith = vi.fn();
-  handlers.fetch({ request: { method: 'GET', url: `https://app.example${path}`, destination: '', headers: { has: () => false } }, respondWith });
+  handlers.fetch({ request: { method: 'GET', url: `https://app.example${path}`, destination: path.startsWith('/.well-known/') ? 'document' : '', headers: { has: () => false } }, respondWith });
   expect(respondWith).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['document', 202, false, false],
+  ['document', 200, true, false],
+  ['script', 200, false, false],
+  ['document', 200, false, true],
+] as const)('passes through %s HTML (status %i, redirected %s) and caches only normal pages', async (destination, status, redirected, cacheable) => {
+  const response = new Response('HTML', { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  Object.defineProperty(response, 'redirected', { value: redirected });
+  const put = vi.fn();
+  const handlers = worker({ fetch: vi.fn().mockResolvedValue(response), caches: { open: vi.fn().mockResolvedValue({ put }) } });
+  const respondWith = vi.fn();
+  handlers.fetch({
+    request: { method: 'GET', url: 'https://app.example/bible-chapters', destination, headers: { has: () => false } },
+    respondWith,
+  });
+  await expect(respondWith.mock.calls[0][0]).resolves.toBe(response);
+  expect(put).toHaveBeenCalledTimes(cacheable ? 1 : 0);
 });
 
 it.each([

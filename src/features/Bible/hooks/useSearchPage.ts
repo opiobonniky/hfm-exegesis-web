@@ -37,13 +37,14 @@ export function useSearchPage() {
     return () => clearTimeout(timer);
   }, [incoming]);
   const sectionHeadings = useSearchSectionHeadings(search.results, version.translation || "", lang);
-  const passageUrl = useCallback((item: SearchResult, extra: Record<string, string> = {}) => {
-    const query = new URLSearchParams({ book: item.book_name, chapter: String(item.chapter), verse: String(item.verse), translation: version.translation || "", ...extra });
-    return `${routes.bibleReader.path}?${query}`;
-  }, [version.translation]);
-  const handleSelect = useCallback((item: SearchResult) => navigate(passageUrl(item)), [navigate, passageUrl]);
-  const handleSave = useCallback((item: SearchResult) => navigate(passageUrl(item, { action: "highlight" })), [navigate, passageUrl]);
-  const handleAddNote = useCallback((item: SearchResult) => navigate(passageUrl(item, { action: "note" })), [navigate, passageUrl]);
+  const openPassage = useCallback((item: SearchResult, action?: "highlight" | "note") => {
+    navigate(routes.bibleReader.path, {
+      state: { book: item.book_name, chapter: item.chapter, verse: item.verse, translation: version.translation, action },
+    });
+  }, [navigate, version.translation]);
+  const handleSelect = useCallback((item: SearchResult) => openPassage(item), [openPassage]);
+  const handleSave = useCallback((item: SearchResult) => openPassage(item, "highlight"), [openPassage]);
+  const handleAddNote = useCallback((item: SearchResult) => openPassage(item, "note"), [openPassage]);
   const handleStudy = useCallback((item: SearchResult) => {
     if (!hasAccess("legacy_sower")) { navigate(routes.sower.path); return; }
     const query = new URLSearchParams({ book: item.book_name, chapter: String(item.chapter), verseStart: String(item.verse), verseEnd: String(item.verse), requestedStage: "look", translation: version.translation || "" });

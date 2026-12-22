@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocation } from "react-router-dom";
 import { useBibleReaderPage } from "../hooks/useBibleReaderPage";
 import BibleReaderHeader from "../components/BibleReaderHeader";
 import BibleReaderBody from "../components/BibleReaderBody";
@@ -11,6 +12,12 @@ import ApiBaseUrlIndicator from "../components/ApiBaseUrlIndicator";
 import { GuestReadingDialog } from "../components/GuestReadingDialog";
 
 export default function BibleReader() {
+  const location = useLocation();
+  // Restore a passage on Back/Forward without remounting as the reader scrolls.
+  return <ReaderEntry key={location.state?.readerEntry ?? location.key} />;
+}
+
+function ReaderEntry() {
   const { data, actions } = useBibleReaderPage();
 
   // The toolbar is positioned at z-[70], above every overlay, so it would float

@@ -144,12 +144,9 @@ export function useBookOverview(selectedBook?: string) {
     }
 
     // Otherwise navigate to the Bible reader
-    const params = new URLSearchParams({
-      book: bookName,
-      chapter: String(resumeChapter ?? 1),
+    navigate("/bible-reader", {
+      state: { book: bookName, chapter: resumeChapter ?? 1, verse: resumeVerse },
     });
-    if (resumeVerse) params.set("verse", String(resumeVerse));
-    navigate(`/bible-reader?${params.toString()}`);
   }, [bookName, resumeChapter, resumeVerse, returnUrl, navigate]);
 
   const onBack = useCallback(() => {

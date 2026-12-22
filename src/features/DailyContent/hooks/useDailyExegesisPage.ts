@@ -59,9 +59,9 @@ export function useDailyExegesisPage() {
 
   const openInBible = useCallback(() => {
     if (!passage) return;
-    navigate(
-      `/bible-reader?book=${encodeURIComponent(passage.bookName)}&chapter=${passage.chapter}&verse=${passage.verseNumber}`,
-    );
+    navigate("/bible-reader", {
+      state: { book: passage.bookName, chapter: passage.chapter, verse: passage.verseNumber },
+    });
   }, [passage, navigate]);
 
   const saveToLedger = useCallback(() => {

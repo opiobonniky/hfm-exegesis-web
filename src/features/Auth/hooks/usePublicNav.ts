@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, CalendarDays, Compass, Layers, Mail as MailIcon, Users } from "lucide-react";
 import { useLanguage } from "@/components/languages/languageProvider";
@@ -12,7 +12,6 @@ export function usePublicNav() {
   const location = useLocation();
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const menuPanelRef = useRef<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [expandedMobileSection, setExpandedMobileSection] = useState<string | null>(null);
   const [activeNavKey, setActiveNavKey] = useState<string | null>(null);
@@ -23,16 +22,6 @@ export function usePublicNav() {
     window.addEventListener("scroll", handler, { passive: true });
     return () => window.removeEventListener("scroll", handler);
   }, []);
-
-  useEffect(() => {
-    const handler = (event: MouseEvent) => {
-      if (menuPanelRef.current && !menuPanelRef.current.contains(event.target as Node)) {
-        setMobileMenuOpen(false);
-      }
-    };
-    if (mobileMenuOpen) document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (location.pathname !== "/") {
@@ -51,14 +40,6 @@ export function usePublicNav() {
       window.removeEventListener("resize", handler);
     };
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (mobileMenuOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileMenuOpen]);
 
   const handleMenuClick = useCallback(
     (href?: string) => {
@@ -142,7 +123,6 @@ export function usePublicNav() {
       menuItems,
       scrolled,
       mobileMenuOpen,
-      menuPanelRef,
       expandedMobileSection,
       activeNavKey,
     },

@@ -144,13 +144,9 @@ export function useDailyReadingPage() {
 
   const openBibleReading = useCallback((chapter: Chapter) => {
     if (!chapter.bookName || chapter.chapter < 1) return;
-    const params = new URLSearchParams({
-      book: chapter.bookName,
-      chapter: String(chapter.chapter),
-      ref: "reading-plan",
+    navigate("/bible-reader", {
+      state: { book: chapter.bookName, chapter: chapter.chapter, ref: "reading-plan", verse: chapter.verseStart },
     });
-    if (chapter.verseStart) params.set("verse", String(chapter.verseStart));
-    navigate(`/bible-reader?${params.toString()}`);
   }, [navigate]);
 
   const handleSelectAnswer = useCallback((optionIndex: number) => {

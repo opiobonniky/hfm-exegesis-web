@@ -1,6 +1,7 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { getPackedBookName, getPublicPackState, subscribePublicPacks } from '@/services/publicReadingPacks';
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useBibleLocation } from "./useBibleLocation";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { BIBLE_SELECTION_BOOKS } from "../constants";
@@ -8,7 +9,7 @@ import type { BibleTestament } from "../types";
 
 export function useBibleBookSelectionPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useBibleLocation();
   const { lang, isRtl, t } = useLanguage();
   useSyncExternalStore(subscribePublicPacks, () => getPublicPackState('books', 'en'));
   const selectedBook = searchParams.get("book");
@@ -35,7 +36,7 @@ export function useBibleBookSelectionPage() {
 
   const selectBook = useCallback(
     (bookName: string) => {
-      navigate(`/bible-chapters?book=${encodeURIComponent(bookName)}`);
+      navigate("/bible-chapters", { state: { book: bookName } });
     },
     [navigate],
   );
@@ -50,7 +51,7 @@ export function useBibleBookSelectionPage() {
       isFiltering,
       isRtl,
       title: t.bibleReader.selectBook,
-      subtitle: `${BIBLE_SELECTION_BOOKS.length} ${tt("books")} · 39 OT · 27 NT`,
+      subtitle: `${BIBLE_SELECTION_BOOKS.length} ${tt("books")}`,
       searchPlaceholder: t.bibleReader.filterBooks,
       noResultsLabel: tt("No books found"),
       chaptersLabel: tt("chapters"),

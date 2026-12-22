@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useBibleReader } from "./useBibleReader";
 
@@ -214,7 +214,7 @@ describe("useBibleReader translation selection", () => {
         ),
     );
 
-    const { result } = renderHook(() => useBibleReader(), {
+    const { result } = renderHook(() => ({ ...useBibleReader(), location: useLocation() }), {
       wrapper: wrapper(
         "/bible-reader?book=Genesis&chapter=1&translation=Berean",
       ),
@@ -240,6 +240,11 @@ describe("useBibleReader translation selection", () => {
     act(() => result.current.actions.setVisibleChapter(3));
 
     await waitFor(() => expect(result.current.data.selectedChapter).toBe(3));
+    expect(result.current.location).toMatchObject({
+      pathname: "/bible-reader",
+      search: "",
+      state: { book: "Genesis", chapter: "3", translation: "Berean" },
+    });
     expect(result.current.data.chapters.map((chapter) => chapter.chapter)).toEqual([
       1, 2, 3, 4, 5, 6,
     ]);

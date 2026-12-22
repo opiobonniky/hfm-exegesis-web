@@ -21,7 +21,8 @@ export default function TestSessionSetup() {
       "exegesis_book_overview_seen",
       JSON.stringify(seen),
     );
-    window.location.replace("/bible-reader?book=Genesis&chapter=2");
+    window.history.replaceState({ ...window.history.state, usr: { book: "Genesis", chapter: 2 } }, "", "/bible-reader");
+    window.location.reload();
   }, []);
 
   return <div style={{ padding: 40 }}>{tt("Setting up test session…")}</div>;

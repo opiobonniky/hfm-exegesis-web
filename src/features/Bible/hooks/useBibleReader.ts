@@ -1,6 +1,6 @@
 import { activeBible, hasActiveBible, selectBible, useActiveBible } from "@/services/activeBible";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useBibleLocation } from "./useBibleLocation";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest, API_BASE_URL } from "@/services/api";
 import { bibleApi, mapTranslationId } from "@/services/bibleApi";
@@ -32,7 +32,7 @@ const parsePositiveInteger = (value: string | null) => {
 };
 
 export function useBibleReader() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useBibleLocation();
   const setSearchParamsRef = useRef(setSearchParams);
   setSearchParamsRef.current = setSearchParams;
   const { lang: language } = useLanguage();
@@ -305,6 +305,7 @@ export function useBibleReader() {
       setSelectedVerse(verse || null);
       setSearchParams((current) => {
         const next = new URLSearchParams(current);
+        next.delete("action");
         next.set("book", book);
         next.set("chapter", String(nextChapter));
         if (verse) next.set("verse", String(verse));
@@ -479,6 +480,7 @@ export function useBibleReader() {
     [],
   );
   return { data: {
+    passageParams: searchParams,
     selectedBook,
     selectedChapter,
     selectedVerse,

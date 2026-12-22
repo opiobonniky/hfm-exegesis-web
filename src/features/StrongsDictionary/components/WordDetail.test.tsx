@@ -23,7 +23,7 @@ describe("Strong’s word detail", () => {
     expect(screen.getByRole("heading", { name: "Dictionary definition" })).toBeInTheDocument();
     expect(screen.getByText("Son, child, or descendant")).toBeInTheDocument();
     expect(screen.getByText("Gad’s descendants")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Numbers 1:24–25" })).toHaveAttribute("href", "/bible-reader?book=Numbers&chapter=1&verse=24");
+    expect(screen.getByRole("link", { name: "Numbers 1:24–25" })).toHaveAttribute("href", "/bible-reader");
   });
 
   it("shows the verse explanation even without a dictionary entry", () => {

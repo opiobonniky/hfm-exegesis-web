@@ -96,7 +96,7 @@ export function useHistoryPage() {
   }, [deleteModal, clearAll, deleteItem]);
 
   const goToReader = useCallback((book: string, ch: number) => {
-    navigate(`/bible-reader?book=${book}&chapter=${ch}`);
+    navigate("/bible-reader", { state: { book, chapter: ch } });
   }, [navigate]);
 
   const openClearAllDialog = useCallback(() => {

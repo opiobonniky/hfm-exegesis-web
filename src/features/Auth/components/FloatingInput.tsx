@@ -64,7 +64,7 @@ export default function FloatingInput({
             inputMode={inputMode}
             aria-invalid={!!(error && touched)}
             aria-describedby={error && touched ? `${id}-error` : undefined}
-            className={`w-full h-full px-3 pt-4 ${isPassword ? "pe-12" : ""} bg-card border rounded-e-2xl focus:outline-none transition-all duration-300 text-base font-medium shadow-sm ${
+            className={`peer w-full h-full px-3 pt-4 ${isPassword ? "pe-12" : ""} bg-card border rounded-e-2xl focus:outline-none transition-all duration-300 text-base font-medium shadow-sm ${
               error && touched
                 ? "border-red-500 ring-4 ring-red-500/5"
                 : focused
@@ -77,7 +77,7 @@ export default function FloatingInput({
             className={`absolute start-3 truncate transition-all duration-300 pointer-events-none font-bold ${isPassword ? "end-12" : "end-2"} ${
                focused || value || type === "date"
                 ? `top-2 text-[10px] uppercase tracking-widest ${error && touched ? "text-red-500" : "text-primary"}`
-                : "top-1/2 -translate-y-1/2 text-[15px] text-muted-foreground/70"
+                : "top-1/2 -translate-y-1/2 text-[15px] text-muted-foreground/70 peer-autofill:top-1 peer-autofill:translate-y-0 peer-autofill:text-[10px] peer-autofill:text-primary"
             }`}
           >
             {label}

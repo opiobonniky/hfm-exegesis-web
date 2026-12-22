@@ -13,7 +13,9 @@ export function ContinueReadingCard({ model }: Props) {
   return (
     <ContentCard
       title={tt("Continue Reading")}
-      onClick={() => model.navigate(`${routes.bibleReader.path}?book=${encodeURIComponent(model.lastRead!.bookName)}&chapter=${model.lastRead!.chapter}`)}
+      onClick={() => model.navigate(routes.bibleReader.path, {
+        state: { book: model.lastRead!.bookName, chapter: model.lastRead!.chapter },
+      })}
     >
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ebe6da] text-[#785724] dark:bg-white/10 dark:text-[#d7aa62]">

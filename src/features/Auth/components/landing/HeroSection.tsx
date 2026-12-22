@@ -30,13 +30,13 @@ export function HeroSection({
           <source srcSet={heroBgWebp} type="image/webp" />
           <img src={heroBgJpeg} alt="" className="w-full h-full object-cover" loading="eager" />
         </picture>
-        <div className="absolute inset-0 bg-black/65" />
+        <div className="absolute inset-0 bg-black/65 max-md:bg-gradient-to-b max-md:from-brand-primary-dark/60 max-md:to-brand-dark/70" />
       </div>
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-40 lg:pb-24">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          <div className="min-w-0 text-center lg:text-left">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest">
+          <div className="hero-copy min-w-0 text-center lg:text-left">
+            <span className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest">
               {eyebrow}
             </span>
 
@@ -74,7 +74,7 @@ export function HeroSection({
             initial={{ opacity: 0, y: 40, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
-            className="relative min-w-0"
+            className="reader-preview relative min-w-0"
           >
             <div className="mx-auto w-full max-w-md rounded-[2.5rem] border border-white/15 bg-black/40 backdrop-blur-md p-3 shadow-2xl">
               <div className="rounded-[1.75rem] bg-background text-foreground overflow-hidden">

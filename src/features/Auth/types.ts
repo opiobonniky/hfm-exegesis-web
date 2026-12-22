@@ -1,6 +1,5 @@
 // ─── Auth Types ────────────────────────────────────────────────────────────────
 
-import type { RefObject } from "react";
 import type { Language } from "../../components/languages/type";
 
 export interface User {
@@ -98,9 +97,7 @@ export interface LoginPageModel {
 
 export interface LandingNavProps {
   scrolled: boolean;
-  mobileMenuOpen: boolean;
   setMobileMenuOpen: (v: boolean) => void;
-  menuPanelRef: RefObject<HTMLDivElement | null>;
   expandedMobileSection: string | null;
   setExpandedMobileSection: (v: string | null) => void;
   onMenuClick: (href?: string) => void;

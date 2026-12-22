@@ -1,160 +1,90 @@
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ChevronDown, ChevronRight, X, ArrowRight, Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronRight, Globe } from "lucide-react";
+import { SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useLanguage } from "@/components/languages/languageProvider";
-import { LanguageSelector } from "./LanguageSelector";
-import { hexToRgba, landingCopy } from "../utils";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import type { Language } from "@/components/languages/type";
+import { APP_NAME } from "@/lib/branding";
+import logo from "@/assets/logos/exegesis_bg_rm.webp";
+import { LanguageSelector } from "./LanguageSelector";
+import { landingCopy } from "../utils";
 import type { MobileNavMenuProps } from "../types";
 
 export function MobileNavMenu({
-  mobileMenuOpen,
-  setMobileMenuOpen,
-  menuPanelRef,
-  expandedMobileSection,
-  setExpandedMobileSection,
-  menuItems,
-  onMenuClick,
-  currentLang,
-  setLanguage,
-  langLoading,
-  activeNavKey,
+  setMobileMenuOpen, expandedMobileSection, setExpandedMobileSection,
+  menuItems, onMenuClick, currentLang, setLanguage, langLoading, activeNavKey,
 }: MobileNavMenuProps) {
-  const { t } = useLanguage();
-
-  if (!mobileMenuOpen) return null;
+  const { t, isRtl } = useLanguage();
+  const close = () => setMobileMenuOpen(false);
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-[2px] overflow-hidden">
-      <motion.div
-        role="navigation"
-        aria-label={tt("Mobile menu")}
-        initial={{ x: "-100%" }}
-        animate={{ x: 0 }}
-        exit={{ x: "-100%" }}
-        transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        ref={menuPanelRef}
-        className="absolute top-0 left-0 bottom-0 w-[82%] max-w-xs bg-card shadow-2xl flex flex-col h-full"
-      >
-        <div className="p-5 border-b border-border flex items-center justify-between bg-muted/50">
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-5 bg-brand-primary rounded-full" />
-            <span className="font-black text-brand-primary uppercase tracking-widest text-sm">
-              {landingCopy(t, "menu", tt("Menu"))}
-            </span>
-          </div>
-          <button type="button" aria-label={tt("Close menu")} onClick={() => setMobileMenuOpen(false)} className="p-2 text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+    <SheetContent
+      side={isRtl ? "left" : "right"}
+      dir={isRtl ? "rtl" : "ltr"}
+      aria-describedby={undefined}
+      overlayClassName="bg-slate-950/50 backdrop-blur-sm"
+      closeClassName="top-[13px] right-4 rtl:right-auto rtl:left-4 grid size-[44px] place-items-center rounded-xl bg-white/10 text-white opacity-100 [&>svg]:size-[20px]"
+      className="w-[88vw] max-w-[370px] border-none bg-card p-0 sm:max-w-[370px] data-[state=open]:duration-200 motion-reduce:animate-none"
+    >
+      <nav aria-label={tt("Mobile menu")} className="flex h-full flex-col text-[clamp(14px,3.8vw,16px)]">
+        <div className="flex min-h-[70px] shrink-0 items-center gap-3 bg-brand-primary-dark ps-5 pe-[62px] text-white">
+          <img src={logo} alt="" className="size-[42px] rounded-xl bg-white object-contain p-1.5" />
+          <SheetTitle className="text-[clamp(16px,4.6vw,20px)] text-white">{APP_NAME}</SheetTitle>
         </div>
-
-        <div className="flex-1 overflow-y-auto py-4 px-3">
-          <div className="grid gap-1.5">
-            {menuItems.map((item) =>
-              item.subItems ? (
-                <div key={item.label}>
-                  <button
-                    type="button"
-                    aria-expanded={expandedMobileSection === item.label}
-                    onClick={() => setExpandedMobileSection(expandedMobileSection === item.label ? null : item.label)}
-                    className="w-full flex items-center gap-3 p-3.5 rounded-2xl hover:bg-brand-bg transition-all group text-left"
-                  >
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: hexToRgba(item.mobileColor || "#396284", 0.15), color: item.mobileColor || "#396284" }}
-                    >
-                      <item.icon className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-black text-foreground uppercase tracking-widest">{item.label}</div>
-                      {item.description ? (
-                        <div className="text-[11px] font-medium text-muted-foreground truncate">{item.description}</div>
-                      ) : null}
-                    </div>
-                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${expandedMobileSection === item.label ? "rotate-180" : ""}`} />
-                  </button>
-                  <div className={`overflow-hidden transition-all duration-200 ${expandedMobileSection === item.label ? "max-h-96 opacity-100 mt-1" : "invisible max-h-0 opacity-0"}`}>
-                    <div className="pl-14 pr-3 space-y-0.5 pb-1">
-                      {item.subItems.map((sub) => (
-                        <button
-                          key={sub.href}
-                          type="button"
-                          onClick={() => onMenuClick(sub.href)}
-                          className="w-full text-left px-4 py-2.5 rounded-xl text-[11px] font-bold text-muted-foreground hover:text-primary hover:bg-muted transition-colors uppercase tracking-wider"
-                        >
-                          {sub.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+          {menuItems.map(({ label, icon: Icon, href, subItems }) => {
+            const expanded = expandedMobileSection === label;
+            const active = subItems ? subItems.some(sub => sub.href === activeNavKey) : href === activeNavKey;
+            return (
+              <div key={href ?? label}>
                 <button
-                  key={item.href ?? item.label}
                   type="button"
-                  aria-current={Boolean(item.href) && item.href === activeNavKey ? "true" : undefined}
-                  onClick={() => onMenuClick(item.href)}
-                  className={`w-full flex items-center gap-3 p-3.5 rounded-2xl transition-all group text-left ${
-                    item.href && item.href === activeNavKey ? "bg-brand-primary/10 ring-1 ring-brand-primary/30" : "hover:bg-brand-bg"
+                  aria-current={!subItems && active ? "page" : undefined}
+                  aria-expanded={subItems ? expanded : undefined}
+                  onClick={() => subItems ? setExpandedMobileSection(expanded ? null : label) : onMenuClick(href)}
+                  className={`flex min-h-[clamp(46px,6.3svh,56px)] w-full items-center gap-4 rounded-xl px-4 py-2 text-start font-semibold ${
+                    active ? "bg-primary/10 text-primary" : "hover:bg-muted"
                   }`}
                 >
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: hexToRgba(item.mobileColor || "#396284", 0.15), color: item.mobileColor || "#396284" }}
-                  >
-                    <item.icon className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black text-foreground uppercase tracking-widest">{item.label}</div>
-                    {item.description ? (
-                      <div className="text-[11px] font-medium text-muted-foreground truncate">{item.description}</div>
-                    ) : null}
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <Icon size={19} className="shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
+                  {subItems ? (
+                    <ChevronDown size={17} className={`shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
+                  ) : (
+                    <ChevronRight size={16} className="shrink-0 text-muted-foreground rtl:rotate-180" />
+                  )}
                 </button>
-              )
-            )}
-
-            <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full flex items-center gap-3 p-3.5 rounded-2xl hover:bg-brand-bg transition-all group text-left">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-brand-primary/15 text-brand-primary">
-                <ArrowRight className="w-5 h-5" />
+                {subItems && expanded && (
+                  <div className="ms-[21px] border-s-2 ps-3">
+                    {subItems.map(sub => (
+                      <button key={sub.href} type="button"
+                        aria-current={sub.href === activeNavKey ? "page" : undefined}
+                        onClick={() => onMenuClick(sub.href)}
+                        className="block min-h-[44px] w-full rounded-lg px-3 text-start text-[0.95em] font-medium hover:bg-muted aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary">
+                        {sub.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs font-black text-foreground uppercase tracking-widest">
-                  {landingCopy(t, "signIn", tt("Sign In"))}
-                </div>
-                <div className="text-[11px] font-medium text-muted-foreground truncate">
-                  {landingCopy(t, "signInDesc", tt("Access your account"))}
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-            </Link>
+            );
+          })}
+          <div className="mt-4 flex items-center gap-3 rounded-xl border px-4">
+            <Globe size={18} className="shrink-0 text-primary" />
+            <LanguageSelector value={currentLang} disabled={langLoading}
+              onChange={value => setLanguage(value as Language)}
+              className="h-[46px] min-w-0 flex-1 border-0 bg-transparent px-0 text-[14px] shadow-none" />
           </div>
         </div>
-
-        <div className="px-5 py-3 border-t border-border">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-muted border border-border">
-            <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-            <LanguageSelector
-              value={currentLang}
-              onChange={(value) => setLanguage(value as Language)}
-              disabled={langLoading}
-              className="h-6 text-xs border-0 bg-transparent shadow-none p-0 gap-1 text-muted-foreground hover:text-foreground focus:ring-0 [&>svg]:hidden flex-1"
-            />
-          </div>
-        </div>
-
-        <div className="p-5 border-t border-border bg-muted/50">
-          <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
-            <Button className="w-full bg-brand-primary text-white font-black py-6 rounded-2xl shadow-xl shadow-brand-primary/20 text-base uppercase tracking-widest">
-              {landingCopy(t, "getStartedBtn", tt("Get Started"))}
-            </Button>
+        <div className="grid shrink-0 gap-3 border-t p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-center font-semibold">
+          <Link to="/register" onClick={close} className="grid min-h-[46px] place-items-center rounded-xl bg-primary text-primary-foreground">
+            {landingCopy(t, "getStartedBtn", tt("Get Started"))}
+          </Link>
+          <Link to="/login" onClick={close} className="grid min-h-[44px] place-items-center rounded-xl border text-primary hover:bg-muted">
+            {landingCopy(t, "signIn", tt("Sign In"))}
           </Link>
         </div>
-      </motion.div>
-      <div className="absolute inset-0 -z-10" onClick={() => setMobileMenuOpen(false)} />
-    </div>
+      </nav>
+    </SheetContent>
   );
 }

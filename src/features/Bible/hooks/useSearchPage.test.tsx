@@ -24,16 +24,16 @@ describe("Bible search page wiring", () => {
   it("opens verses in the exact edition being searched", () => {
     const { result } = renderHook(() => useSearchPage());
     act(() => result.current.actions.handleSelect(item));
-    expect(lastUrl().pathname).toBe("/bible-reader");
-    expect(lastUrl().searchParams.get("translation")).toBe("KJV");
-    expect(lastUrl().searchParams.get("verse")).toBe("16");
+    expect(mocks.navigate).toHaveBeenCalledWith("/bible-reader", {
+      state: { book: "John", chapter: 3, verse: 16, translation: "KJV" },
+    });
   });
   it("routes save and note actions to the reader, not journal search", () => {
     const { result } = renderHook(() => useSearchPage());
     act(() => result.current.actions.handleSave(item));
-    expect(lastUrl().searchParams.get("action")).toBe("highlight");
+    expect(mocks.navigate).toHaveBeenLastCalledWith("/bible-reader", { state: expect.objectContaining({ action: "highlight" }) });
     act(() => result.current.actions.handleAddNote(item));
-    expect(lastUrl().searchParams.get("action")).toBe("note");
+    expect(mocks.navigate).toHaveBeenLastCalledWith("/bible-reader", { state: expect.objectContaining({ action: "note" }) });
   });
   it("preserves the study tier gate and single-verse Look stage", () => {
     const { result } = renderHook(() => useSearchPage());

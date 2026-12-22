@@ -26,12 +26,11 @@ const DetailField = ({ label, value }: { label: string; value: React.ReactNode }
 
 function LinkedPassage({ reference }: { reference: NonNullable<ContextualStudy["reference"]> }) {
   const { bookName, chapter, verseNumber, verseEnd, bibleVersion } = reference;
-  const query = new URLSearchParams({ book: bookName, chapter: String(chapter) });
-  if (verseNumber != null) query.set("verse", String(verseNumber));
   const passage = `${bookName} ${chapter}${verseNumber == null ? "" : `:${verseNumber}`}${verseEnd ? `–${verseEnd}` : ""}`;
   return (
     <p className="text-xs font-bold text-primary">
-      <Link className="underline underline-offset-4" to={`${routePaths.bibleReader}?${query}`}>
+      <Link className="underline underline-offset-4" to={routePaths.bibleReader}
+        state={{ book: bookName, chapter, verse: verseNumber }}>
         {displayDigits(passage)}
       </Link>
       {bibleVersion && ` · ${bibleVersion}`}

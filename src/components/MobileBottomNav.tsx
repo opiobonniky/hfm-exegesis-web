@@ -15,22 +15,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useAuth } from "@/contexts/AuthContext";
 
-const LAST_BIBLE_KEY = "exegesis_last_bible";
-
-function getBibleUrl(): string {
-  try {
-    const raw = localStorage.getItem(LAST_BIBLE_KEY);
-    if (raw) {
-      const { book, chapter } = JSON.parse(raw);
-      if (book && chapter) {
-        return `${routes.bibleReader.path}?book=${encodeURIComponent(book)}&chapter=${chapter}`;
-      }
-    }
-  } catch {
-    // Ignore malformed saved positions and open book selection instead.
-  }
-  return routes.bibleBookSelection.path;
-}
+import { openLastPassage } from "@/features/Bible/utils/openLastPassage";
 
 interface NavTab {
   id: string;
@@ -112,7 +97,7 @@ export default function MobileBottomNav() {
 
   const handleTabClick = (tab: NavTab) => {
     if (tab.id === "bible") {
-      navigate(getBibleUrl());
+      openLastPassage(navigate);
       return;
     }
     if (tab.minTier && !hasAccess(tab.minTier)) {

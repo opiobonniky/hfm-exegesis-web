@@ -30,7 +30,9 @@ export default function RecentActivityList({ activities, maxItems = 5, navigate,
         {activities.slice(0, maxItems).map((act) => (
           <button
             key={act.id}
-            onClick={() => act.bookName && act.chapter && navigate(`${routes.bibleReader.path}?book=${encodeURIComponent(act.bookName)}&chapter=${act.chapter}`)}
+            onClick={() => act.bookName && act.chapter && navigate(routes.bibleReader.path, {
+              state: { book: act.bookName, chapter: act.chapter },
+            })}
             disabled={!act.bookName || !act.chapter}
             className="flex w-full items-center gap-3 border-b border-[#e2ddd2] px-4 py-3 text-start transition-colors last:border-b-0 hover:bg-[#f0ece2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:cursor-default dark:border-white/10 dark:hover:bg-white/5"
           >

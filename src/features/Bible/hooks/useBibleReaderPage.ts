@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { toast } from "@/components/ui/sonner";
 import { API_BASE_URL } from "@/services/api";
@@ -28,11 +28,6 @@ import type {
 import { getContiguousVerseRange } from "../utils/selectedVerseRange";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useGuestReadingGate } from './useGuestReadingGate';
-
-const parseRequestedChapter = (value: string | null) => {
-  const chapter = Number.parseInt(value || "", 10);
-  return Number.isFinite(chapter) && chapter > 0 ? chapter : null;
-};
 
 /** Default swatch for one-tap highlight actions (app's Yellow, id 3). */
 const DEFAULT_HIGHLIGHT_COLOR_ID = VERSE_HIGHLIGHT_COLORS.find(
@@ -60,20 +55,19 @@ export function useBibleReaderPage() {
   const navigate = useNavigate();
   const guestGate = useGuestReadingGate();
   const protect = guestGate.protect;
-  const [searchParams] = useSearchParams();
   const { isRtl, t, lang } = useLanguage();
   const { data: readerData, actions: readerActions } = useBibleReader();
+  const searchParams = readerData.passageParams;
   const reader = { ...readerData, ...readerActions };
   const audio = useAudioPlayer();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const lastFocusedVerseRef = useRef<string | null>(null);
   const scrollAnimationRef = useRef<number | null>(null);
-  const pendingChapterRef = useRef<string | null>((() => {
-    const book = searchParams.get("book");
-    const chapter = parseRequestedChapter(searchParams.get("chapter"));
-    return book && chapter ? `${book}-${chapter}` : null;
-  })());
+  const pendingChapterRef = useRef<string | null>(
+    searchParams.has("chapter") ? `${reader.selectedBook}-${reader.selectedChapter}` : null,
+  );
+  const initialScrollTop = useRef<number | null>(null);
   const loadedPassageRef = useRef<string | null>(null);
   const visibleChapterRef = useRef(reader.selectedChapter);
   const { chapters, chapterRefs, setVisibleChapter } = reader;
@@ -182,9 +176,27 @@ export function useBibleReaderPage() {
     if (loadedPassageRef.current === passageKey) return;
     loadedPassageRef.current = passageKey;
     lastFocusedVerseRef.current = null;
+    initialScrollTop.current = null;
     if (!reader.selectedVerse && scrollRef.current)
       scrollRef.current.scrollTop = 0;
   }, [chapters, reader.selectedVerse]);
+
+  // Anchor before the scroll observer can save a preceding chapter. Headings
+  // arrive separately and can change the height of the preceding chapters.
+  useLayoutEffect(() => {
+    const root = scrollRef.current;
+    const key = pendingChapterRef.current;
+    if (!root || !key || !chapters.length) return;
+    const target = chapterRefs.current[key];
+    if (!target || !root.contains(target)) return;
+    if (initialScrollTop.current !== null && Math.abs(root.scrollTop - initialScrollTop.current) > 1) {
+      pendingChapterRef.current = null;
+      return;
+    }
+    root.scrollTop += target.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    initialScrollTop.current = root.scrollTop;
+    if (reader.headingsByChapter[key] || reader.selectedVerse) pendingChapterRef.current = null;
+  }, [chapterRefs, chapters, reader.headingsByChapter, reader.selectedVerse]);
 
   const stopScrollAnimation = useCallback(() => {
     if (scrollAnimationRef.current !== null) {
@@ -293,17 +305,6 @@ export function useBibleReaderPage() {
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [chapterRefs, chapters, setVisibleChapter]);
-
-  // Scroll to pending chapter after navigation
-  useEffect(() => {
-    const pendingChapter = pendingChapterRef.current;
-    if (!pendingChapter) return;
-    const chapter = chapters.find(
-      (item) => `${item.book}-${item.chapter}` === pendingChapter,
-    );
-    if (!chapter || !scrollToChapter(chapter.book, chapter.chapter)) return;
-    pendingChapterRef.current = null;
-  }, [chapters, scrollToChapter]);
 
   // Infinite scroll observer for loadMore
   useEffect(() => {
@@ -960,11 +961,9 @@ export function useBibleReaderPage() {
       closeGuestGate: guestGate.close,
       goBack: () => navigate(-1),
       openBookSelection: () =>
-        navigate(`/bible-books?book=${encodeURIComponent(reader.selectedBook)}`),
+        navigate("/bible-books", { state: { book: reader.selectedBook } }),
       openChapterSelection: () =>
-        navigate(
-          `/bible-chapters?book=${encodeURIComponent(reader.selectedBook)}&chapter=${reader.selectedChapter}`,
-        ),
+        navigate("/bible-chapters", { state: { book: reader.selectedBook, chapter: reader.selectedChapter } }),
       openBookOverview: () =>
         navigate("/book-overview", { state: { book: reader.selectedBook } }),
       handleReadChapter: protect(handleReadChapter, "Audio narration requires an account."),

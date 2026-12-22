@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useBibleLocation } from "./useBibleLocation";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import {
@@ -10,7 +11,7 @@ import {
 
 export function useBibleChapterSelectionPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useBibleLocation();
   const { isRtl, t } = useLanguage();
   const requestedBook = searchParams.get("book");
   const bookName = isBibleBook(requestedBook) ? requestedBook : "Genesis";
@@ -21,15 +22,13 @@ export function useBibleChapterSelectionPage() {
 
   const selectChapter = useCallback(
     (chapter: number) => {
-      navigate(
-        `/bible-reader?book=${encodeURIComponent(bookName)}&chapter=${chapter}`,
-      );
+      navigate("/bible-reader", { state: { book: bookName, chapter } });
     },
     [bookName, navigate],
   );
 
   const selectBook = useCallback(() => {
-    navigate(`/bible-books?book=${encodeURIComponent(bookName)}`);
+    navigate("/bible-books", { state: { book: bookName } });
   }, [bookName, navigate]);
 
   return {

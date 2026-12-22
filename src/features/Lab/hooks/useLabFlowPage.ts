@@ -209,7 +209,7 @@ export function useLabFlowPage() {
   }, [lab.data.stage, lab.data.completed, lab.actions.saveCurrentProgress, navigate]);
 
   const openBibleReader = useCallback((bookName: string, chapter: string) => {
-    navigate(`/bible-reader?book=${bookName}&chapter=${chapter}`);
+    navigate("/bible-reader", { state: { book: bookName, chapter } });
   }, [navigate]);
 
   // Listen stage TTS playback

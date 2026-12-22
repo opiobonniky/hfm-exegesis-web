@@ -665,7 +665,7 @@ export function WordDetailSheet({
                           const parsed = parseRef(ref.ref);
                           if (!parsed) return;
                           onOpenChange(false);
-                          navigate(`/bible-reader?book=${encodeURIComponent(parsed.book)}&chapter=${parsed.chapter}&verse=${parsed.verse}`);
+                          navigate("/bible-reader", { state: { book: parsed.book, chapter: parsed.chapter, verse: parsed.verse } });
                         }}
                       >
                         <span className="text-xs font-bold text-sky-700 dark:text-sky-400">{ref.ref}</span>
@@ -699,7 +699,7 @@ export function WordDetailSheet({
                             const parsed = parseRef(ref.ref);
                             if (!parsed) return;
                             onOpenChange(false);
-                            navigate(`/bible-reader?book=${encodeURIComponent(parsed.book)}&chapter=${parsed.chapter}&verse=${parsed.verse}`);
+                            navigate("/bible-reader", { state: { book: parsed.book, chapter: parsed.chapter, verse: parsed.verse } });
                           }}
                         >
                           <span className="text-xs font-bold text-sky-700 dark:text-sky-400">{ref.ref}</span>
@@ -724,7 +724,6 @@ export function WordDetailSheet({
                       const refStr = ref.verse
                         ? `${ref.bookName} ${ref.chapter}:${ref.verse}`
                         : `${ref.bookName} ${ref.chapter}`;
-                      const bibleReaderUrl = `/bible-reader?book=${encodeURIComponent(ref.bookName)}&chapter=${ref.chapter}${ref.verse ? `&verse=${ref.verse}` : ""}`;
                       return (
                         <div
                           key={i}
@@ -759,7 +758,7 @@ export function WordDetailSheet({
                             onClick={(e) => {
                               e.stopPropagation();
                               onOpenChange(false);
-                              navigate(bibleReaderUrl);
+                              navigate("/bible-reader", { state: { book: ref.bookName, chapter: ref.chapter, verse: ref.verse } });
                             }}
                             title={`Read ${refStr} in Bible Reader`}
                             className="shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground/30 hover:text-primary hover:bg-primary/10 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"

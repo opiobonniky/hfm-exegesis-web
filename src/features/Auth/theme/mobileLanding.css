@@ -1,0 +1,183 @@
+@media (width < 768px) {
+  .public-landing {
+    --gutter: clamp(16px, 5vw, 32px);
+    --copy: clamp(13px, 3.6vw, 16px);
+    --caption: clamp(11px, 3vw, 13px);
+    overflow-wrap: anywhere;
+  }
+
+  .public-landing section:not(#home) {
+    scroll-margin-top: 56px;
+    padding: clamp(32px, 9vw, 52px) var(--gutter);
+  }
+
+  .public-landing :is(h1, h2, h3) {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+    line-height: 1.17;
+  }
+
+  .public-landing h1 {
+    margin: 0 auto;
+    max-width: 23ch;
+    font-size: clamp(24px, 6.9vw, 36px);
+  }
+
+  .public-landing h2 {
+    font-size: clamp(20px, 5.6vw, 29px);
+  }
+
+  .public-landing h3 {
+    font-size: clamp(16px, 4.3vw, 20px);
+    font-weight: 700;
+  }
+
+  .public-landing section :is(p, li, button, a) {
+    font-size: var(--copy);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .public-landing section :is(button, a) {
+    min-height: 44px;
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 650;
+    padding: 10px 16px;
+  }
+
+  .public-landing section a:has(> button) {
+    padding: 0;
+  }
+
+  .public-landing section .bg-brand-accent {
+    color: #17283c;
+  }
+
+  .public-landing #home > .relative {
+    padding: clamp(82px, 11svh, 106px) var(--gutter) 32px;
+  }
+
+  .public-landing .hero-copy > p {
+    margin-top: 14px;
+    color: #edf2f8;
+  }
+
+  .public-landing .hero-copy > p:first-of-type {
+    max-width: 40ch;
+  }
+
+  .public-landing .hero-copy > div {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .public-landing .hero-copy > button {
+    margin-top: 6px;
+  }
+
+  .public-landing .hero-copy > p:last-child {
+    margin-top: 4px;
+    color: #d9e2ee;
+    font-size: var(--caption);
+    text-wrap: balance;
+  }
+
+  .public-landing .reader-preview > div {
+    max-width: 390px;
+    padding: 7px;
+    border-radius: 24px;
+  }
+
+  .public-landing .reader-preview p:first-child {
+    font: 500 clamp(16px, 4.4vw, 20px)/1.45 Georgia, serif;
+  }
+
+  .public-landing .reader-preview p + p,
+  .public-landing #plans h3 + p {
+    font-size: var(--caption);
+    color: var(--mobile-reference, #396284);
+  }
+
+  .dark .public-landing {
+    --mobile-reference: #acd6f5;
+  }
+
+  .public-landing .reader-preview .grid span {
+    font-size: var(--caption);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .public-landing :is(#features, #plans, #approach) .group > div {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .public-landing :is(#features, #plans, #approach) .group > div > div {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+  }
+
+  .public-landing :is(#features, #plans, #approach) .group h3 {
+    margin: 0;
+  }
+
+  .public-landing :is(#features, #plans, #approach) .group p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .public-landing footer :is(p, nav) {
+    font-size: var(--caption);
+    line-height: 1.6;
+  }
+
+  .public-landing footer {
+    scroll-margin-top: 56px;
+    overflow: clip;
+    text-align: center;
+  }
+
+  .public-landing footer p {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+
+  .public-landing footer p.italic {
+    font-size: clamp(15px, 4vw, 18px);
+  }
+
+  .public-landing footer h4 {
+    font-size: 18px;
+  }
+
+  .public-landing footer .text-muted-foreground {
+    color: #c2cfde;
+  }
+
+  .public-landing footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .public-landing footer a[aria-label] {
+    width: 40px;
+  }
+
+  .public-landing footer .flex:has(> a[aria-label]) {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

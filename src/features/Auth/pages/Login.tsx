@@ -1,5 +1,4 @@
 // Login — thin compositor using a page hook and focused render components
-import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
 import { useLoginPage } from "../hooks/useLoginPage";
 import { LoginBrandedPanel, LoginFormContent } from "../components";
 
@@ -9,18 +8,17 @@ export default function Login() {
 
   return (
     <div
-      className="flex min-h-dvh flex-col bg-background xl:flex-row"
+      className="flex min-h-dvh flex-col bg-background md:flex-row md:bg-card"
       dir={p.isRtl ? "rtl" : "ltr"}
     >
       <LoginBrandedPanel
-        isRtl={p.isRtl}
         taglineStart={p.taglineStart}
         taglineEnd={p.taglineEnd}
         wordLabel={p.wordLabel}
         quote={p.quote}
         attribution={p.attribution}
       />
-      <LoginFormContent p={p} logoSrc={logoImage} />
+      <LoginFormContent p={p} />
     </div>
   );
 }

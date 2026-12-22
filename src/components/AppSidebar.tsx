@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/sidebar";
 
 import { routes } from "./Routes/routes";
+import { openLastPassage } from "@/features/Bible/utils/openLastPassage";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
 import { APP_NAME } from "@/lib/branding";
 import { tt } from "@/components/languages/hardcodedTranslate";
@@ -289,23 +290,6 @@ function CollapsedTooltipButton({
 
 /* ── Bible Nav Item (dynamic — checks last-read position) ──────────────── */
 
-const LAST_BIBLE_KEY = "exegesis_last_bible";
-
-function getBibleNavUrl(): string {
-  try {
-    const raw = localStorage.getItem(LAST_BIBLE_KEY);
-    if (raw) {
-      const { book, chapter } = JSON.parse(raw);
-      if (book && chapter) {
-        return `${routes.bibleReader.path}?book=${encodeURIComponent(book)}&chapter=${chapter}`;
-      }
-    }
-  } catch {
-    // Ignore malformed saved positions and fall back to book selection.
-  }
-  return routes.bibleBookSelection.path;
-}
-
 function BibleNavItem({
   collapsed,
   onNavClick,
@@ -316,7 +300,6 @@ function BibleNavItem({
   const navigate = useNavigate();
   const location = useLocation();
   const label = tt("Bible app");
-  const targetUrl = getBibleNavUrl();
   const isBibleReaderActive = location.pathname.startsWith(
     routes.bibleReader.path,
   );
@@ -332,7 +315,7 @@ function BibleNavItem({
   return (
     <button
       onClick={() => {
-        navigate(targetUrl);
+        openLastPassage(navigate);
         onNavClick?.();
       }}
       className={cn(
