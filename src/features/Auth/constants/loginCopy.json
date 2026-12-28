@@ -1,0 +1,392 @@
+{
+  "en": {
+    "rememberEmail": "Remember email",
+    "title": "Begin Your Journey in the Word.",
+    "subtitle": "Sign in or create an account to study the Bible, grow in your faith, and save your journey in the Word.",
+    "create": "Create an Account",
+    "forgot": "Forgot password?",
+    "provider": "Continue with {provider}",
+    "unavailable": "Lord’s Book sign-in is unavailable. Please use email or Google to sign in.",
+    "guest": "Read the Bible as a guest."
+  },
+  "es": {
+    "rememberEmail": "Recordar correo",
+    "title": "Comienza tu camino en la Palabra.",
+    "subtitle": "Inicia sesión o crea una cuenta para estudiar la Biblia, crecer en la fe y guardar tu progreso en la Palabra.",
+    "create": "Crear una cuenta",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "provider": "Continuar con {provider}",
+    "unavailable": "No puedes iniciar sesión con Lord’s Book en este momento. Usa tu correo o Google.",
+    "guest": "Lee la Biblia como invitado."
+  },
+  "fr": {
+    "rememberEmail": "Mémoriser mon e-mail",
+    "title": "Commencez votre cheminement dans la Parole.",
+    "subtitle": "Connectez-vous ou créez un compte pour étudier la Bible, grandir dans la foi et enregistrer vos progrès dans la Parole.",
+    "create": "Créer un compte",
+    "forgot": "Mot de passe oublié",
+    "provider": "Continuer avec {provider}",
+    "unavailable": "La connexion avec Lord’s Book est indisponible. Utilisez votre adresse e-mail ou Google.",
+    "guest": "Lisez la Bible en tant qu’invité."
+  },
+  "ar": {
+    "rememberEmail": "تذكّر البريد الإلكتروني",
+    "title": "ابدأ رحلتك في كلمة الله.",
+    "subtitle": "سجّل الدخول أو أنشئ حسابًا لدراسة الكتاب المقدس والنمو في الإيمان وحفظ تقدّمك في دراسة كلمة الله.",
+    "create": "إنشاء حساب",
+    "forgot": "نسيت كلمة المرور",
+    "provider": "المتابعة باستخدام {provider}",
+    "unavailable": "تسجيل الدخول باستخدام Lord’s Book غير متاح. استخدم البريد الإلكتروني أو Google.",
+    "guest": "اقرأ الكتاب المقدس كضيف."
+  },
+  "de": {
+    "rememberEmail": "E-Mail merken",
+    "title": "Beginne deine Reise im Wort Gottes.",
+    "subtitle": "Melde dich an oder erstelle ein Konto, um die Bibel zu studieren, im Glauben zu wachsen und deine Fortschritte zu speichern.",
+    "create": "Benutzerkonto erstellen",
+    "forgot": "Passwort vergessen",
+    "provider": "Weiter mit {provider}",
+    "unavailable": "Die Anmeldung mit Lord’s Book ist nicht verfügbar. Melde dich per E-Mail oder mit Google an.",
+    "guest": "Lies die Bibel als Gast."
+  },
+  "pt": {
+    "rememberEmail": "Lembrar e-mail",
+    "title": "Comece sua jornada na Palavra.",
+    "subtitle": "Entre ou crie uma conta para estudar a Bíblia, crescer na fé e salvar seu progresso na Palavra.",
+    "create": "Criar uma conta",
+    "forgot": "Esqueci a Senha",
+    "provider": "Continuar com {provider}",
+    "unavailable": "O acesso com Lord’s Book está indisponível. Entre com seu e-mail ou com o Google.",
+    "guest": "Leia a Bíblia como visitante."
+  },
+  "hi": {
+    "rememberEmail": "ईमेल याद रखें",
+    "title": "परमेश्वर के वचन में अपनी यात्रा शुरू करें।",
+    "subtitle": "बाइबल का अध्ययन करने, विश्वास में बढ़ने और अपनी प्रगति सहेजने के लिए साइन इन करें या खाता बनाएँ।",
+    "create": "खाता बनाएं",
+    "forgot": "पासवर्ड भूल गए",
+    "provider": "{provider} से जारी रखें",
+    "unavailable": "Lord’s Book से साइन इन उपलब्ध नहीं है। ईमेल या Google से साइन इन करें।",
+    "guest": "अतिथि के रूप में बाइबल पढ़ें।"
+  },
+  "bn": {
+    "rememberEmail": "ইমেইল মনে রাখুন",
+    "title": "ঈশ্বরের বাক্যে আপনার যাত্রা শুরু করুন।",
+    "subtitle": "বাইবেল অধ্যয়ন করতে, বিশ্বাসে বেড়ে উঠতে এবং আপনার অগ্রগতি সংরক্ষণ করতে সাইন ইন করুন বা অ্যাকাউন্ট তৈরি করুন।",
+    "create": "অ্যাকাউন্ট তৈরি করুন",
+    "forgot": "পাসওয়ার্ড ভুলে গেছেন",
+    "provider": "{provider} দিয়ে চালিয়ে যান",
+    "unavailable": "Lord’s Book দিয়ে সাইন ইন করা যাচ্ছে না। ইমেল বা Google ব্যবহার করুন।",
+    "guest": "অতিথি হিসেবে বাইবেল পড়ুন।"
+  },
+  "ta": {
+    "rememberEmail": "மின்னஞ்சலை நினைவில் வை",
+    "title": "தேவனுடைய வார்த்தையில் உங்கள் பயணத்தைத் தொடங்குங்கள்.",
+    "subtitle": "வேதாகமத்தைப் படிக்கவும், விசுவாசத்தில் வளரவும், உங்கள் முன்னேற்றத்தைச் சேமிக்கவும் உள்நுழையுங்கள் அல்லது கணக்கை உருவாக்குங்கள்.",
+    "create": "கணக்கை உருவாக்கவும்",
+    "forgot": "கடவுச்சொல் மறந்துவிட்டதா",
+    "provider": "{provider} மூலம் தொடரவும்",
+    "unavailable": "Lord’s Book மூலம் உள்நுழைய முடியவில்லை. மின்னஞ்சல் அல்லது Google மூலம் உள்நுழையுங்கள்.",
+    "guest": "விருந்தினராக வேதாகமத்தைப் படியுங்கள்."
+  },
+  "te": {
+    "rememberEmail": "ఈమెయిల్ గుర్తుంచుకోండి",
+    "title": "దేవుని వాక్యంలో మీ ప్రయాణాన్ని ప్రారంభించండి.",
+    "subtitle": "బైబిలును అధ్యయనం చేయడానికి, విశ్వాసంలో ఎదగడానికి, మీ పురోగతిని భద్రపరచడానికి సైన్ ఇన్ చేయండి లేదా ఖాతాను సృష్టించండి.",
+    "create": "ఖాతాను సృష్టించండి",
+    "forgot": "పాస్‌వర్డ్ మర్చిపోయారా",
+    "provider": "{provider}తో కొనసాగించండి",
+    "unavailable": "Lord’s Bookతో సైన్ ఇన్ అందుబాటులో లేదు. ఇమెయిల్ లేదా Google ఉపయోగించండి.",
+    "guest": "అతిథిగా బైబిలు చదవండి."
+  },
+  "mr": {
+    "rememberEmail": "ईमेल लक्षात ठेवा",
+    "title": "देवाच्या वचनात तुमचा प्रवास सुरू करा.",
+    "subtitle": "बायबलचा अभ्यास करण्यासाठी, विश्वासात वाढण्यासाठी आणि तुमची प्रगती जतन करण्यासाठी साइन इन करा किंवा खाते तयार करा.",
+    "create": "खाते तयार करा",
+    "forgot": "पासवर्ड विसरलात?",
+    "provider": "{provider} वापरून पुढे जा",
+    "unavailable": "Lord’s Book ने साइन इन करता येत नाही. ईमेल किंवा Google वापरा.",
+    "guest": "पाहुणे म्हणून बायबल वाचा."
+  },
+  "gu": {
+    "rememberEmail": "ઈમેલ યાદ રાખો",
+    "title": "ઈશ્વરના વચનમાં તમારી યાત્રા શરૂ કરો.",
+    "subtitle": "બાઇબલનો અભ્યાસ કરવા, વિશ્વાસમાં વધવા અને તમારી પ્રગતિ સાચવવા સાઇન ઇન કરો અથવા ખાતું બનાવો.",
+    "create": "એકાઉન્ટ બનાવો",
+    "forgot": "પાસવર્ડ ભૂલી ગયા",
+    "provider": "{provider} વડે ચાલુ રાખો",
+    "unavailable": "Lord’s Book વડે સાઇન ઇન ઉપલબ્ધ નથી. ઈમેલ અથવા Google વાપરો.",
+    "guest": "અતિથિ તરીકે બાઇબલ વાંચો."
+  },
+  "kn": {
+    "rememberEmail": "ಇಮೇಲ್ ನೆನಪಿಡಿ",
+    "title": "ದೇವರ ವಾಕ್ಯದಲ್ಲಿ ನಿಮ್ಮ ಪ್ರಯಾಣ ಆರಂಭಿಸಿ.",
+    "subtitle": "ಬೈಬಲ್ ಅಧ್ಯಯನ ಮಾಡಲು, ನಂಬಿಕೆಯಲ್ಲಿ ಬೆಳೆಯಲು ಮತ್ತು ನಿಮ್ಮ ಪ್ರಗತಿಯನ್ನು ಉಳಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ ಅಥವಾ ಖಾತೆ ರಚಿಸಿ.",
+    "create": "ಖಾತೆಯನ್ನು ರಚಿಸಿ",
+    "forgot": "ಪಾಸ್ವರ್ಡ್ ಮರೆತಿರಾ",
+    "provider": "{provider} ಮೂಲಕ ಮುಂದುವರಿಸಿ",
+    "unavailable": "Lord’s Book ಮೂಲಕ ಸೈನ್ ಇನ್ ಲಭ್ಯವಿಲ್ಲ. ಇಮೇಲ್ ಅಥವಾ Google ಬಳಸಿ.",
+    "guest": "ಅತಿಥಿಯಾಗಿ ಬೈಬಲ್ ಓದಿ."
+  },
+  "ml": {
+    "rememberEmail": "ഇമെയിൽ ഓർത്തുവയ്ക്കുക",
+    "title": "ദൈവവചനത്തിൽ നിങ്ങളുടെ യാത്ര ആരംഭിക്കുക.",
+    "subtitle": "ബൈബിൾ പഠിക്കാനും വിശ്വാസത്തിൽ വളരാനും നിങ്ങളുടെ പുരോഗതി സൂക്ഷിക്കാനും സൈൻ ഇൻ ചെയ്യുക അല്ലെങ്കിൽ അക്കൗണ്ട് സൃഷ്ടിക്കുക.",
+    "create": "അക്കൗണ്ട് സൃഷ്ടിക്കുക",
+    "forgot": "പാസ്‌വേർഡ് മറന്നോ",
+    "provider": "{provider} വഴി തുടരുക",
+    "unavailable": "Lord’s Book വഴി സൈൻ ഇൻ ചെയ്യാൻ കഴിയില്ല. ഇമെയിൽ അല്ലെങ്കിൽ Google ഉപയോഗിക്കുക.",
+    "guest": "അതിഥിയായി ബൈബിൾ വായിക്കുക."
+  },
+  "pa": {
+    "rememberEmail": "ਈਮੇਲ ਯਾਦ ਰੱਖੋ",
+    "title": "ਪਰਮੇਸ਼ੁਰ ਦੇ ਬਚਨ ਵਿੱਚ ਆਪਣੀ ਯਾਤਰਾ ਸ਼ੁਰੂ ਕਰੋ।",
+    "subtitle": "ਬਾਈਬਲ ਦਾ ਅਧਿਐਨ ਕਰਨ, ਨਿਹਚਾ ਵਿੱਚ ਵਧਣ ਅਤੇ ਆਪਣੀ ਤਰੱਕੀ ਸੰਭਾਲਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ ਜਾਂ ਖਾਤਾ ਬਣਾਓ।",
+    "create": "ਖਾਤਾ ਬਣਾਉ",
+    "forgot": "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ",
+    "provider": "{provider} ਨਾਲ ਜਾਰੀ ਰੱਖੋ",
+    "unavailable": "Lord’s Book ਨਾਲ ਸਾਈਨ ਇਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਈਮੇਲ ਜਾਂ Google ਵਰਤੋ।",
+    "guest": "ਮਹਿਮਾਨ ਵਜੋਂ ਬਾਈਬਲ ਪੜ੍ਹੋ।"
+  },
+  "ur": {
+    "rememberEmail": "ای میل یاد رکھیں",
+    "title": "خدا کے کلام میں اپنا سفر شروع کریں۔",
+    "subtitle": "بائبل کا مطالعہ کرنے، ایمان میں بڑھنے اور اپنی پیش رفت محفوظ کرنے کے لیے سائن ان کریں یا اکاؤنٹ بنائیں۔",
+    "create": "اکاؤنٹ بنائیں",
+    "forgot": "پاس ورڈ بھول گئے",
+    "provider": "{provider} کے ساتھ جاری رکھیں",
+    "unavailable": "Lord’s Book سے سائن ان دستیاب نہیں ہے۔ ای میل یا Google استعمال کریں۔",
+    "guest": "بطور مہمان بائبل پڑھیں۔"
+  },
+  "sw": {
+    "rememberEmail": "Kumbuka barua pepe",
+    "title": "Anza safari yako katika Neno la Mungu.",
+    "subtitle": "Ingia au fungua akaunti ili ujifunze Biblia, ukue katika imani na uhifadhi maendeleo yako katika Neno.",
+    "create": "Fungua akaunti",
+    "forgot": "Umesahau nenosiri?",
+    "provider": "Endelea kwa kutumia {provider}",
+    "unavailable": "Huwezi kuingia kupitia Lord’s Book kwa sasa. Tumia barua pepe au Google.",
+    "guest": "Soma Biblia kama mgeni."
+  },
+  "it": {
+    "rememberEmail": "Ricorda l’email",
+    "title": "Inizia il tuo cammino nella Parola.",
+    "subtitle": "Accedi o crea un account per studiare la Bibbia, crescere nella fede e salvare i tuoi progressi nella Parola.",
+    "create": "Creare un account",
+    "forgot": "Password dimenticata",
+    "provider": "Continua con {provider}",
+    "unavailable": "L’accesso con Lord’s Book non è disponibile. Usa l’email o Google.",
+    "guest": "Leggi la Bibbia come ospite."
+  },
+  "el": {
+    "rememberEmail": "Αποθήκευση email",
+    "title": "Ξεκινήστε το ταξίδι σας στον Λόγο του Θεού.",
+    "subtitle": "Συνδεθείτε ή δημιουργήστε λογαριασμό για να μελετήσετε την Αγία Γραφή, να ενισχύσετε την πίστη σας και να αποθηκεύσετε την πρόοδό σας.",
+    "create": "Δημιουργία λογαριασμού",
+    "forgot": "Ξέχασα τον Κωδικό",
+    "provider": "Συνέχεια με {provider}",
+    "unavailable": "Η σύνδεση με Lord’s Book δεν είναι διαθέσιμη. Χρησιμοποιήστε email ή Google.",
+    "guest": "Διαβάστε την Αγία Γραφή ως επισκέπτης."
+  },
+  "ru": {
+    "rememberEmail": "Запомнить почту",
+    "title": "Начните свой путь в Слове Божьем.",
+    "subtitle": "Войдите или создайте аккаунт, чтобы изучать Библию, расти в вере и сохранять свои успехи.",
+    "create": "Зарегистрироваться",
+    "forgot": "Забыли пароль",
+    "provider": "Продолжить с помощью {provider}",
+    "unavailable": "Вход через Lord’s Book недоступен. Используйте электронную почту или Google.",
+    "guest": "Читайте Библию как гость."
+  },
+  "ne": {
+    "rememberEmail": "इमेल सम्झनुहोस्",
+    "title": "परमेश्वरको वचनमा आफ्नो यात्रा सुरु गर्नुहोस्।",
+    "subtitle": "बाइबल अध्ययन गर्न, विश्वासमा बढ्न र आफ्नो प्रगति सुरक्षित राख्न साइन इन गर्नुहोस् वा खाता बनाउनुहोस्।",
+    "create": "खाता सिर्जना गर्नुहोस्",
+    "forgot": "पासवर्ड बिर्सनुभयो",
+    "provider": "{provider} मार्फत जारी राख्नुहोस्",
+    "unavailable": "Lord’s Book बाट साइन इन उपलब्ध छैन। इमेल वा Google प्रयोग गर्नुहोस्।",
+    "guest": "अतिथिका रूपमा बाइबल पढ्नुहोस्।"
+  },
+  "fil": {
+    "rememberEmail": "Tandaan ang email",
+    "title": "Simulan ang iyong paglalakbay sa Salita ng Diyos.",
+    "subtitle": "Mag-sign in o gumawa ng account para pag-aralan ang Bibliya, lumago sa pananampalataya, at i-save ang iyong pag-unlad.",
+    "create": "Gumawa ng account",
+    "forgot": "Nakalimutan ang Password",
+    "provider": "Magpatuloy gamit ang {provider}",
+    "unavailable": "Hindi magagamit ang Lord’s Book para mag-sign in. Gumamit ng email o Google.",
+    "guest": "Basahin ang Bibliya bilang bisita."
+  },
+  "as": {
+    "rememberEmail": "ইমেইল মনত ৰাখক",
+    "title": "ঈশ্বৰৰ বাক্যত আপোনাৰ যাত্ৰা আৰম্ভ কৰক।",
+    "subtitle": "বাইবেল অধ্যয়ন কৰিবলৈ, বিশ্বাসত বাঢ়িবলৈ আৰু আপোনাৰ অগ্ৰগতি সংৰক্ষণ কৰিবলৈ ছাইন ইন কৰক বা একাউণ্ট খোলক।",
+    "create": "একাউণ্ট সৃষ্টি কৰক",
+    "forgot": "পাছৱৰ্ড পাহৰিলোঁ",
+    "provider": "{provider} ব্যৱহাৰ কৰি আগবাঢ়ক",
+    "unavailable": "Lord’s Book ৰে ছাইন ইন কৰিব নোৱাৰি। ইমেইল বা Google ব্যৱহাৰ কৰক।",
+    "guest": "অতিথি হিচাপে বাইবেল পঢ়ক।"
+  },
+  "doi": {
+    "rememberEmail": "ईमेल चेता रक्खो",
+    "title": "परमेसरे दे वचन च अपना सफर शुरू करो।",
+    "subtitle": "बाइबल पढ़ने, निहचा च बधने ते अपनी तरक्की सांभने आस्तै साइन इन करो जां खाता बनाओ।",
+    "create": "खाता बनाओ",
+    "forgot": "पासवर्ड भुल्ली गे",
+    "provider": "{provider} कन्नै अग्गें बधो",
+    "unavailable": "Lord’s Book कन्नै साइन इन उपलब्ध नेईं ऐ। ईमेल जां Google बरतो।",
+    "guest": "मेहमान दे तौर पर बाइबल पढ़ो।"
+  },
+  "kok": {
+    "rememberEmail": "ईमेल याद दवरात",
+    "title": "देवाच्या उतरांत तुमची यात्रा सुरू करात.",
+    "subtitle": "बायबलाचो अभ्यास करपाक, भावार्थांत वाडपाक आनी तुमची प्रगती सांबाळपाक सायन इन करात वा खातें तयार करात.",
+    "create": "खातें तयार करचें",
+    "forgot": "पासवर्ड विसरलो",
+    "provider": "{provider} वापरून फुडें वचात",
+    "unavailable": "Lord’s Book वरवीं सायन इन उपलब्ध ना. ईमेल वा Google वापरात.",
+    "guest": "सोयरे म्हणून बायबल वाचात."
+  },
+  "mai": {
+    "rememberEmail": "ईमेल मोन राखू",
+    "title": "परमेश्वरक वचनमे अपन यात्रा आरम्भ करू।",
+    "subtitle": "बाइबलक अध्ययन करबाक, विश्वासमे बढ़बाक आ अपन प्रगति सुरक्षित रखबाक लेल साइन इन करू वा खाता बनाउ।",
+    "create": "खाता बनाये",
+    "forgot": "पासवर्ड बिसरि गेलौं",
+    "provider": "{provider} सँ आगू बढ़ू",
+    "unavailable": "Lord’s Book सँ साइन इन उपलब्ध नहि अछि। ईमेल वा Google प्रयोग करू।",
+    "guest": "अतिथिक रूपमे बाइबल पढ़ू।"
+  },
+  "mni": {
+    "rememberEmail": "ꯏꯃꯦꯜ ꯅꯤꯡꯁꯤꯡꯕꯤꯌꯨ",
+    "title": "ꯏꯁ꯭ꯕꯔꯒꯤ ꯋꯥꯍꯩꯗꯥ ꯅꯈꯣꯌꯒꯤ ꯈꯣꯡꯆꯠ ꯍꯧꯔꯣ꯫",
+    "subtitle": "ꯕꯥꯏꯕꯜ ꯄꯥꯅꯕꯥ, ꯊꯥꯖꯕꯥ ꯍꯦꯟꯒꯠꯅꯕꯥ ꯑꯃꯁꯨꯡ ꯈꯣꯡꯆꯠ ꯁꯦꯚ ꯇꯧꯅꯕꯥ ꯁꯥꯏꯟ ꯏꯟ ꯇꯧꯔꯣ ꯅꯠꯇ꯭ꯔꯒꯥ ꯑꯦꯀꯥꯎꯟꯇ ꯁꯦꯃꯃꯨ꯫",
+    "create": "ꯑꯦꯀꯥꯎꯟꯇ ꯁꯦꯝꯕꯥ꯫",
+    "forgot": "ꯄꯥꯁꯋꯥꯔꯗ ꯀꯥꯑꯣꯈ꯭ꯔꯦ꯫",
+    "provider": "{provider} ꯁꯤꯖꯤꯟꯅꯗꯨꯅꯥ ꯃꯈꯥ ꯆꯠꯊꯔꯣ꯫",
+    "unavailable": "Lord’s Book ꯅꯥ ꯁꯥꯏꯟ ꯏꯟ ꯇꯧꯕꯥ ꯌꯥꯗꯦ꯫ ꯏꯃꯦꯜ ꯅꯠꯇ꯭ꯔꯒꯥ Google ꯁꯤꯖꯤꯟꯅꯔꯣ꯫",
+    "guest": "ꯃꯤꯊꯨꯡꯒꯤ ꯑꯣꯏꯅꯥ ꯕꯥꯏꯕꯜ ꯄꯥꯔꯣ꯫"
+  },
+  "or": {
+    "rememberEmail": "ଇମେଲ୍ ମନେ ରଖନ୍ତୁ",
+    "title": "ଈଶ୍ୱରଙ୍କ ବାକ୍ୟରେ ଆପଣଙ୍କ ଯାତ୍ରା ଆରମ୍ଭ କରନ୍ତୁ।",
+    "subtitle": "ବାଇବଲ ଅଧ୍ୟୟନ କରିବାକୁ, ବିଶ୍ୱାସରେ ବଢ଼ିବାକୁ ଏବଂ ଆପଣଙ୍କ ପ୍ରଗତି ସଞ୍ଚୟ କରିବାକୁ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ କିମ୍ବା ଖାତା ଖୋଲନ୍ତୁ।",
+    "create": "ଖାତା ସୃଷ୍ଟି କରନ୍ତୁ |",
+    "forgot": "ପାସୱାର୍ଡ ଭୁଲିଗଲେ",
+    "provider": "{provider} ସହିତ ଆଗକୁ ବଢ଼ନ୍ତୁ",
+    "unavailable": "Lord’s Book ଦ୍ୱାରା ସାଇନ୍ ଇନ୍ ଉପଲବ୍ଧ ନାହିଁ। ଇମେଲ୍ କିମ୍ବା Google ବ୍ୟବହାର କରନ୍ତୁ।",
+    "guest": "ଅତିଥି ଭାବରେ ବାଇବଲ ପଢ଼ନ୍ତୁ।"
+  },
+  "sa": {
+    "rememberEmail": "ईमेलं स्मरतु",
+    "title": "ईश्वरस्य वचने स्वयात्राम् आरभताम्।",
+    "subtitle": "बाइबलस्य अध्ययनाय विश्वासवृद्धये स्वप्रगतेः संरक्षणाय च प्रविशतु अथवा खातां रचयतु।",
+    "create": "खाता रचयतु",
+    "forgot": "गुप्तशब्दं विस्मृतवान्",
+    "provider": "{provider} इत्यनेन अग्रे गच्छतु",
+    "unavailable": "Lord’s Book इत्यनेन प्रवेशो नोपलभ्यते। ईमेल अथवा Google उपयुज्यताम्।",
+    "guest": "अतिथिरूपेण बाइबलं पठतु।"
+  },
+  "sat": {
+    "rememberEmail": "ᱤᱢᱮᱞ ᱩᱭᱦᱟᱹᱨ ᱢᱮ",
+    "title": "ᱤᱥᱚᱨ ᱟᱜ ᱠᱟᱛᱷᱟ ᱨᱮ ᱟᱢᱟᱜ ᱫᱟᱬᱟᱱ ᱮᱦᱚᱵ ᱢᱮ᱾",
+    "subtitle": "ᱵᱟᱭᱵᱮᱞ ᱯᱟᱲᱦᱟᱣ ᱞᱟᱹᱜᱤᱫ, ᱯᱟᱹᱛᱭᱟᱹᱣ ᱨᱮ ᱦᱟᱨᱟ ᱞᱟᱹᱜᱤᱫ ᱟᱨ ᱟᱢᱟᱜ ᱞᱟᱦᱟᱠᱚ ᱥᱟᱺᱪᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ ᱵᱟᱝᱠᱷᱟᱱ ᱮᱠᱟᱣᱩᱱᱴ ᱵᱮᱱᱟᱣ ᱢᱮ᱾",
+    "create": "ᱮᱠᱟᱣᱩᱱᱴ ᱵᱮᱱᱟᱣ ᱢᱮ",
+    "forgot": "ᱯᱟᱥᱣᱟᱨᱰ ᱦᱤᱲᱤᱧ ᱮᱱᱟ",
+    "provider": "{provider} ᱥᱟᱶ ᱞᱟᱦᱟᱜ ᱢᱮ",
+    "unavailable": "Lord’s Book ᱥᱟᱶ ᱥᱟᱭᱤᱱ ᱤᱱ ᱵᱟᱹᱱᱩᱜ ᱟ᱾ ᱤᱢᱮᱞ ᱥᱮ Google ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾",
+    "guest": "ᱯᱮᱲᱟ ᱞᱮᱠᱟ ᱵᱟᱭᱵᱮᱞ ᱯᱟᱲᱦᱟᱣ ᱢᱮ᱾"
+  },
+  "sd": {
+    "rememberEmail": "اي ميل ياد رکو",
+    "title": "خدا جي ڪلام ۾ پنهنجو سفر شروع ڪريو.",
+    "subtitle": "بائبل جو مطالعو ڪرڻ، ايمان ۾ وڌڻ ۽ پنهنجي اڳڀرائي محفوظ ڪرڻ لاءِ سائن ان ڪريو يا اڪائونٽ ٺاهيو.",
+    "create": "اڪائونٽ ٺاهيو",
+    "forgot": "پاسورڊ وساري ڇڏيو",
+    "provider": "{provider} سان جاري رکو",
+    "unavailable": "Lord’s Book سان سائن ان دستياب ناهي. اي ميل يا Google استعمال ڪريو.",
+    "guest": "مهمان طور بائبل پڙهو."
+  },
+  "id": {
+    "rememberEmail": "Ingat email",
+    "title": "Mulailah perjalanan Anda dalam Firman Tuhan.",
+    "subtitle": "Masuk atau buat akun untuk mempelajari Alkitab, bertumbuh dalam iman, dan menyimpan kemajuan Anda.",
+    "create": "Buat akun",
+    "forgot": "Lupa kata sandi?",
+    "provider": "Lanjutkan dengan {provider}",
+    "unavailable": "Masuk dengan Lord’s Book tidak tersedia. Gunakan email atau Google.",
+    "guest": "Baca Alkitab sebagai tamu."
+  },
+  "ja": {
+    "rememberEmail": "メールアドレスを記憶",
+    "title": "みことばの旅を始めましょう。",
+    "subtitle": "ログインまたはアカウントを作成して、聖書を学び、信仰を深め、学びの歩みを記録しましょう。",
+    "create": "アカウントを作成する",
+    "forgot": "パスワードを忘れた場合",
+    "provider": "{provider}で続ける",
+    "unavailable": "Lord’s Bookではログインできません。メールアドレスまたはGoogleをご利用ください。",
+    "guest": "ゲストとして聖書を読む。"
+  },
+  "ko": {
+    "rememberEmail": "이메일 저장",
+    "title": "말씀과 함께하는 여정을 시작하세요.",
+    "subtitle": "로그인하거나 계정을 만들어 성경을 공부하고 믿음을 키우며 말씀을 따라 걸어온 여정을 기록하세요.",
+    "create": "계정 만들기",
+    "forgot": "비밀번호를 잊으셨나요?",
+    "provider": "{provider} 계정으로 계속하기",
+    "unavailable": "Lord’s Book 로그인은 사용할 수 없습니다. 이메일 또는 Google로 로그인하세요.",
+    "guest": "게스트로 성경을 읽어 보세요."
+  },
+  "zh": {
+    "rememberEmail": "记住邮箱",
+    "title": "开始研读神的话语。",
+    "subtitle": "登录或创建账户，研读圣经，在信仰中成长，并记录你的学习进度。",
+    "create": "创建账户",
+    "forgot": "忘记密码",
+    "provider": "使用{provider}继续",
+    "unavailable": "暂时无法使用 Lord’s Book 登录。请使用邮箱或 Google 登录。",
+    "guest": "以访客身份阅读圣经。"
+  },
+  "pl": {
+    "rememberEmail": "Zapamiętaj e-mail",
+    "title": "Rozpocznij wędrówkę ze Słowem Bożym.",
+    "subtitle": "Zaloguj się lub utwórz konto, aby studiować Biblię, wzrastać w wierze i zapisywać swoje postępy.",
+    "create": "Utwórz konto",
+    "forgot": "Zapomniałeś hasła",
+    "provider": "Kontynuuj przez {provider}",
+    "unavailable": "Logowanie przez Lord’s Book jest niedostępne. Użyj adresu e-mail lub konta Google.",
+    "guest": "Czytaj Biblię jako gość."
+  },
+  "ro": {
+    "rememberEmail": "Reține adresa de e-mail",
+    "title": "Începe călătoria ta în Cuvântul lui Dumnezeu.",
+    "subtitle": "Conectează-te sau creează un cont pentru a studia Biblia, a crește în credință și a-ți salva progresul.",
+    "create": "Creează cont",
+    "forgot": "Ai uitat parola",
+    "provider": "Continuă cu {provider}",
+    "unavailable": "Conectarea prin Lord’s Book nu este disponibilă. Folosește adresa de e-mail sau Google.",
+    "guest": "Citește Biblia ca vizitator."
+  },
+  "tr": {
+    "rememberEmail": "E-postayı hatırla",
+    "title": "Tanrı’nın Sözü’nde yolculuğuna başla.",
+    "subtitle": "Kutsal Kitap’ı incelemek, imanda büyümek ve ilerlemeni kaydetmek için giriş yap veya hesap oluştur.",
+    "create": "Hesap oluştur",
+    "forgot": "Şifremi Unuttum",
+    "provider": "{provider} ile devam et",
+    "unavailable": "Lord’s Book ile giriş yapılamıyor. E-posta veya Google ile giriş yap.",
+    "guest": "Kutsal Kitap’ı misafir olarak oku."
+  },
+  "uk": {
+    "rememberEmail": "Запам’ятати пошту",
+    "title": "Розпочніть свій шлях у Божому Слові.",
+    "subtitle": "Увійдіть або створіть обліковий запис, щоб вивчати Біблію, зростати у вірі та зберігати свої успіхи.",
+    "create": "Створити акаунт",
+    "forgot": "Забули пароль",
+    "provider": "Продовжити через {provider}",
+    "unavailable": "Вхід через Lord’s Book недоступний. Скористайтеся електронною поштою або Google.",
+    "guest": "Читайте Біблію як гість."
+  }
+}

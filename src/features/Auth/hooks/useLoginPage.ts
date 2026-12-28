@@ -57,11 +57,6 @@ export function useLoginPage() {
     if (!authLoading && userInfo) navigateSignedIn(true);
   }, [userInfo, authLoading, navigate, signedInPath, returnSearch, location.state]);
 
-  useEffect(() => {
-    document.body.style.background = "linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%)";
-    return () => { document.body.style.background = ""; };
-  }, []);
-
   // ─── Google Login ──────────────────────────────────────────────────────────
   const processGoogleToken = useCallback(async (idToken: string) => {
     try {

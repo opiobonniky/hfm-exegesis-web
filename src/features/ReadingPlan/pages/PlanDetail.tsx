@@ -30,6 +30,7 @@ export default function PlanDetail() {
       <PageLayout isRtl={data.isRtl} accentColor="primary">
         <PlanDetailHeader
           plan={data.plan}
+          nextDay={data.days.find(day => day.exists && !data.completedDayNums.has(day.dayNumber))?.dayNumber}
           isAdmin={data.isAdmin}
           isRtl={data.isRtl}
           lang={data.lang}

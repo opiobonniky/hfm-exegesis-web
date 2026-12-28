@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayDigits } from '@/services/numberLocale/format';
 
-interface QuizQuestion { id: number; question: string; options: string[]; correctAnswer: number; }
+interface QuizQuestion { id: number; question: string; options: string[]; }
 
 interface Props {
   questions: QuizQuestion[];
@@ -12,6 +12,7 @@ interface Props {
   selected: number | null;
   showResult: boolean;
   isReviewing: boolean;
+  grading: boolean;
   quizDone: boolean;
   correctCount: number;
   lastAnswerCorrect: boolean | null;
@@ -24,13 +25,13 @@ interface Props {
 
 export default function DailyReadingQuiz({
   questions, currentQ, selected, showResult, isReviewing, quizDone,
-  correctCount, lastAnswerCorrect, revealedCorrectAnswer,
+  correctCount, grading, revealedCorrectAnswer,
   onSelectAnswer, onNext, onRetry, onReview,
 }: Props) {
   if (!questions.length) return null;
   const q = questions[currentQ];
 
-  if (quizDone) {
+  if (quizDone && !isReviewing) {
     const pct = Math.round((correctCount / questions.length) * 100);
     return (
       <section className="space-y-4 rounded-2xl border border-primary/15 bg-gradient-to-br from-card to-primary/[0.04] p-6 text-center shadow-sm">
@@ -70,11 +71,11 @@ export default function DailyReadingQuiz({
       <div className="space-y-2">
         {q.options.map((opt, i) => {
           const isSelected = selected === i;
-          const isCorrect = i === q.correctAnswer;
+          const isCorrect = i === revealedCorrectAnswer;
           const showCorrect = showResult && isCorrect;
           const showWrong = showResult && isSelected && !isCorrect;
           return (
-            <button key={i} onClick={() => onSelectAnswer(i)} disabled={showResult && !isReviewing}
+            <button key={i} onClick={() => onSelectAnswer(i)} disabled={grading || showResult} aria-pressed={isSelected}
               className={cn("w-full rounded-xl border p-3 text-left text-sm transition-all",
                 showCorrect && "border-green-500 bg-green-500/10 text-green-700",
                 showWrong && "border-red-500 bg-red-500/10 text-red-700",

@@ -9,7 +9,11 @@ import { tt } from "@/components/languages/hardcodedTranslate";
 export default function VerifyAccount() {
   const { data: p, actions: a } = useVerifyAccountPage();
   const busy = p.isLoading || p.isResending;
-  return <AuthPageLayout isRtl={p.isRtl} eyebrow="One last step" title={tt("Check your inbox")} description={tt("Verify your email to make this account yours. Enter the 6-digit code we sent you.")} asideTitle="A thoughtful beginning.">
+  const language = p.lang && p.setLanguage ? {
+    currentLang: p.lang, langLoading: p.langLoading, onLanguageChange: p.setLanguage,
+    labels: p.t?.languageGroups ?? {},
+  } : undefined;
+  return <AuthPageLayout isRtl={p.isRtl} language={language} eyebrow="One last step" title={tt("Check your inbox")} description={tt("Verify your email to make this account yours. Enter the 6-digit code we sent you.")} asideTitle="A thoughtful beginning.">
     <div className="mb-6 flex items-start gap-3 rounded-2xl border border-primary/15 bg-primary/5 p-4"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" /><p className="text-sm leading-6 text-muted-foreground">{tt("Only use a code sent to your own email. Can't find it? Check your spam folder or request a new code below.")}</p></div>
     <form onSubmit={a.handleVerify} className="space-y-5">
       <fieldset disabled={busy} className="space-y-5">

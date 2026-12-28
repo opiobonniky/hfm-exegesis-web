@@ -14,7 +14,7 @@ interface Props {
 
 export default function UserPlanCard({ plan, t, onContinue, onRemove }: Props) {
   const pct = plan.totalDays === 0 ? 0 : Math.round((plan.completedDays / plan.totalDays) * 100);
-  const nextDay = plan.completedDays + 1;
+  const nextDay = plan.nextDay ?? Math.min(plan.completedDays + 1, plan.totalDays);
 
   return (
     <Card className="border-l-4 border-l-primary overflow-hidden">

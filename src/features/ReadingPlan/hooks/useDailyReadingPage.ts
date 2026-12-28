@@ -16,25 +16,23 @@ interface Chapter {
   verseEnd?: number;
 }
 interface Reflection { id: number; question: string; reflectionText: string; }
-interface QuizQuestion { id: number; question: string; options: string[]; correctAnswer: number; }
+interface QuizQuestion { id: number; question: string; options: string[]; }
 interface DailyAssignment {
   planId: string; dayNumber: number; chapters: Chapter[];
   reflectionPrompt: string; reflections: Reflection[];
   quizQuestions: QuizQuestion[]; ponderNotes: string;
 }
 
-const reflectionStorageKey = (planId: string, dayNumber: number) =>
-  `reading-plan-reflections:${planId}:${dayNumber}`;
-
-const loadReflectionDrafts = (planId: string, dayNumber: number): Record<number, string> => {
+const loadReflectionDrafts = (key: string | null): Record<number, string> => {
+  if (!key) return {};
   try {
-    return JSON.parse(localStorage.getItem(reflectionStorageKey(planId, dayNumber)) || "{}");
+    return JSON.parse(localStorage.getItem(key) || "{}") ?? {};
   } catch {
     return {};
   }
 };
 
-export function useDailyReadingPage() {
+export function useDailyReadingPage(readerId?: string) {
   const navigate = useNavigate();
   const params = useRouteData();
   const planId = params.get("planId") ?? undefined;
@@ -53,6 +51,8 @@ export function useDailyReadingPage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const [grading, setGrading] = useState(false);
+  const [answers, setAnswers] = useState<{ selected: number; correct: number }[]>([]);
   const [quizDone, setQuizDone] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,12 +62,18 @@ export function useDailyReadingPage() {
   const [revealedCorrectAnswer, setRevealedCorrectAnswer] = useState<number | null>(null);
 
   const dayNumber = Number(day) || 1;
+  const reflectionKey = readerId && planId
+    ? `reading-plan-reflections:v2:${JSON.stringify([readerId, planId, dayNumber])}` : null;
   const currentDayIdx = dayNumber - 1;
 
   const planTitleText = useMemo(() => planTitle || t.readingPlan?.dailyReading || "Daily Reading", [planTitle, t]);
 
   useEffect(() => {
-    if (!planId) return;
+    if (!planId) {
+      setLoading(false);
+      setNotYetAdded(true);
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       setLoading(true);
@@ -80,7 +86,7 @@ export function useDailyReadingPage() {
         if (cancelled) return;
         if (res?.returnCode === 200 && res.returnData) {
           const rd = res.returnData as any;
-          const reflectionDrafts = loadReflectionDrafts(planId, dayNumber);
+          const reflectionDrafts = loadReflectionDrafts(reflectionKey);
           const normalized: DailyAssignment = {
             planId: rd.planId ?? planId,
             dayNumber: rd.dayNumber ?? dayNumber,
@@ -102,7 +108,6 @@ export function useDailyReadingPage() {
               id: q.id ?? q.questionId ?? i,
               question: q.question ?? "",
               options: Array.isArray(q.options) ? q.options : [],
-              correctAnswer: q.correctAnswer ?? 0,
             })),
             ponderNotes: "",
           };
@@ -125,7 +130,7 @@ export function useDailyReadingPage() {
     };
     load();
     return () => { cancelled = true; };
-  }, [planId, dayNumber, api]);
+  }, [planId, dayNumber, api, reflectionKey]);
 
   const updateReflectionAnswer = useCallback((id: number, value: string) => {
     setAssignment((current) => {
@@ -134,8 +139,8 @@ export function useDailyReadingPage() {
         reflection.id === id ? { ...reflection, reflectionText: value } : reflection,
       );
       try {
-        localStorage.setItem(
-          reflectionStorageKey(planId, dayNumber),
+        if (reflectionKey) localStorage.setItem(
+          reflectionKey,
           JSON.stringify(Object.fromEntries(reflections.map((reflection) => [reflection.id, reflection.reflectionText]))),
         );
       } catch {
@@ -143,7 +148,7 @@ export function useDailyReadingPage() {
       }
       return { ...current, reflections };
     });
-  }, [dayNumber, planId]);
+  }, [reflectionKey, planId]);
 
   const openBibleReading = useCallback((chapter: Chapter) => {
     if (!chapter.bookName || chapter.chapter < 1) return;
@@ -152,15 +157,28 @@ export function useDailyReadingPage() {
     });
   }, [navigate]);
 
-  const handleSelectAnswer = useCallback((optionIndex: number) => {
-    if (showResult || isReviewing) return;
-    setSelected(optionIndex);
-    setShowResult(true);
-    const isCorrect = optionIndex === assignment?.quizQuestions[currentQ]?.correctAnswer;
-    setLastAnswerCorrect(isCorrect);
-    setRevealedCorrectAnswer(assignment?.quizQuestions[currentQ]?.correctAnswer ?? null);
-    if (isCorrect) setCorrectCount((c) => c + 1);
-  }, [showResult, isReviewing, assignment, currentQ]);
+  const handleSelectAnswer = useCallback(async (optionIndex: number) => {
+    const question = assignment?.quizQuestions[currentQ];
+    if (!planId || !question || showResult || isReviewing || grading) return;
+    setGrading(true);
+    try {
+      const result = await api.submitAnswer({ planId, dayNumber, questionId: question.id, userAnswer: optionIndex });
+      const correct = result.returnData?.correctAnswer;
+      if (result.returnCode !== 200 || !Number.isInteger(correct) || correct < 0 || correct >= question.options.length) {
+        throw new Error("Invalid grading response");
+      }
+      setAnswers(previous => [...previous, { selected: optionIndex, correct }]);
+      setSelected(optionIndex);
+      setShowResult(true);
+      setLastAnswerCorrect(correct === optionIndex);
+      setRevealedCorrectAnswer(correct);
+      if (correct === optionIndex) setCorrectCount(c => c + 1);
+    } catch {
+      toast({ title: tt("Submission failed"), variant: "destructive" });
+    } finally {
+      setGrading(false);
+    }
+  }, [api, planId, dayNumber, showResult, isReviewing, grading, assignment, currentQ, toast]);
 
   const handleNextQuestion = useCallback(() => {
     if (!assignment) return;
@@ -173,10 +191,12 @@ export function useDailyReadingPage() {
       setRevealedCorrectAnswer(null);
     } else {
       setQuizDone(true);
+      setIsReviewing(false);
     }
   }, [assignment, currentQ]);
 
   const handleRetryQuiz = useCallback(() => {
+    setAnswers([]);
     setCurrentQ(0);
     setSelected(null);
     setShowResult(false);
@@ -188,6 +208,7 @@ export function useDailyReadingPage() {
   }, []);
 
   const handleReviewQuiz = useCallback(() => {
+    setCurrentQ(0);
     setIsReviewing(true);
   }, []);
 
@@ -201,7 +222,7 @@ export function useDailyReadingPage() {
         setSubmittedIds((prev) => new Set(prev).add(dayNumber));
         setShowConfetti(true);
         toast({ title: tt("Day completed!") });
-      }
+      } else toast({ title: res?.returnMessage || tt("Submission failed"), variant: "destructive" });
     } catch {
       toast({ title: tt("Submission failed"), variant: "destructive" });
     } finally {
@@ -248,8 +269,9 @@ export function useDailyReadingPage() {
       dayNumber,
       currentDayIdx,
       currentQ,
-      selected,
-      showResult,
+      selected: isReviewing ? answers[currentQ]?.selected : selected,
+      showResult: isReviewing || showResult,
+      grading,
       isReviewing,
       quizDone,
       correctCount,
@@ -257,7 +279,7 @@ export function useDailyReadingPage() {
       submittedIds,
       showConfetti,
       lastAnswerCorrect,
-      revealedCorrectAnswer,
+      revealedCorrectAnswer: isReviewing ? answers[currentQ]?.correct : revealedCorrectAnswer,
       allReflectionsAnswered,
       canComplete,
       incompleteMessage,

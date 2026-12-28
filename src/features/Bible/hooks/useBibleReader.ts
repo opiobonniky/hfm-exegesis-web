@@ -318,6 +318,7 @@ export function useBibleReader() {
   const setVisibleChapter = useCallback(
     (chapter: number) => {
       const nextChapter = clampChapter(selectedBook, chapter);
+      if (nextChapter !== selectedChapter) setSelectedVerse(null);
       setSelectedChapter((current) =>
         current === nextChapter ? current : nextChapter,
       );
@@ -333,7 +334,7 @@ export function useBibleReader() {
         { replace: true },
       );
     },
-    [selectedBook, setSearchParams],
+    [selectedBook, selectedChapter, setSearchParams],
   );
   const selectTranslation = useCallback(
     (translation: string) => {

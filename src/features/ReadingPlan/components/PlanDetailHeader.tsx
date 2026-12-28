@@ -11,6 +11,7 @@ type Tab = "overview" | "schedule" | "quiz" | "admin";
 
 interface PlanDetailHeaderProps {
   plan: any;
+  nextDay?: number;
   isAdmin: boolean;
   isRtl: boolean;
   lang: string;
@@ -30,7 +31,7 @@ interface PlanDetailHeaderProps {
 }
 
 export function PlanDetailHeader({
-  plan, isAdmin, isRtl, lang, activeTab, setActiveTab, navigate, t, pct,
+  plan, nextDay, isAdmin, isRtl, lang, activeTab, setActiveTab, navigate, t, pct,
   displayQuizAccuracy, displayAnsweredQuestions, displayCorrectAnswers,
   displayWrongAnswers, totalReflections, configuredDays, configuredPct, totalQuizCount,
 }: PlanDetailHeaderProps) {
@@ -78,7 +79,7 @@ export function PlanDetailHeader({
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-border bg-card text-muted-foreground">
               <Layers className="w-3 h-3" />{catLabel}
             </span>
-            <button
+            {isAdmin && <button
               onClick={() => {
                 const currentPlanId = plan.planId ?? plan.plan_id;
                 if (currentPlanId) {
@@ -88,12 +89,11 @@ export function PlanDetailHeader({
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-violet-200 bg-violet-50 text-violet-700 text-sm font-semibold hover:bg-violet-100 transition-colors"
             >
               <Pencil className="w-4 h-4" />{t.readingPlan.editPlan}
-            </button>
-            {plan.started && !isAdmin && (
+            </button>}
+            {plan.started && !isAdmin && nextDay != null && (
               <button
                 onClick={() => {
-                  const nextDay = plan.completed_days_count + 1;
-                  navigate(routes.dailyReading.path, { state: { planId: plan.plan_id, day: Math.min(nextDay, plan.total_days) } });
+                  navigate(routes.dailyReading.path, { state: { planId: plan.planId, day: nextDay } });
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold hover:from-violet-700 hover:to-indigo-700 transition-all shadow-md shadow-violet-600/20"
               >

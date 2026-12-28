@@ -18,6 +18,9 @@ interface FloatingInputProps {
   type?: string;
   autoComplete?: string;
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  pattern?: string;
+  minLength?: number;
+  maxLength?: number;
   isPassword?: boolean;
   showPassword?: boolean;
   setShowPassword?: (v: boolean) => void;
@@ -27,6 +30,7 @@ interface FloatingInputProps {
 export default function FloatingInput({
   id, label, icon: Icon, value, onChange, focused, setFocused,
   handleBlur, error, touched, type = "text", autoComplete = "off", inputMode,
+  pattern, minLength, maxLength,
   isPassword, showPassword, setShowPassword, compact = false,
 }: FloatingInputProps) {
   return (
@@ -62,6 +66,9 @@ export default function FloatingInput({
             onBlur={handleBlur}
             autoComplete={autoComplete}
             inputMode={inputMode}
+            pattern={pattern}
+            minLength={minLength}
+            maxLength={maxLength}
             aria-invalid={!!(error && touched)}
             aria-describedby={error && touched ? `${id}-error` : undefined}
             className={`peer w-full h-full px-3 pt-4 ${isPassword ? "pe-12" : ""} bg-card border rounded-e-2xl focus:outline-none transition-all duration-300 text-base font-medium shadow-sm ${

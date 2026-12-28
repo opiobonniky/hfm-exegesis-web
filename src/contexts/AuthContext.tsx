@@ -18,7 +18,7 @@ import { isSupportNotificationPath, PENDING_SUPPORT_LINK } from '@/services/noti
 import { routes } from "@/components/Routes/routes";
 import { clearLegacyPrivateCaches } from '@/services/privateCache';
 import { GUEST_SESSION_KEY, hasGuestSession } from '@/services/guestSession';
-import { syncOnboardingCompletion } from '@/features/Onboarding/services/onboardingService';
+import { hasIncompleteOnboarding, syncOnboardingCompletion } from '@/features/Onboarding/services/onboardingService';
 import { AuthContext, type UserInfo } from './authContextStore';
 export { AuthContext, useAuth } from './authContextStore';
 export type { UserInfo } from './authContextStore';
@@ -110,10 +110,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // Reconcile Lab setup completion with the backend for this exact login.
   // A failure leaves the local completion cache untouched.
+  const [setupRevision, setSetupRevision] = useState(0);
   useEffect(() => {
-    if (!userInfo?.token) return;
-    void syncOnboardingCompletion(userInfo);
-  }, [userInfo?.id, userInfo?.token, userInfo?.email]);
+    if (!userInfo?.token || userInfo.userRole === 1) return;
+    let active = true;
+    const before = hasIncompleteOnboarding(userInfo);
+    void syncOnboardingCompletion(userInfo).then(() => {
+      // Same-tab localStorage writes don't trigger storage events. Re-evaluate
+      // the route guards when a restored session had no setup draft.
+      if (active && before !== hasIncompleteOnboarding(userInfo)) setSetupRevision(n => n + 1);
+    });
+    return () => { active = false; };
+  }, [userInfo?.id, userInfo?.token, userInfo?.email, userInfo?.userRole]);
 
   useEffect(() => {
     if (!userInfo?.token) return;
@@ -291,6 +299,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [navigate]);
 
   const value = useMemo(() => ({
+    setupRevision,
     userInfo,
     setUserInfo,
     isAuthenticated: !!userInfo?.token,
@@ -304,6 +313,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     subscriptionLoading,
     fetchSubscriptionStatus,
   }), [
+    setupRevision,
     userInfo,
     isGuest,
     startGuest,

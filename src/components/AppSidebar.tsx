@@ -298,6 +298,7 @@ function BibleNavItem({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { userInfo } = useAuth();
   const label = tt("Bible app");
   const isBibleReaderActive = location.pathname.startsWith(
     routes.bibleReader.path,
@@ -314,7 +315,7 @@ function BibleNavItem({
   return (
     <button
       onClick={() => {
-        openLastPassage(navigate);
+        openLastPassage(navigate, userInfo?.id);
         onNavClick?.();
       }}
       className={cn(

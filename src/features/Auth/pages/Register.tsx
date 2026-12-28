@@ -47,7 +47,7 @@ export default function Register() {
             <ShieldCheck className="mx-auto size-12 text-primary" />
             <p className="text-sm text-muted-foreground">{tt("Enter the 6-digit code sent to")} <strong className="break-all text-foreground">{p.formData.email}</strong></p>
             <label className="block text-sm font-medium" htmlFor="registration-code">{tt("Verification code")}</label>
-            <input id="registration-code" value={p.code} onChange={e => a.setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus dir="ltr" className="h-16 w-full rounded-xl border bg-card text-center text-2xl font-semibold tracking-[0.5em] outline-none focus:ring-2 focus:ring-primary" />
+            <input id="registration-code" name="verification_code" type="text" value={p.code} onChange={e => a.setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} autoFocus dir="ltr" className="h-16 w-full rounded-xl border bg-card text-center text-2xl font-semibold tracking-[0.5em] outline-none focus:ring-2 focus:ring-primary" />
             <button type="button" disabled={busy || p.resendSeconds > 0} onClick={a.handleResend} className="text-sm font-semibold text-primary disabled:text-muted-foreground">{p.resendSeconds ? `${tt("Resend code in")} ${p.resendSeconds}s` : tt("Resend code")}</button>
           </div>}
         </fieldset>

@@ -20,6 +20,7 @@ export function VerifyInputField({ id, label, icon: Icon, placeholder, value, on
         <Icon className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
         <input
           id={id}
+          name={id}
           type={isCode ? "text" : "email"}
           placeholder={placeholder}
           value={value}
@@ -29,7 +30,7 @@ export function VerifyInputField({ id, label, icon: Icon, placeholder, value, on
           inputMode={isCode ? "numeric" : "email"}
           className="w-full ps-10 pe-3 h-12 border rounded-xl bg-background text-sm outline-none focus:ring-2 focus:ring-primary read-only:bg-muted/40"
           required={required}
-          {...(isCode ? { maxLength: 6, pattern: "[0-9]{6}", dir: "ltr", className: "w-full px-10 h-16 border rounded-xl bg-background text-center text-2xl font-semibold tracking-[0.35em] outline-none focus:ring-2 focus:ring-primary" } : {})}
+          {...(isCode ? { minLength: 6, maxLength: 6, pattern: "[0-9]{6}", dir: "ltr", className: "w-full px-10 h-16 border rounded-xl bg-background text-center text-2xl font-semibold tracking-[0.35em] outline-none focus:ring-2 focus:ring-primary" } : {})}
         />
       </div>
     </div>

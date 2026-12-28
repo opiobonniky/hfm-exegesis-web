@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import projectLogo from "@/assets/logos/exegesis_bg_rm.webp";
+import projectLogo from "@/assets/logos/exegesis_bg_rm-B.webp";
 import { BookOpen, CalendarDays, Compass, Heart, Lightbulb } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { routes } from "@/components/Routes/routes";
 import { useLanguage } from "@/components/languages/languageProvider";
+import { AuthLanguagePicker } from "@/features/Auth/components/AuthLanguagePicker";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { sendPostRequest } from "@/services/api";
 import { activeBible, selectBible } from "@/services/activeBible";
@@ -12,7 +13,8 @@ import { bibleApi, type Translation } from "@/services/bibleApi";
 import { enableWebPush } from "@/services/pushService";
 import { MAX_CHAPTERS } from "@/features/Lab/constants";
 import type { OnboardingPageModel } from "../hooks/useOnboarding";
-import { accountDraftKey, completeOnboarding, normalizeReminderDays } from "../services/onboardingService";
+import { accountDraftKey, completeOnboarding, normalizeReminderDays, syncOnboardingCompletion } from "../services/onboardingService";
+import { saveLastPassage } from "@/features/Bible/utils/openLastPassage";
 import { WEEKDAY_LABELS } from "../types";
 import { methodSteps } from "./LabSetupSteps";
 import "./readerJourney.css";
@@ -25,13 +27,12 @@ const paths = [
 type Path = typeof paths[number]["id"];
 type Draft = {
   step: number; path: Path; translation: string; book: string; chapter: number; start: number; end: number;
-  days: number[]; time: string; startDate: string; planId: string; readingsPerDay: number;
+  days: number[]; time: string; startDate: string; planId: string; readingsPerDay: number; existingStart?: string;
 };
-type Plan = { planId: string; totalDays: number; title: string; description: string; userIsCompleted: boolean };
-type Result = { userId: string; id?: string; path?: Path; assignment?: { planId: string; day: number } };
+type Plan = { planId: string; totalDays: number; title: string; description: string; userIsCompleted: boolean; userStartDate?: string };
+type Result = { userId: string; id?: string; path?: Path; assignment?: { planId: string; day: number; startDate?: string } };
 const allDays = [1, 2, 3, 4, 5, 6, 0];
-function dateString(offset = 0) {
-  const d = new Date();
+function dateString(offset = 0, d = new Date()) {
   d.setDate(d.getDate() + offset);
   return new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
@@ -41,16 +42,28 @@ function restore(key: string): Draft {
   try {
     const d: Draft = JSON.parse(localStorage.getItem(key) || "null");
     if (!d || !paths.some(p => p.id === d.path) || ![1,2,3,4,5].includes(d.step) ||
-        !Object.prototype.hasOwnProperty.call(MAX_CHAPTERS, d.book) || !(d.chapter > 0 && d.chapter <= MAX_CHAPTERS[d.book]) ||
+        typeof d.book !== "string" || !Object.prototype.hasOwnProperty.call(MAX_CHAPTERS, d.book) ||
+        !Number.isInteger(d.chapter) || !(d.chapter > 0 && d.chapter <= MAX_CHAPTERS[d.book]) ||
+        typeof d.translation !== "string" || !/^[\w.-]{1,100}$/.test(d.translation) ||
+        ![d.start, d.end].every(n => Number.isInteger(n) && n >= 1 && n <= 176) || d.end < d.start ||
+        typeof d.planId !== "string" || ![1,2,3].includes(d.readingsPerDay) ||
+        (d.path === "plan" && d.step > 3 && !d.planId) || (d.path === "read" && d.step === 4) ||
+        (d.existingStart && (typeof d.existingStart !== "string" || !Number.isFinite(Date.parse(d.existingStart)))) ||
         !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(d.time) || !normalizeReminderDays(d.days).length) return fresh;
     return { ...d, days: normalizeReminderDays(d.days).slice(0, d.path === "lab" ? 3 : 7),
-      startDate: d.startDate >= dateString() && d.startDate <= dateString(30) ? d.startDate : dateString() };
+      startDate: /^\d{4}-\d{2}-\d{2}$/.test(d.startDate) && d.startDate >= dateString() && d.startDate <= dateString(30) ? d.startDate : dateString() };
   } catch { return fresh; }
 }
 
 export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
   const { userInfo } = useAuth();
-  const { isRtl } = useLanguage();
+  const languageContext = useLanguage() as Partial<ReturnType<typeof useLanguage>>;
+  const { isRtl } = languageContext;
+  const language = languageContext.lang && languageContext.setLanguage ? {
+    currentLang: languageContext.lang, langLoading: !!languageContext.isLoading,
+    onLanguageChange: languageContext.setLanguage,
+    labels: languageContext.t?.languageGroups ?? {},
+  } : undefined;
   const navigate = useNavigate();
   const key = `${accountDraftKey(userInfo!.id!)}:journey`;
   const [draft, setDraft] = useState(() => restore(key));
@@ -59,6 +72,8 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
   const [plans, setPlans] = useState<Plan[]>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [locked, setLocked] = useState(false);
+  const [retry, setRetry] = useState(0);
   const live = useRef(true);
   const { step, path, translation, book, chapter, start, end, days, time, startDate, planId, readingsPerDay } = draft;
   const lab = path === "lab";
@@ -78,10 +93,14 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
     let active = true;
     const fail = () => { if (active) setError("Could not load this selection. Please try again."); };
     if (plan) {
+      setLocked(false);
+      setPlans(undefined);
       sendPostRequest<{ plans: Plan[] }>("reading-plans", "get-all", { pageSize: 50 }).then(res => {
         if (!active) return;
         if (res.returnCode !== 200 || !res.returnData) {
-          setError(res.returnMessage || "Reading plans require a Sower subscription.");
+          const gated = res.returnCode === 403 || res.returnCode === 402;
+          setLocked(gated);
+          setError(res.returnMessage || (gated ? "Reading plans require a Sower subscription." : "Could not load this selection. Please try again."));
           return;
         }
         setPlans(res.returnData.plans.filter(p => !p.userIsCompleted));
@@ -90,11 +109,14 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
       if (!versions.length) bibleApi.getTranslations().then(rows => { if (active) setVersions(rows); }).catch(fail);
       setVerses([]);
       bibleApi.getVerses(translation, book, chapter).then(data => {
-        if (active) setVerses(data.verses.map(v => Number(v.verseNumber)));
+        if (!active) return;
+        const numbers = data.verses.map(v => Number(v.verseNumber));
+        if (!numbers.length) return fail();
+        setVerses(numbers);
       }).catch(fail);
     }
     return () => { active = false; };
-  }, [book, chapter, plan, step, translation, versions.length]);
+  }, [book, chapter, plan, step, translation, versions.length, retry]);
   async function finish(enable: boolean) {
     if (!userInfo?.id || busy) return;
     setBusy(true);
@@ -113,22 +135,31 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
       const setup = { translation, days, reminder, dailyVerse: null, encouragement: null, readingsPerDay };
       const result = await sendPostRequest<Result>(plan ? "reading-plans" : "exegesis", path === "read" ? "setup-reading" : "start", {
         expectedUserId: userInfo.id, setup,
-        ...(plan ? { planId, startDate: new Date(`${startDate}T00:00`).toISOString() }
+        ...(plan ? { planId, startDate: draft.existingStart || new Date(`${startDate}T00:00`).toISOString() }
           : { bookName: book, chapter, verseStart: start }),
         ...(lab && { verseEnd: end, createNew: true, completeLabSetup: true }),
       }, { authorizationToken: userInfo.token });
       if (!live.current) return;
+      if (result.returnCode === 409 && await syncOnboardingCompletion(userInfo)) {
+        if (live.current) navigate(routes.userDashboard.path, { replace: true });
+        return;
+      }
       const data = result.returnData;
       if (result.returnCode !== 200 || data?.userId !== userInfo.id || (lab ? !data.id : data.path !== path) ||
-          (plan && data.assignment?.planId !== planId)) {
+          (plan && (data.assignment?.planId !== planId || !Number.isInteger(data.assignment.day) || data.assignment.day < 1))) {
         setError(result.returnMessage || "Could not save your setup.");
         return;
       }
       selectBible(translation);
+      if (path === "read") saveLastPassage(userInfo.id, { book, chapter, verse: start });
       completeOnboarding(model.data.state, data.id ?? null, userInfo, path === "lab" ? undefined : path);
       try {
         localStorage.removeItem(key);
-        if (enable) localStorage.setItem(`${key}:alarm`, JSON.stringify({ days, time, path, startDate: plan ? startDate : dateString() }));
+        if (enable) {
+          const enrolled = data.assignment?.startDate || draft.existingStart;
+          const firstDate = plan ? (enrolled ? dateString(0, new Date(enrolled)) : startDate) : dateString();
+          localStorage.setItem(`${key}:alarm`, JSON.stringify({ days, time, path, startDate: firstDate }));
+        } else localStorage.removeItem(`${key}:alarm`);
       } catch { /* The server already recorded completion. */ }
       if (lab) navigate(routes.labFlow.path, { replace: true, state: { sessionId: data.id, book, chapter: String(chapter),
         verseStart: String(start), verseEnd: String(end), stage: "look" } });
@@ -147,10 +178,11 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
   const options = (ns: number[]) => ns.map(n => <option key={n}>{n}</option>);
   return <main className="reader-journey" dir={isRtl ? "rtl" : "ltr"}>
     <fieldset disabled={busy || model.data.busy}>
-      <header className="flex items-center gap-4"><img src={projectLogo} alt="" />
-        <div><strong>Exegesis Project</strong><p>{tt("Scripture. Understanding. Daily life.")}</p></div></header>
-      <div className="flex gap-1" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={5}>
-        {[1,2,3,4,5].map(n => <i key={n} className={`h-1 flex-1 rounded ${n <= step ? "bg-[#c9eac8]" : "bg-[#45594c]"}`} />)}
+      <header><img src={projectLogo} alt="" />
+        <div className="min-w-0 flex-1"><strong>Exegesis Project</strong><p>{tt("Scripture. Understanding. Daily life.")}</p></div>
+        {language && <AuthLanguagePicker {...language} compact />}</header>
+      <div className="flex gap-1" role="progressbar" aria-label={tt("Getting started")} aria-valuenow={step} aria-valuemin={1} aria-valuemax={5}>
+        {[1,2,3,4,5].map(n => <i key={n} className={`h-1 flex-1 rounded ${n <= step ? "bg-primary" : "bg-border"}`} />)}
       </div>
       <div className="flex items-center justify-between">
         {step > 1 && <button className="link" onClick={() => change({ step: step === 5 && path === "read" ? 3 : step - 1 })}>{tt("Back")}</button>}
@@ -174,10 +206,10 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
         <h1>{tt("Choose a reading plan")}</h1>
         {!plans && !error && <p>{tt("Loading…")}</p>}
         {plans?.length === 0 && <p>{tt("No active reading plans are available.")}</p>}
-        {plans?.map(p => <button key={p.planId} aria-pressed={planId === p.planId} className="text-start" onClick={() => change({ planId: p.planId })}>
+        {plans?.map(p => <button key={p.planId} aria-pressed={planId === p.planId} className="text-start" onClick={() => change({ planId: p.planId, existingStart: p.userStartDate || undefined })}>
           <b>{p.title}</b> · {p.totalDays} {tt("days")}<p>{p.description}</p></button>)}
-        {error && <button onClick={() => navigate(routes.sower.path)}>{tt("View subscriptions")}</button>}
-        <button className="primary" disabled={!plans?.some(p => p.planId === planId)} onClick={() => change({ step: 4 })}>{tt("Choose This Plan")}</button>
+        {locked && <button onClick={() => navigate(routes.sower.path)}>{tt("View subscriptions")}</button>}
+        <button className="primary" disabled={!plans?.some(p => p.planId === planId)} onClick={() => change({ step: 4, existingStart: plans?.find(p => p.planId === planId)?.userStartDate || undefined })}>{tt("Choose This Plan")}</button>
       </> : <>
         <h1>{tt(lab ? "What would you like to study?" : "Where shall we start?")}</h1>
         <section>
@@ -197,12 +229,13 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
       {step === 4 && <>
         <h1>{tt(plan ? "Make room for the Word." : "Let the Word shape your life.")}</h1>
         {plan ? <>
-          <label>{tt("Start date")}<input type="date" value={startDate} min={dateString()} max={dateString(30)} onChange={e => change({ startDate: e.target.value })} /></label>
+          {draft.existingStart ? <p>{tt("Start date")}: {new Date(draft.existingStart).toLocaleDateString()}</p> :
+            <label>{tt("Start date")}<input type="date" value={startDate} min={dateString()} max={dateString(30)} onChange={e => change({ startDate: e.target.value })} /></label>}
           {dayPicker}
           <label>{tt("Readings per day")}<select value={readingsPerDay} onChange={e => change({ readingsPerDay: +e.target.value })}>{options([1,2,3])}</select></label>
         </> : methodSteps.map(({ key: id, label, text, icon: Icon }) => <section className="flex items-center gap-4" key={id}>
           <Icon className="shrink-0" /><div><b>{tt(label)}</b><p>{tt(text)}</p></div></section>)}
-        <button className="primary" disabled={plan && (!startDate || startDate < dateString() || startDate > dateString(30))}
+        <button className="primary" disabled={plan && !draft.existingStart && (!startDate || startDate < dateString() || startDate > dateString(30))}
           onClick={() => change({ step: 5 })}>{tt("Set My Reminders")}</button>
       </>}
       {step === 5 && <>
@@ -214,6 +247,7 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
         <button onClick={() => finish(false)}>{tt("Continue Without Notifications")}</button>
       </>}
       {(error || model.data.error) && <p role="alert">{tt(error || model.data.error)}</p>}
+      {step === 3 && error && !(plan && locked) && <button onClick={() => { setError(""); setRetry(n => n + 1); }}>{tt("Try again")}</button>}
       <button className="link" onClick={() => model.actions.deferLabSetup()}>{tt("Skip for now")}</button>
     </fieldset>
   </main>;

@@ -6,7 +6,7 @@ import { displayDigits } from '@/services/numberLocale/format';
 interface Props {
   chapters: Array<{ id: number; bookName: string; chapter: number }>;
   reflections: Array<{ id: number; question: string; reflectionText: string }>;
-  quizQuestions: Array<{ id: number; question: string; options: string[]; correctAnswer: number }>;
+  quizQuestions: readonly unknown[];
   allReflectionsAnswered: boolean;
   quizDone: boolean;
   isCompleted: boolean;

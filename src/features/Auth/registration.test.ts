@@ -26,6 +26,7 @@ describe("registration validation and photo lifecycle", () => {
     vi.mocked(sendPostRequest).mockImplementation(async () => { order.push("upload"); return { success: true, returnCode: 200, returnData: { profilePhotoUrl: "/photo.png" } }; });
     await finishRegistration(user, "data:image/png;base64,aGVsbG8=", setUser, vi.fn());
     expect(order).toEqual(["session", "upload", "session"]);
+    expect(sendPostRequest).toHaveBeenCalledWith("auth", "upload-profile-photo", { profilePhoto: "aGVsbG8=" }, { authorizationToken: "session" });
     expect(setUser).toHaveBeenLastCalledWith({ ...user, profilePhotoUrl: "/photo.png" });
   });
   it("keeps the authenticated account when the optional photo fails", async () => {

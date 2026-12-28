@@ -97,7 +97,7 @@ export default function MobileBottomNav() {
 
   const handleTabClick = (tab: NavTab) => {
     if (tab.id === "bible") {
-      openLastPassage(navigate);
+      openLastPassage(navigate, userInfo?.id);
       return;
     }
     if (tab.minTier && !hasAccess(tab.minTier)) {

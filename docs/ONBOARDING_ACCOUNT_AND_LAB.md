@@ -10,11 +10,15 @@ Verified readers enter `method`, which now presents a personalized welcome and t
 | Reading plan | `/reading-plans/start` with `setup` | Existing tier check, enrollment, first unfinished assignment and preferences |
 | Guided Lab | `/exegesis/start` with `completeLabSetup` and `setup` | First session and preferences together |
 
-All three submit `expectedUserId`. `/exegesis/setup-status` returns the first Lab session ID or a `readingPath` of `read` or `plan`. A null session ID alone does not mean the reader is unfinished. Reading plans use assignment numbers, not chapter counts: one assignment can span several chapters. Mobile schedules device reminders; the web reminder timer operates while the app is open. Notification permissions are requested on opt-in.
+All three submit `expectedUserId`. `/exegesis/setup-status` returns the first Lab session ID or a `readingPath` of `read` or `plan`. Finishing “Read on my own” completes onboarding and opens the Bible on later sign-ins without creating a Lab session. A plan-only choice opens the plan for this visit; Lab setup resumes at the next login unless paused. Starting the guided Lab upgrades the reading record atomically without deleting plan progress or Bible positions. Reading plans use assignment numbers, not chapter counts: one assignment can span several chapters. Mobile schedules device reminders; the web reminder timer operates while the app is open. Notification permissions are requested on opt-in.
 
 Deploy the Prisma migrations `20261228000000_reader_setup_paths` and `20261228010000_starter_readings` and regenerate the Prisma client before releasing the new clients. The second migration only adds missing starter plan IDs, preserving existing published content.
 
-## Previous four-step design and port notes
+Email verification returns `setupCompleted`. An unfinished reader resumes the draft for that account ID. If there is no draft, a confirmed unfinished status creates one, including on an existing installation. A paused setup waits for the reminder. On web, a conflicting setup submission reconciles against the signed-in account's status before leaving onboarding.
+
+Bible positions and reading-plan reflection drafts are stored locally by account ID. Unscoped drafts are not imported because their owner cannot be determined. Quiz grading uses `/reading-plans/submit-answer`; assignment previews do not contain the answer key.
+
+## Historical reference: previous four-step design and port notes
 
 This document records the onboarding behavior now implemented in `app/` and
 `backend/`, and the plan for porting the same journey to `web/`. The web flow

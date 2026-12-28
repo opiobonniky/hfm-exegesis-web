@@ -237,8 +237,17 @@ export function saveOnboardingState(
   }
 }
 
+// Independent reading completes onboarding without a Lab session. Only a
+// plan-only visit expires at the next sign-in.
+const READ_RECEIPT = "reading:read";
+const readingVisitKey = (id: string) => `${accountDraftKey(id)}:reading-visit`;
+function endReadingVisit(id: string) {
+  try { sessionStorage.removeItem(readingVisitKey(id)); } catch { /* unavailable */ }
+}
+
 /** Start a new account's Lab draft without inheriting an old email owner's choices. */
 export function beginVerifiedSetup(account: OnboardingAccount) {
+  if (account.id) endReadingVisit(account.id);
   const saved = account.id && account.token ? readJson<unknown>(accountDraftKey(account.id)) : null;
   const previous = saved ? sanitizeOnboardingState(saved) : null;
   const resume = previous && !previous.completed && previous.currentScreen !== "join" ? previous : null;
@@ -272,13 +281,14 @@ export function hasCompletedOnboarding(
 ) {
   if (account?.id && account.token) {
     try {
-      if (localStorage.getItem(accountSessionKey(account.id))) return true;
+      const receipt = localStorage.getItem(accountSessionKey(account.id));
+      if (receipt && (receipt === READ_RECEIPT || !receipt.startsWith("reading:"))) return true;
     } catch {
       /* ignore */
     }
     // Email can be reused after deletion. Only this ID's records count.
-    return state.completed && !!state.firstSessionId &&
-      loadOnboardingState(account).firstSessionId === state.firstSessionId;
+    const saved = readJson<OnboardingState>(accountDraftKey(account.id));
+    return state.completed && !!state.firstSessionId && saved?.completed === true && saved.firstSessionId === state.firstSessionId;
   }
   if (state.completed && ownsOnboardingState(state, account?.email)) return true;
   const owner = normalizeEmail(account?.email);
@@ -304,12 +314,6 @@ export async function syncOnboardingCompletion(
     if (status) {
       const state = loadOnboardingState(account);
       const sessionKey = accountSessionKey(account.id);
-      if (status.readingPath === "read" || status.readingPath === "plan") {
-        try { localStorage.setItem(sessionKey, `reading:${status.readingPath}`); } catch { /* unavailable */ }
-        saveOnboardingState({ ...state, completed: true, firstSessionId: null, labDeferredUntil: null,
-          registrationStep: null, photoType: null, completedAt: state.completedAt || new Date().toISOString() }, account);
-        return true;
-      }
       if (typeof status.firstSessionId === "string" && status.firstSessionId) {
         try {
           localStorage.setItem(sessionKey, status.firstSessionId);
@@ -334,9 +338,11 @@ export async function syncOnboardingCompletion(
         // A start request may have finished while this status request was in flight.
         if (state.completed && !before.completed) return true;
         if (state.firstSessionId && state.firstSessionId !== before.firstSessionId) return true;
-        // The backend is authoritative: no first session means setup is not
-        // complete. Clear every local completion marker so the guards reopen
-        // Lab setup instead of trusting a stale cache.
+        if (status.readingPath === "read") {
+          completeOnboarding(state, null, account, "read");
+          return true;
+        }
+        // Neither a Lab session nor a finished independent-reading choice.
         const owner = normalizeEmail(account.email || state.email);
         try {
           localStorage.removeItem(sessionKey);
@@ -395,6 +401,13 @@ export async function getPostAuthDestination(
   account: OnboardingAccount,
 ): Promise<"onboarding" | "app"> {
   if (account.userRole === 1) return "app";
+  if (account.id) {
+    endReadingVisit(account.id);
+    const cached = loadOnboardingState(account);
+    if (cached.completed && !cached.firstSessionId && !hasCompletedOnboarding(cached, account)) {
+      beginVerifiedSetup({ ...account, setupCompleted: false });
+    }
+  }
   if (await syncOnboardingCompletion(account)) return "app";
   const state = loadOnboardingState(account);
   // A deferred draft waits for the in-app reminder instead of blocking entry.
@@ -404,6 +417,7 @@ export async function getPostAuthDestination(
 
 export function hasIncompleteOnboarding(account?: OnboardingAccount | null) {
   if (!account?.id || !account.token) return false;
+  try { if (sessionStorage.getItem(readingVisitKey(account.id))) return false; } catch { /* unavailable */ }
   if (hasCompletedOnboarding(loadOnboardingState(account), account)) return false;
   const state = loadOnboardingState(account);
   // A deferred draft waits for the in-app reminder instead of blocking the app.
@@ -432,6 +446,16 @@ export function completeOnboarding(
   account?: OnboardingAccount | null,
   readingPath?: "read" | "plan",
 ): OnboardingState {
+  if (readingPath === "plan" && !sessionId && account?.id && account.token) {
+    const pending = { ...DEFAULT_ONBOARDING_STATE, currentScreen: "method" as const,
+      email: account.email || "", accountStarted: true };
+    saveOnboardingState(pending, account);
+    try {
+      localStorage.removeItem(accountSessionKey(account.id));
+      sessionStorage.setItem(readingVisitKey(account.id), readingPath);
+    } catch { /* Storage unavailable. */ }
+    return pending;
+  }
   const completed: OnboardingState = {
     ...state,
     completed: true,
@@ -445,7 +469,8 @@ export function completeOnboarding(
   saveOnboardingState(completed, account);
   if (account?.id && account.token) {
     try {
-      if (sessionId || readingPath) localStorage.setItem(accountSessionKey(account.id), sessionId ?? `reading:${readingPath}`);
+      if (sessionId) localStorage.setItem(accountSessionKey(account.id), sessionId);
+      else if (readingPath === "read") localStorage.setItem(accountSessionKey(account.id), READ_RECEIPT);
     } catch {
       /* ignore */
     }

@@ -140,12 +140,13 @@ export function useOnboarding() {
         navigateRef.current(planInvitePath(invite), { replace: true });
         return;
       }
-      const restored = loadOnboardingState(owner);
       if (owner.id && owner.token && (await syncOnboardingCompletion(owner))) {
         if (active) navigateRef.current(routes.userDashboard.path, { replace: true });
         return;
       }
 
+      if (!active) return;
+      const restored = loadOnboardingState(owner);
       let next = restored;
       if (!owner.token && (fresh || restored.currentScreen !== "join" || restored.completed)) {
         next = {
@@ -414,7 +415,7 @@ export function useOnboarding() {
           const upload = await sendPostRequest<{ profilePhotoUrl: string }>(
             "auth",
             "upload-profile-photo",
-            { profilePhoto: photo },
+            { profilePhoto: photo.replace(/^data:image\/(?:jpeg|png|webp);base64,/i, "") },
             { authorizationToken: info.token },
           );
           if (upload.returnCode === 200 && upload.returnData?.profilePhotoUrl) {

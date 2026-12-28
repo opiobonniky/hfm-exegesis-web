@@ -41,7 +41,9 @@ export async function finishRegistration(info: UserInfo, photo: string | null, s
   setUserInfo(info);
   if (!photo) return;
   try {
-    const response = await sendPostRequest("auth", "upload-profile-photo", { profilePhoto: photo });
+    const response = await sendPostRequest("auth", "upload-profile-photo",
+      { profilePhoto: photo.replace(/^data:image\/(?:jpeg|png|webp);base64,/i, "") },
+      { authorizationToken: info.token });
     if (response.returnCode !== 200 || !response.returnData?.profilePhotoUrl) throw new Error("Photo upload failed");
     setUserInfo({ ...info, profilePhotoUrl: response.returnData.profilePhotoUrl });
   } catch { onPhotoError(); }

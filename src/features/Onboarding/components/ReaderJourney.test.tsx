@@ -5,6 +5,7 @@ import { ReaderJourney } from "./ReaderJourney";
 import type { OnboardingPageModel } from "../hooks/useOnboarding";
 import { DEFAULT_ONBOARDING_STATE } from "../types";
 import { loadOnboardingState } from "../services/onboardingService";
+import { lastPassage } from "@/features/Bible/utils/openLastPassage";
 
 const mocks = vi.hoisted(() => ({
   account: { id: "reader", firstName: "Grace", token: "abc", email: "reader@example.test" },
@@ -48,7 +49,38 @@ it("resumes an independent reader's selection and opens the Bible without reques
   fireEvent.click(screen.getByText("Skip to Bible"));
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent('"verse":3'));
   expect(mocks.permission).not.toHaveBeenCalled();
+  expect(lastPassage("reader")).toEqual({ book: "John", chapter: 1, verse: 3 });
+  expect(lastPassage("another-reader")).toBeUndefined();
   expect(loadOnboardingState(mocks.account)).toMatchObject({ completed: true, firstSessionId: null });
+});
+
+it("retries a failed catalog request without treating it as a subscription denial", async () => {
+  mocks.post.mockResolvedValueOnce({ returnCode: 503 }).mockResolvedValueOnce({ returnCode: 200, returnData: { plans: [
+    { planId: "JOHN-21", title: "John", totalDays: 21, userStartDate: "2025-01-01T00:00:00.000Z" },
+  ] } });
+  renderJourney();
+  fireEvent.click(screen.getByText("Choose My Starting Point"));
+  fireEvent.click(screen.getByText("Follow a reading plan"));
+  await screen.findByRole("alert");
+  expect(screen.queryByText("View subscriptions")).toBeNull();
+  fireEvent.click(screen.getByText("Try again"));
+  fireEvent.click(await screen.findByText("John"));
+  fireEvent.click(screen.getByText("Choose This Plan"));
+  expect(screen.getByText(/Start date:/)).toHaveTextContent("2025");
+  expect(screen.queryByLabelText("Start date")).toBeNull();
+});
+
+it("reconciles a conflicting submission with the verified account's existing receipt", async () => {
+  mocks.post.mockResolvedValueOnce({ returnCode: 409 }).mockResolvedValueOnce({
+    returnCode: 200, returnData: { userId: "reader", firstSessionId: "already-started" },
+  });
+  renderJourney();
+  fireEvent.click(screen.getByText("Choose My Starting Point"));
+  fireEvent.click(screen.getByText("Read on my own"));
+  await waitFor(() => expect(screen.getByText("Skip to Bible")).toBeEnabled());
+  fireEvent.click(screen.getByText("Skip to Bible"));
+  await waitFor(() => expect(loadOnboardingState(mocks.account).firstSessionId).toBe("already-started"));
+  expect(lastPassage("reader")).toBeUndefined();
 });
 
 it("opens the actual unfinished plan day after choosing the rhythm", async () => {

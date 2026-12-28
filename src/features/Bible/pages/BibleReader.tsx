@@ -1,6 +1,8 @@
 "use client";
 
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { lastPassage } from "../utils/openLastPassage";
 import { useBibleReaderPage } from "../hooks/useBibleReaderPage";
 import BibleReaderHeader from "../components/BibleReaderHeader";
 import BibleReaderBody from "../components/BibleReaderBody";
@@ -13,8 +15,13 @@ import { GuestReadingDialog } from "../components/GuestReadingDialog";
 
 export default function BibleReader() {
   const location = useLocation();
+  const { userInfo } = useAuth();
+  if (!location.search && !location.state) {
+    const saved = lastPassage(userInfo?.id);
+    if (saved) return <Navigate to={location.pathname} replace state={saved} />;
+  }
   // Restore a passage on Back/Forward without remounting as the reader scrolls.
-  return <ReaderEntry key={location.state?.readerEntry ?? location.key} />;
+  return <ReaderEntry key={`${userInfo?.id}:${location.state?.readerEntry ?? location.key}`} />;
 }
 
 function ReaderEntry() {

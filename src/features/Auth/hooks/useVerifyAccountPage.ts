@@ -14,7 +14,7 @@ export function useVerifyAccountPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { setUserInfo } = useAuth();
-  const { t, isRtl } = useLanguage();
+  const { t, isRtl, lang, setLanguage, isLoading: langLoading } = useLanguage();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const invite = readPlanInvite(searchParams);
@@ -64,7 +64,7 @@ export function useVerifyAccountPage() {
     finally { setIsResending(false); }
   }, [email, toast]);
   return {
-    data: { t, isRtl, email, emailLocked: Boolean(initialEmail), code, isLoading, isResending, success, error,
+    data: { t, isRtl, lang, setLanguage, langLoading, email, emailLocked: Boolean(initialEmail), code, isLoading, isResending, success, error,
       registerPath: invite ? `${routes.register.path}?${new URLSearchParams({ invite })}` : routes.register.path },
     actions: { setEmail, setCode, handleVerify, handleResend },
   };

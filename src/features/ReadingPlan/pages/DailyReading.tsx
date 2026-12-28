@@ -9,9 +9,17 @@ import { ConfettiOverlay } from "../components/ConfettiOverlay";
 import { NotYetAdded } from "../components/NotYetAdded";
 import { DailyReadingLayout, DailyReadingContent, DailyReadingGrid, DailyReadingMain, DailyReadingMobileCompletion, DailyReadingJourney } from "../components";
 import Gate from "@/components/Gate";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLocation } from "react-router-dom";
 
 export default function DailyReading() {
-  const { data, actions } = useDailyReadingPage();
+  const id = useAuth().userInfo?.id;
+  const { key } = useLocation();
+  return <ReadingEntry key={`${id}:${key}`} readerId={id} />;
+}
+
+function ReadingEntry({ readerId }: { readerId?: string }) {
+  const { data, actions } = useDailyReadingPage(readerId);
   if (data.loading) {
     return <PageSkeleton />;
   }
@@ -73,6 +81,7 @@ export default function DailyReading() {
                 selected={data.selected}
                 showResult={data.showResult}
                 isReviewing={data.isReviewing}
+                grading={data.grading}
                 quizDone={data.quizDone}
                 correctCount={data.correctCount}
                 lastAnswerCorrect={data.lastAnswerCorrect}

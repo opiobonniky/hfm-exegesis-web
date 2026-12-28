@@ -200,12 +200,15 @@ describe("onboarding reconciliation", () => {
     mocks.sendPostRequest.mockReset();
   });
 
-  it.each(["read", "plan"])("accepts a %s receipt without a Lab session for the matching reader", async readingPath => {
+  it.each(["read", "plan"] as const)("honors the %s choice at the next login", async readingPath => {
+    completeOnboarding(startedState({ currentScreen: "method" }), null, accountA, readingPath);
+    expect(hasIncompleteOnboarding(accountA)).toBe(false);
     mocks.sendPostRequest.mockResolvedValueOnce({
       returnCode: 200, returnData: { userId: accountA.id, firstSessionId: null, readingPath },
     });
-    await expect(syncOnboardingCompletion(accountA)).resolves.toBe(true);
-    expect(loadOnboardingState(accountA)).toMatchObject({ completed: true, firstSessionId: null });
+    await expect(getPostAuthDestination(accountA)).resolves.toBe(readingPath === "read" ? "app" : "onboarding");
+    expect(hasIncompleteOnboarding(accountA)).toBe(readingPath === "plan");
+    expect(loadOnboardingState(accountA)).toMatchObject({ currentScreen: "method", completed: readingPath === "read", firstSessionId: null });
     expect(localStorage.getItem(accountSessionKey(accountB.id!))).toBeNull();
   });
 

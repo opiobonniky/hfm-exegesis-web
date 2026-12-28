@@ -28,6 +28,8 @@ import type {
 import { getContiguousVerseRange } from "../utils/selectedVerseRange";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { useGuestReadingGate } from './useGuestReadingGate';
+import { useAuth } from "@/contexts/AuthContext";
+import { saveLastPassage } from "../utils/openLastPassage";
 
 /** Default swatch for one-tap highlight actions (app's Yellow, id 3). */
 const DEFAULT_HIGHLIGHT_COLOR_ID = VERSE_HIGHLIGHT_COLORS.find(
@@ -54,6 +56,7 @@ function getInitialFontSize(): number {
 export function useBibleReaderPage() {
   const navigate = useNavigate();
   const guestGate = useGuestReadingGate();
+  const readerId = useAuth().userInfo?.id;
   const protect = guestGate.protect;
   const { isRtl, t, lang } = useLanguage();
   const { data: readerData, actions: readerActions } = useBibleReader();
@@ -265,6 +268,15 @@ export function useBibleReaderPage() {
     };
   }, [stopScrollAnimation]);
 
+  const { verseRefs, selectedBook, selectedChapter } = reader;
+  const requestedVerse = Number(searchParams.get("verse")) || 1;
+  const chapterLoaded = chapters.some(c => c.book === selectedBook && c.chapter === selectedChapter);
+  useEffect(() => {
+    if (chapterLoaded) {
+      saveLastPassage(readerId, { book: selectedBook, chapter: selectedChapter, verse: requestedVerse });
+    }
+  }, [readerId, selectedBook, selectedChapter, requestedVerse, chapterLoaded]);
+
   // Track visible chapter on scroll
   useEffect(() => {
     visibleChapterRef.current = reader.selectedChapter;
@@ -295,16 +307,33 @@ export function useBibleReaderPage() {
         setVisibleChapter(visibleChapter.chapter);
       }
     };
+    const saveVisibleVerse = () => {
+      const chapter = chapters.find(c => c.chapter === visibleChapterRef.current);
+      if (!readerId || !chapter) return;
+      const top = scrollRoot.getBoundingClientRect().top;
+      const target = verseRefs.current[`${chapter.book}-${chapter.chapter}-${requestedVerse}`]?.getBoundingClientRect();
+      if (target && target.bottom > top && target.top < top + scrollRoot.clientHeight) return;
+      const visible = chapter.verses.find(v => {
+        const span = verseRefs.current[`${chapter.book}-${chapter.chapter}-${v.verse}`];
+        return span && span.getBoundingClientRect().bottom > top;
+      });
+      if (visible) saveLastPassage(readerId, { book: chapter.book, chapter: chapter.chapter, verse: visible.verse });
+    };
+    let pending: number | undefined;
     const onScroll = () => {
       if (frame === null) frame = requestAnimationFrame(updateVisibleChapter);
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => { pending = undefined; saveVisibleVerse(); }, 250);
     };
     scrollRoot.addEventListener("scroll", onScroll, { passive: true });
     updateVisibleChapter();
     return () => {
       scrollRoot.removeEventListener("scroll", onScroll);
+      window.clearTimeout(pending);
+      if (pending !== undefined) saveVisibleVerse();
       if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [chapterRefs, chapters, setVisibleChapter]);
+  }, [chapterRefs, chapters, setVisibleChapter, readerId, verseRefs, requestedVerse]);
 
   // Infinite scroll observer for loadMore
   useEffect(() => {

@@ -1,6 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { Camera, ImagePlus, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Camera, ImagePlus, Trash2, UserRound } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { tt } from "@/components/languages/hardcodedTranslate";
 
@@ -22,50 +21,51 @@ export function ProfilePhotoStep({ photo, busy, onChoose }: Props) {
   };
 
   return (
-    <section aria-busy={busy} className="flex min-h-32 justify-center py-4">
-      {photo ? (
-        <div className="relative size-48 max-w-full">
-          <img src={photo} alt={tt("Profile photo preview")} className="size-full rounded-full object-cover" />
-          <button
-            type="button"
-            aria-label={tt("Remove photo")}
-            disabled={busy}
-            onClick={() => void onChoose(null)}
-            className="onboarding-photo-remove absolute bottom-0 end-0 grid size-11 place-items-center border border-border bg-background text-destructive disabled:opacity-50"
-          >
-            <Trash2 className="size-5" aria-hidden="true" />
+    <section aria-busy={busy} className="app-photo-step">
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <button type="button" disabled={busy} className="app-photo-picker">
+            <span className="app-photo-avatar-wrap">
+              {photo
+                ? <img src={photo} alt={tt("Profile photo preview")} className="app-photo-avatar" />
+                : <span className="app-photo-avatar app-photo-placeholder"><UserRound size={58} fill="currentColor" aria-hidden="true" /></span>}
+              <span className="app-photo-camera"><Camera size={16} aria-hidden="true" /></span>
+            </span>
+            <span className="app-photo-copy">
+              <span className="app-photo-title">{tt(photo ? "Change profile photo" : "Upload profile picture")}</span>
+              {!photo && <span className="app-photo-sub">{tt("Optional · You can add this later.")}</span>}
+            </span>
           </button>
-        </div>
-      ) : (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button type="button" variant="link" disabled={busy} className="min-h-11 gap-2 self-center font-bold text-primary">
+        </DialogTrigger>
+        <DialogContent className="w-11/12 max-w-sm">
+          <DialogTitle>{tt("Choose profile photo")}</DialogTitle>
+          <DialogDescription>{tt("JPEG, PNG or WebP · Up to 5 MB")}</DialogDescription>
+          <div className="grid gap-2">
+            <button type="button" className="app-dialog-choice" onClick={() => {
+              cameraInput.current?.click();
+              setOpen(false);
+            }}>
+              <Camera className="size-5" aria-hidden="true" />
+              {tt("Camera")}
+            </button>
+            <button type="button" className="app-dialog-choice" onClick={() => {
+              deviceInput.current?.click();
+              setOpen(false);
+            }}>
               <ImagePlus className="size-5" aria-hidden="true" />
-              {tt("Choose profile photo")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="w-11/12 max-w-sm sm:rounded-none">
-            <DialogTitle>{tt("Choose profile photo")}</DialogTitle>
-            <DialogDescription>{tt("JPEG, PNG or WebP · Up to 5 MB")}</DialogDescription>
-            <div className="grid gap-2">
-              <Button variant="outline" className="min-h-11 justify-start gap-3 rounded-none" onClick={() => {
-                cameraInput.current?.click();
-                setOpen(false);
-              }}>
-                <Camera className="size-5" aria-hidden="true" />
-                {tt("Camera")}
-              </Button>
-              <Button variant="outline" className="min-h-11 justify-start gap-3 rounded-none" onClick={() => {
-                deviceInput.current?.click();
-                setOpen(false);
-              }}>
-                <ImagePlus className="size-5" aria-hidden="true" />
-                {tt("Choose from device")}
-              </Button>
-              <DialogClose asChild><Button variant="ghost">{tt("Cancel")}</Button></DialogClose>
-            </div>
-          </DialogContent>
-        </Dialog>
+              {tt("Choose from device")}
+            </button>
+            <DialogClose asChild>
+              <button type="button" className="app-dialog-cancel">{tt("Cancel")}</button>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {photo && (
+        <button type="button" aria-label={tt("Remove photo")} disabled={busy}
+          onClick={() => void onChoose(null)} className="app-photo-remove">
+          <Trash2 className="size-5" aria-hidden="true" />
+        </button>
       )}
       <input ref={cameraInput} type="file" accept="image/jpeg,image/png,image/webp" capture="user" hidden onChange={onChange} />
       <input ref={deviceInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onChange} />
