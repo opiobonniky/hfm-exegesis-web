@@ -235,6 +235,18 @@ export function saveOnboardingState(
   }
 }
 
+/** Start a new account's Lab draft without inheriting an old email owner's choices. */
+export function beginVerifiedSetup(account: OnboardingAccount) {
+  const draft: OnboardingState = {
+    ...DEFAULT_ONBOARDING_STATE,
+    currentScreen: "method",
+    accountStarted: true,
+    email: account.email || "",
+  };
+  saveOnboardingState(draft, account);
+  return draft;
+}
+
 export function hasCompletedOnboarding(
   state: OnboardingState,
   account?: OnboardingAccount | null,
@@ -245,6 +257,9 @@ export function hasCompletedOnboarding(
     } catch {
       /* ignore */
     }
+    // Email can be reused after deletion. Only this ID's records count.
+    return state.completed && !!state.firstSessionId &&
+      loadOnboardingState(account).firstSessionId === state.firstSessionId;
   }
   if (state.completed && ownsOnboardingState(state, account?.email)) return true;
   const owner = normalizeEmail(account?.email);

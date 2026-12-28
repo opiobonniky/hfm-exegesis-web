@@ -36,7 +36,7 @@ export default function JournalEntryDetailHeader({
         </Button>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">
-            {tt("Journal entry")}
+            {tt("Journal Reflection")}
             {userId ? ` · ${userId.slice(0, 8)}…` : ""}
           </p>
         </div>

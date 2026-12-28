@@ -63,7 +63,7 @@ export function JournalDetailContent({ item }: { item: JournalEntry }) {
     <article className="prologue-page-shell">
       <header className="prologue-hero">
         <div className="prologue-heading-meta">
-          <span>{tt('Journal entry')} / {item.category || tt('Reflection')}</span>
+          <span>{tt('Journal')} / {item.category || tt('Reflection')}</span>
           <span>{item.isPublished ? tt('Public') : tt('Private')}</span>
         </div>
         <h1>{item.title || tt('Untitled')}</h1>
@@ -80,10 +80,10 @@ export function JournalDetailContent({ item }: { item: JournalEntry }) {
         )}
       </header>
 
-      <section aria-label={tt('Journal entry')}>
+      <section aria-label={tt('Reflection')}>
         <div className="prologue-section-label">
           <span>{tt('Entry')}</span>
-          <span>{reference || item.title || tt('Journal entry')}</span>
+          <span>{reference || item.title || tt('Untitled Reflection')}</span>
         </div>
         <div className="prologue-paper">
           <div className="prologue-card-grid">

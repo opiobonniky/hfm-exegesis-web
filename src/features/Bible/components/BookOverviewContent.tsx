@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import type { BookPrologue } from '@/services/bookProloguesApi';
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { BookOverviewChapterEvents } from './BookOverviewChapterEvents';
+import OverviewListen from './OverviewListen';
+import { useLanguage } from '@/components/languages/languageProvider';
 
 interface BookOverviewContentProps {
   bookName: string;
@@ -30,6 +32,7 @@ function BulletList({ label, items }: { label: string; items?: string[] | null }
 }
 
 export default function BookOverviewContent({ bookName, prologue, designation, testamentLabel }: BookOverviewContentProps) {
+  const { lang } = useLanguage();
   const facts = [
     { label: 'Author', value: prologue.author },
     { label: 'Chapters', value: prologue.chapters },
@@ -39,7 +42,10 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
 
   return <article className="prologue-page-shell">
     <header className="prologue-hero">
-      <div className="prologue-heading-meta"><span>{tt('Book overview')} / {bookName}</span><span>{tt(testamentLabel)}</span></div>
+      <div className="prologue-heading-meta">
+        <span>{tt('Book overview')} / {bookName}</span><span>{tt(testamentLabel)}</span>
+        <OverviewListen key={`${lang}:${bookName}`} bookName={bookName} prologue={prologue} designation={designation} />
+      </div>
       <h1>{prologue.title?.trim() || bookName}</h1>
       {designation && <p className="prologue-deck">{designation}</p>}
       {!!facts.length && <dl className="prologue-facts">{facts.map(fact => <div key={fact.label}>

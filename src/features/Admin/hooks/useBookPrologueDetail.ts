@@ -1,6 +1,7 @@
+import { useRouteData } from "@/hooks/useRouteData";
 // useBookPrologueDetail — fetch a single book prologue with all fields
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
 import { BookPrologueDetailData } from "../types";
@@ -9,7 +10,8 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 
 export type BookPrologueDetail = BookPrologueDetailData;
 export function useBookPrologueDetail() {
-  const { bookName } = useParams<{ bookName: string }>();
+  const params = useRouteData();
+  const bookName = params.get("bookName") ?? undefined;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [item, setItem] = useState<BookPrologueDetailData | null>(null);
@@ -19,7 +21,7 @@ export function useBookPrologueDetail() {
     if (!bookName) return;
     setLoading(true);
     adminApi.request("book-prologues", "get", {
-      bookName: decodeURIComponent(bookName),
+      bookName: bookName,
     })
       .then((res) => {
         if (res?.returnCode === 200 && res.returnData) {

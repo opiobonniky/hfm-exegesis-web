@@ -1,3 +1,4 @@
+import { LegacyPath, legacyPaths, RouteState } from "./components/Routes/RouteState";
 import { lazy, useEffect, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -113,6 +114,9 @@ const AppRoutes = () => {
           <Routes key={userInfo?.token || (isGuest ? 'guest' : 'anonymous')}>
             <Route path={routes.landing.path} element={<RoleAwareRoot />} />
             <Route path="/sower/invite" element={<PlanInvitationFallback />} />
+            {Object.entries(legacyPaths).map(([path, to]) => (
+              <Route key={path} path={path} element={<LegacyPath to={to} />} />
+            ))}
             {publicRoutes.map((route) => (
               <Route
                 key={route.path}
@@ -149,8 +153,22 @@ const AppRoutes = () => {
                 />
               ))}
               {/* Routes that use AppLayout */}
-              <Route element={<AppLayout />}>
-                {layoutRoutes.map((route) => (
+              <Route element={<RouteState />}>
+                <Route element={<AppLayout />}>
+                  {layoutRoutes.map((route) => (
+                    <Route
+                      key={route.path}
+                      path={route.path}
+                      element={
+                        <RouteSuspense featureName={route.title || "Page"}>
+                          <route.component />
+                        </RouteSuspense>
+                      }
+                    />
+                  ))}
+                </Route>
+                {/* Protected routes without layout */}
+                {noLayoutRoutes.map((route) => (
                   <Route
                     key={route.path}
                     path={route.path}
@@ -162,18 +180,6 @@ const AppRoutes = () => {
                   />
                 ))}
               </Route>
-              {/* Protected routes without layout */}
-              {noLayoutRoutes.map((route) => (
-                <Route
-                  key={route.path}
-                  path={route.path}
-                  element={
-                    <RouteSuspense featureName={route.title || "Page"}>
-                      <route.component />
-                    </RouteSuspense>
-                  }
-                />
-              ))}
             </Route>
             <Route
               path={notFoundRoute.path}

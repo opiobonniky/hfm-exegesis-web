@@ -323,7 +323,7 @@ export function useAdminUsers(accountView: "current" | "deleted" = "current") {
     [navigate],
   );
   const viewUser = useCallback(
-    (user: AdminUser) => navigate(`/admin/users/${user.id}`),
+    (user: AdminUser) => navigate("/admin/users/detail", { state: { userId: user.id } }),
     [navigate],
   );
 

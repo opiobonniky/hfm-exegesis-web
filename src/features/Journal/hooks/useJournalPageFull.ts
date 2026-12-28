@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { routes, generatePath } from "@/components/Routes/routes";
+import { routes } from "@/components/Routes/routes";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useToast } from "@/hooks/use-toast";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -196,7 +196,7 @@ export function useJournalPageFull() {
   const handleExportDialogOpenChange = useCallback((open: boolean) => {
     if (!open) closeExportDialog();
   }, [closeExportDialog]);
-  const viewEntry = useCallback((id: number) => navigate(generatePath("journalDetail", { entryId: id })), [navigate]);
+  const viewEntry = useCallback((id: number) => navigate(routes.journalDetail.path, { state: { entryId: id } }), [navigate]);
   const createEntry = useCallback(() => navigate(routes.newJournalEntry.path), [navigate]);
   const toggleEntrySelection = useCallback((id: number) => {
     setSelectedIds((current) => {

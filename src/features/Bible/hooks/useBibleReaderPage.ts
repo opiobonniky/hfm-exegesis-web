@@ -438,18 +438,17 @@ export function useBibleReaderPage() {
     [reader.chapters],
   );
 
-  const actionUrl = useCallback(
+  const navigateFromVerse = useCallback(
     (path: string, extra: Record<string, string> = {}) => {
-      if (!verseActionTarget) return path;
-      const params = new URLSearchParams({
+      if (!verseActionTarget) return navigate(path);
+      navigate(path, { state: {
         book: verseActionTarget.book,
         chapter: String(verseActionTarget.chapter),
         verse: String(verseActionTarget.verse),
         ...extra,
-      });
-      return `${path}?${params.toString()}`;
+      } });
     },
-    [verseActionTarget],
+    [navigate, verseActionTarget],
   );
 
   const handleActionExplain = useCallback(() => {
@@ -464,17 +463,13 @@ export function useBibleReaderPage() {
   const handleActionLab = useCallback(
     (stage: LabStage) => {
       if (!verseActionTarget) return;
-      navigate(
-        actionUrl("/bible-study", {
-          verseStart: String(verseActionTarget.verse),
-          verseEnd: String(
-            verseActionTarget.verseEnd ?? verseActionTarget.verse,
-          ),
-          requestedStage: stage,
-        }),
-      );
+      navigateFromVerse("/bible-study", {
+        verseStart: String(verseActionTarget.verse),
+        verseEnd: String(verseActionTarget.verseEnd ?? verseActionTarget.verse),
+        requestedStage: stage,
+      });
     },
-    [actionUrl, navigate, verseActionTarget],
+    [navigateFromVerse, verseActionTarget],
   );
 
   const handleActionListen = useCallback(() => {
@@ -1014,16 +1009,16 @@ export function useBibleReaderPage() {
       setVerseActionsOpen,
       handleActionExplain: protect(handleActionExplain, "Sign in to see verse explanations."),
       handleActionLab: protect(handleActionLab, "Sign in to start an Exegesis Lab study."),
-      openDevotional: protect(() => navigate(actionUrl("/daily-devotions"))),
-      openStrongs: protect(() => navigate(actionUrl("/strongs-dictionary"))),
+      openDevotional: protect(() => navigateFromVerse("/daily-devotions")),
+      openStrongs: protect(() => navigateFromVerse("/strongs-dictionary")),
       handleActionListen: protect(handleActionListen, "Audio narration requires an account."),
       handleActionHighlight: protect(handleActionHighlight, "Highlights require an account."),
       handleActionNote: protect(handleActionNote, "Notes require an account."),
-      openJournal: protect(() => navigate(actionUrl("/journal/new")), "Sign in to write in your Journal."),
+      openJournal: protect(() => navigateFromVerse("/journal/new"), "Sign in to write in your Journal."),
       handleActionFavorite: protect(handleActionFavorite, "Favorites require an account."),
       searchVerse: () =>
         navigate(
-          `/search?query=${encodeURIComponent(verseActionTarget?.text.slice(0, 100) ?? "")}`,
+          "/search", { state: { query: verseActionTarget?.text.slice(0, 100) ?? "" } },
         ),
       handleActionShare: protect(handleActionShare, "Sharing verses requires an account."),
       handleActionCopy: protect(handleActionCopy, "Copying verses requires an account."),

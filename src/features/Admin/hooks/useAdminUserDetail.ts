@@ -1,13 +1,15 @@
+import { useRouteData } from "@/hooks/useRouteData";
 // useAdminUserDetail — fetch single user detail + toggle actions
 import { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
 import type { AdminUser, UserActivitySession } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 export function useAdminUserDetail() {
-  const { userId } = useParams<{ userId: string }>();
+  const params = useRouteData();
+  const userId = params.get("userId") ?? undefined;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [user, setUser] = useState<AdminUser | null>(null);

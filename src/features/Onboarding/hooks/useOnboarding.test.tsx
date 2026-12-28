@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useOnboarding } from "./useOnboarding";
 import {
   accountSessionKey,
+  accountCompletionKey,
+  loadOnboardingState,
   saveOnboardingState,
 } from "../services/onboardingService";
 import { DEFAULT_ONBOARDING_STATE } from "../types";
@@ -41,9 +43,11 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 
 let location = "";
+let routeState: unknown;
 
 function OnboardingRoute({ children }: PropsWithChildren) {
   const current = useLocation();
+  routeState = current.state;
   location = `${current.pathname}${current.search}`;
   // Mirror the real router: leaving /onboarding unmounts the page and stops
   // its reconciliation effects.
@@ -96,6 +100,40 @@ describe("useOnboarding first study", () => {
         return Promise.resolve({ returnCode: 200, returnData: null });
       },
     );
+  });
+
+  it("requires account setup before restoring Lab and ignores a deleted account's email marker", async () => {
+    const info = mocks.userInfo!;
+    mocks.userInfo = null;
+    localStorage.setItem(accountCompletionKey(info.email), "true");
+    saveOnboardingState({ ...DEFAULT_ONBOARDING_STATE, email: info.email, currentScreen: "study", accountStarted: true });
+    const { result, rerender } = renderHook(useOnboarding, { wrapper });
+    await waitFor(() => expect(result.current.data.ready).toBe(true));
+    expect(result.current.data.state).toMatchObject({ currentScreen: "join", registrationStep: "details" });
+    await act(async () => result.current.actions.deferLabSetup());
+    expect(location).toBe("/onboarding");
+    await act(async () => {
+      result.current.actions.setField({ email: info.email, registrationStep: "verify", verificationOnly: true });
+      result.current.actions.setCode("123456");
+    });
+    mocks.sendPostRequest.mockResolvedValueOnce({ returnCode: 200, returnData: info });
+    mocks.sendPostRequest.mockRejectedValue(new Error("offline"));
+    mocks.setUserInfo.mockImplementationOnce(() => { mocks.userInfo = info; });
+    await act(async () => result.current.actions.verifyEmail());
+    rerender();
+    await waitFor(() => expect(result.current.data.state.currentScreen).toBe("method"));
+    expect(result.current.data.completedFromServer).toBe(false);
+    await act(async () => result.current.actions.deferLabSetup());
+    expect(loadOnboardingState(info).labDeferredUntil).toBeGreaterThan(Date.now());
+  });
+
+  it("restarts account setup when an old verification draft belongs to a deleted account", async () => {
+    mocks.userInfo = null;
+    saveOnboardingState({ ...DEFAULT_ONBOARDING_STATE, accountStarted: true, email: "deleted@example.com", registrationStep: "verify" });
+    mocks.sendPostRequest.mockResolvedValueOnce({ returnCode: 200, returnData: { available: true } });
+    const { result } = renderHook(useOnboarding, { wrapper });
+    await waitFor(() => expect(result.current.data.ready).toBe(true));
+    expect(result.current.data.state).toMatchObject({ currentScreen: "join", registrationStep: "details", email: "" });
   });
 
   it("continues to the same invitation after a new reader verifies their email", async () => {
@@ -173,9 +211,8 @@ describe("useOnboarding first study", () => {
     expect(localStorage.getItem(accountSessionKey("account-a"))).toBe(
       "session-1",
     );
-    expect(location).toContain("/bible-study?");
-    expect(location).toContain("sessionId=session-1");
-    expect(location).toContain("stage=look");
+    expect(location).toBe("/bible-study");
+    expect(routeState).toMatchObject({ sessionId: "session-1", stage: "look" });
   });
 
   it("refuses a session that belongs to another account", async () => {

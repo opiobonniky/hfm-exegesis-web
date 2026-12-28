@@ -71,7 +71,7 @@ export default function AdminBookPrologues() {
             onDelete={(item) => actions.setDeleteItem(item)}
             onView={(item) =>
               navigate(
-                `/admin/book-prologues/${encodeURIComponent(item.bookName)}`,
+                "/admin/book-prologues/detail", { state: { bookName: item.bookName } },
               )
             }
           />

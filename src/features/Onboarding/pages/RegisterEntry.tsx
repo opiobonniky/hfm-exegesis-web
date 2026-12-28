@@ -5,5 +5,5 @@ import { readPlanInvite } from "@/features/Subscription/utils/planInviteLinks";
 export default function RegisterEntry() {
   const [search] = useSearchParams();
   const invite = readPlanInvite(search);
-  return <Navigate to={invite ? `/onboarding?${new URLSearchParams({ invite, new: "1" })}` : "/onboarding"} replace />;
+  return <Navigate to={invite ? `/onboarding?${new URLSearchParams({ invite, new: "1" })}` : "/onboarding?new=1"} replace />;
 }

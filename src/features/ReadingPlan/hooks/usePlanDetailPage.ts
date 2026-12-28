@@ -1,5 +1,6 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/components/languages/languageProvider";
@@ -8,7 +9,8 @@ import type { PlanDetail, PlanDetailDay } from "../types";
 
 
 export function usePlanDetailPage() {
-  const { planId } = useParams<{ planId: string }>();
+  const params = useRouteData();
+  const planId = params.get("planId") ?? undefined;
   const { toast } = useToast();
   const navigate = useNavigate();
   const { userInfo } = useAuth();

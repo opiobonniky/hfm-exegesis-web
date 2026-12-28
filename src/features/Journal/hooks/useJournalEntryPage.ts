@@ -1,3 +1,4 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import {
   useCallback,
   useEffect,
@@ -6,7 +7,7 @@ import {
   useState,
   type ChangeEventHandler,
 } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import type { Translations } from "@/components/languages/type";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useActiveBible } from "@/services/activeBible";
@@ -135,8 +136,8 @@ function getInitialEntry(
 
 export function useJournalEntryPage() {
   const navigate = useNavigate();
-  const { entryId } = useParams<{ entryId: string }>();
-  const [searchParams] = useSearchParams();
+  const searchParams = useRouteData();
+  const entryId = searchParams.get("entryId") ?? undefined;
   const { t, isRtl } = useLanguage();
   const { toast } = useToast();
   const { userInfo } = useAuth();

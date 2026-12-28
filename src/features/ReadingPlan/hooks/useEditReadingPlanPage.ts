@@ -1,6 +1,7 @@
+import { useRouteData } from "@/hooks/useRouteData";
 // useEditReadingPlanPage — comprehensive hook for EditReadingPlan
 import { useState, useCallback, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useReadingPlanApi } from "../services/index";
 import type { DayAssignment, PlanMeta, QuizQuestion } from "../types";
@@ -8,7 +9,8 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 
 export function useEditReadingPlanPage() {
   const navigate = useNavigate();
-  const { planId } = useParams();
+  const params = useRouteData();
+  const planId = params.get("planId") ?? undefined;
   const { toast } = useToast();
   const api = useReadingPlanApi();
   const [loading, setLoading] = useState(true);

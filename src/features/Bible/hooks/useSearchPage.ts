@@ -1,5 +1,6 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useSearch, MIN_QUERY_LENGTH } from "@/hooks/useSearch";
 import { routes } from "@/components/Routes/routes";
@@ -13,7 +14,7 @@ import type { SearchResult } from "@/services/searchApi";
 export function useSearchPage() {
   const { lang, isRtl } = useLanguage();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const params = useRouteData();
   const { hasAccess } = useSubscription();
   const version = useSearchTranslation(lang, params.get("translation"));
   const search = useSearch(version.translation);
@@ -47,8 +48,8 @@ export function useSearchPage() {
   const handleAddNote = useCallback((item: SearchResult) => openPassage(item, "note"), [openPassage]);
   const handleStudy = useCallback((item: SearchResult) => {
     if (!hasAccess("legacy_sower")) { navigate(routes.sower.path); return; }
-    const query = new URLSearchParams({ book: item.book_name, chapter: String(item.chapter), verseStart: String(item.verse), verseEnd: String(item.verse), requestedStage: "look", translation: version.translation || "" });
-    navigate(`${routes.labFlow.path}?${query}`);
+    const study = { book: item.book_name, chapter: String(item.chapter), verseStart: String(item.verse), verseEnd: String(item.verse), requestedStage: "look", translation: version.translation || "" };
+    navigate(routes.labFlow.path, { state: study });
   }, [navigate, hasAccess, version.translation]);
   const handleInputChange = useCallback((text: string) => { setSearchContext(null); setQuery(text); }, [setQuery]);
   const handleHistoryTap = useCallback((text: string) => { setSearchContext(null); searchImmediate(text); }, [searchImmediate]);

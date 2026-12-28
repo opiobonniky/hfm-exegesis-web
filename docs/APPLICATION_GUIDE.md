@@ -52,10 +52,14 @@ Route families include:
 | Scripture | `/bible-books`, `/bible-chapters`, `/bible-reader`, `/book-overview` |
 | Personal verse data | `/highlights`, `/notes`, `/favorites`, `/history` |
 | Daily content | `/daily-verse`, `/daily-devotions`, `/user-daily-verse`, `/user-devotions` |
-| Plans | `/reading-plans`, `/reading-plan-detail/:planId`, `/my-reading-plans`, `/daily-reading/:planId/:day` |
-| Journal | `/journal`, `/journal/new`, `/journal/entry/:entryId`, `/journal/view/:entryId` |
+| Plans | `/reading-plans`, `/reading-plan-detail`, `/my-reading-plans`, `/daily-reading` |
+| Journal | `/journal`, `/journal/new`, `/journal/entry`, `/journal/view` |
 | Study | `/search`, `/study-bible`, `/bible-study`, `/lab-home`, Lab flow/review routes |
 | Settings and operations | Settings/profile, subscription, support and admin route definitions |
+
+Pass record IDs and form prefill through React Router state, for example
+`navigate("/journal/view", { state: { entryId } })`. A copied detail URL
+does not include the selection. Old bookmarks redirect to the clean paths.
 
 Paths are navigation references, not promises of public access. Actual route
 metadata and backend middleware determine access.

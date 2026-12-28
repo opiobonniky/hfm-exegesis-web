@@ -76,6 +76,12 @@ export default function OnboardingPage() {
             <header className="mb-7">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <p className="text-xs font-bold tabular-nums">{stepLabel}</p>
+                {!isAccount && p.isSignedIn && (
+                  <button type="button" disabled={p.busy} onClick={() => void a.deferLabSetup()}
+                    className="min-h-11 text-sm font-semibold text-primary hover:underline">
+                    {tt("Skip for now")}
+                  </button>
+                )}
                 {isAccount && (
                   <span className="text-[11px] text-muted-foreground">
                     {tt(ACCOUNT_STEP_LABELS[accountStep])}

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   post: vi.fn(), navigate: vi.fn(), toast: vi.fn(),
 }));
 vi.mock('react-router-dom', () => ({
-  useParams: () => mocks.params, useNavigate: () => mocks.navigate, useLocation: () => ({ state: mocks.state, key: mocks.locationKey }),
+  useNavigate: () => mocks.navigate, useLocation: () => ({ state: mocks.state ?? mocks.params, key: mocks.locationKey }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/components/languages/languageProvider', () => ({ useLanguage: () => ({ lang: 'en' }) }));

@@ -15,7 +15,7 @@ export function DashboardMainContent({ model }: Props) {
       {model.currentSession && (
         <StudySessionCard
           session={model.currentSession}
-          onPress={() => model.navigate(`${routes.labFlow.path}?sessionId=${model.currentSession.id}`)}
+          onPress={() => model.navigate(routes.labFlow.path, { state: { sessionId: model.currentSession.id } })}
         />
       )}
       <ReadingPlansSection

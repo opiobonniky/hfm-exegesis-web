@@ -22,7 +22,7 @@ export function JournalActionDialog({ action, onClose }: { action: JournalAction
   return <Dialog open={!!action} onOpenChange={open => { if (!open && !busy) onClose(); }}>
     <DialogContent onEscapeKeyDown={e => { if (busy) e.preventDefault(); }} onPointerDownOutside={e => { if (busy) e.preventDefault(); }}>
       <DialogHeader><DialogTitle className="flex items-center gap-2"><Icon className={`size-5 ${pdf ? "text-red-600 dark:text-red-400" : "text-primary"}`} />{tt(pdf ? "Download PDF" : "Share journal")}</DialogTitle>
-        <DialogDescription>{action?.entries.length === 1 ? action.entries[0].title || tt("Journal entry") : `${action?.entries.length || 0} ${tt("selected entries")}`}</DialogDescription>
+        <DialogDescription>{action?.entries.length === 1 ? action.entries[0].title || tt("Untitled Reflection") : `${action?.entries.length || 0} ${tt("selected entries")}`}</DialogDescription>
       </DialogHeader>
       <p className="text-sm text-muted-foreground">{tt(pdf ? "Download your selected journal entries as a PDF." : "Share journal text through another app, or copy it when sharing is unavailable. This does not publish your entries.")}</p>
       <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>{tt("Cancel")}</Button><Button disabled={busy || !action?.entries.length} onClick={run} className={pdf ? "gap-2 bg-red-600 text-white hover:bg-red-700" : "gap-2"}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Icon className="size-4" />}{tt(pdf ? "PDF" : "Share")}</Button></DialogFooter>

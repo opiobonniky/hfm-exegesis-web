@@ -19,9 +19,11 @@ export const ttsService = {
     }
   },
 
-  getVoices: async (): Promise<TTSVoice[]> => {
+  getVoices: async (language?: string): Promise<TTSVoice[]> => {
     try {
-      const response = await api.get("/tts/voices");
+      const response = language
+        ? await api.get("/tts/voices", { params: { language } })
+        : await api.get("/tts/voices");
 
       
       if (response.data.returnCode === 200 && response.data.returnData) {

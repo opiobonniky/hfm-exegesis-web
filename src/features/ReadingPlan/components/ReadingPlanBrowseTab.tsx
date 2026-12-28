@@ -1,3 +1,4 @@
+import type { NavigateFunction } from "react-router-dom";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { BrowsePlanCard } from "./BrowsePlanCard";
 import type { ReadingPlan } from "../types";
@@ -8,7 +9,7 @@ interface Props {
   activePlans: ReadingPlan[];
   userProgress: any[];
   getCompletedDays: (pr: any) => number[];
-  navigate: (path: string) => void;
+  navigate: NavigateFunction;
   setPendingPlan: (p: ReadingPlan | null) => void;
   setStartPlanModalVisible: (v: boolean) => void;
   isRtl: boolean;
@@ -37,7 +38,7 @@ export function ReadingPlanBrowseTab({
             isCompleted={isCompleted} done={done.length} pct={pct}
             onPress={() => {
               if (hasStarted) {
-                navigate(routes.readingPlanDetail.path.replace(":planId", plan.planId));
+                navigate(routes.readingPlanDetail.path, { state: { planId: plan.planId } });
               } else {
                 setPendingPlan(plan);
                 setStartPlanModalVisible(true);

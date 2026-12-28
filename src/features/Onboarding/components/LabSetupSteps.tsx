@@ -389,14 +389,6 @@ export function LabSetupSteps({ model }: { model: OnboardingPageModel }) {
           <ArrowLeft className="me-2 size-4 rtl:rotate-180" />
           {tt("Back")}
         </Button>
-        <button
-          type="button"
-          disabled={p.busy}
-          onClick={() => void a.deferLabSetup()}
-          className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-primary"
-        >
-          {tt("Not now")}
-        </button>
       </div>
     </div>
   );

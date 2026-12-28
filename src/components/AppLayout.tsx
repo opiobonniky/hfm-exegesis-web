@@ -15,30 +15,8 @@ import { APP_NAME } from '@/lib/branding';
 import { AdminDashboardSearch } from '@/features/Admin/components/AdminDashboardSearch';
 import { usePlanInvitations } from '@/features/Subscription/hooks/usePlanInvitations';
 
-/**
- * Try to match the current pathname to a route config and return its title.
- * Handles both exact matches and parameterized routes (e.g. /journal/entry/:entryId).
- */
 function matchRouteTitle(pathname: string): string | null {
-  // 1. Exact match first (fast path)
-  for (const config of Object.values(routes)) {
-    if (config.path === pathname && config.title) {
-      return config.title;
-    }
-  }
-
-  // 2. Parameterized routes — match by static prefix
-  for (const config of Object.values(routes)) {
-    if (!config.path || !config.title) continue;
-    const colonIdx = config.path.indexOf(':');
-    if (colonIdx === -1) continue;
-    const prefix = config.path.slice(0, colonIdx);
-    if (pathname.startsWith(prefix)) {
-      return config.title;
-    }
-  }
-
-  return null;
+  return Object.values(routes).find(route => route.path === pathname)?.title ?? null;
 }
 
 export function AppLayout({ children }: { children?: ReactNode }) {

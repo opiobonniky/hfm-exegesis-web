@@ -26,7 +26,7 @@ export function JournalEntryTitleField({ t, title, onChange }: JournalEntryTitle
       <div className={LABEL_CLASS_NAME}>{t.journal.titleOptional || tt("Title (optional)")}</div>
       <Input
         aria-label={t.journal.titleOptional || tt("Title (optional)")}
-        placeholder={t.journal.titlePlaceholder || tt("Give your entry a title...")}
+        placeholder={t.journal.titlePlaceholder || tt("Give your reflection a title...")}
         value={title}
         onChange={onChange}
         className={INPUT_CLASS_NAME}
@@ -137,7 +137,7 @@ export function JournalEntryCoreForm({
   onMoodChange,
 }: JournalEntryCoreFormProps) {
   return (
-    <FormCard title={t.journal.journalEntry || tt("Journal Entry")} icon={BookOpen}>
+    <FormCard title={t.journal.journalEntry || tt("Journal Reflection")} icon={BookOpen}>
       <div className="space-y-4">
         <JournalEntryTitleField t={t} title={title} onChange={onTitleChange} />
         <JournalEntryContentField

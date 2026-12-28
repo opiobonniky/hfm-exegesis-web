@@ -1,13 +1,15 @@
+import { useRouteData } from "@/hooks/useRouteData";
 // useAdminReadingPlanDetail — fetch a single reading plan for admin
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { adminApi } from "../services/adminApi";
 import type { ReadingPlanAdminDetail } from "../types";
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 export function useAdminReadingPlanDetail() {
-  const { planId } = useParams<{ planId: string }>();
+  const params = useRouteData();
+  const planId = params.get("planId") ?? undefined;
   const navigate = useNavigate();
   const { toast } = useToast();
   const [item, setItem] = useState<ReadingPlanAdminDetail | null>(null);

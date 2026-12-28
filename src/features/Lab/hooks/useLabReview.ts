@@ -1,14 +1,14 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useLabSession } from "../services/get-session";
 
 export function useLabReview() {
   const navigate = useNavigate(); 
   const { getLabSession } = useLabSession();
   
-  const [searchParams] = useSearchParams();
-  const { sessionId: pathSessionId } = useParams();
-  const sessionId = pathSessionId ?? searchParams.get("sessionId");
+  const params = useRouteData();
+  const sessionId = params.get("sessionId");
   const [session, setSession] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

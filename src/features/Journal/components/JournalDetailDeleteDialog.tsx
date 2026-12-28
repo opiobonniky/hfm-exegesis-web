@@ -16,7 +16,7 @@ export default function JournalDetailDeleteDialog(props: JournalDetailDeleteDial
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="rounded-2xl border-border dark:border-stone-800">
-        <DialogHeader><DialogTitle>{tt("Delete Entry")}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{tt("Delete Reflection")}</DialogTitle></DialogHeader>
         <div className="text-sm text-muted-foreground dark:text-muted-foreground/70">{tt("This cannot be undone.")}</div>
         {props.title && <div className="text-sm font-medium text-foreground dark:text-stone-200">&ldquo;{props.title}&rdquo;</div>}
         <DialogFooter className="gap-2">

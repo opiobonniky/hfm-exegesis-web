@@ -101,7 +101,7 @@ export function useDailyDevotionsPage() {
   }, []);
   const openDetail = useCallback(async (item: DailyDevotionCardItem) => {
     const devotion = await loadDevotion(item.id);
-    if (devotion) navigate(`/daily-devotion-detail?devotion=${encodeURIComponent(JSON.stringify(devotion))}`);
+    if (devotion) navigate("/daily-devotion-detail", { state: { devotion } });
   }, [navigate, loadDevotion]);
   // ── Preset date ranges ──
   const toYMD = (d: Date) => d.toISOString().split("T")[0];

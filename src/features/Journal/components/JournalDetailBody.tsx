@@ -7,6 +7,8 @@ import JournalDetailReflectionList from "./JournalDetailReflectionList";
 import JournalDetailTagsBlock from "./JournalDetailTagsBlock";
 import JournalDetailTimestamps from "./JournalDetailTimestamps";
 import JournalDetailTitleBlock from "./JournalDetailTitleBlock";
+import JournalListen from "./JournalListen";
+import { useLanguage } from "@/components/languages/languageProvider";
 
 export interface JournalDetailBodyProps {
   entry: JournalDetailEntry;
@@ -20,16 +22,20 @@ export interface JournalDetailBodyProps {
 }
 
 export default function JournalDetailBody(props: JournalDetailBodyProps) {
+  const { lang } = useLanguage();
+  const { bookName, chapter, verseNumber } = props.entry;
+  const reference = bookName ? [bookName, [chapter, verseNumber].filter(Boolean).join(":")].filter(Boolean).join(" ") : "";
   const categoryLabel = props.t.journal[props.category.labelKey as keyof Translations["journal"]] || props.category.label;
   return (
-    <main className="max-w-2xl mx-auto px-5 py-8 sm:py-12">
+    <article className="max-w-[720px] mx-auto px-5 py-8 [overflow-wrap:anywhere]">
       <JournalDetailMetaRow category={props.category} categoryLabel={categoryLabel} mood={props.mood} createdOn={props.entry.createdOn} formatDate={props.formatDate} />
-      <JournalDetailTitleBlock title={props.entry.title} bookName={props.entry.bookName} chapter={props.entry.chapter} verseNumber={props.entry.verseNumber} />
+      <JournalDetailTitleBlock title={props.entry.title} reference={reference} />
+      <JournalListen key={`${props.entry.id}:${lang}`} language={lang} entry={props.entry} reference={reference} sections={props.reflectionSections} />
       <JournalDetailContentBlock content={props.entry.content} />
       <JournalDetailReflectionList sections={props.reflectionSections} />
       <JournalDetailTagsBlock tags={props.tags} />
       <JournalDetailLeafDivider />
       <JournalDetailTimestamps createdOn={props.entry.createdOn} updatedOn={props.entry.updatedOn} formatDate={props.formatDateShort} />
-    </main>
+    </article>
   );
 }

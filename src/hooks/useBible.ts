@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useRouteData } from "./useRouteData";
 import { sendPostRequest, TOKEN_KEY } from "@/services/api";
 
 export interface Highlight {
@@ -41,7 +42,9 @@ export const HIGHLIGHT_COLORS = [
 ];
 
 export function useBible() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParams = useRouteData();
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
 
   const initialBook = searchParams.get("book") || "Genesis";
   const initialChapter = parseInt(searchParams.get("chapter") || "1", 10);
@@ -189,17 +192,13 @@ export function useBible() {
     bbe: () => import("@/assets/bibleVersion/json/verses-bbe.json"),
   };
 
-  const updateUrlParams = useCallback(() => {
-    setSearchParams({
-      book: currentBook,
-      chapter: currentChapter.toString(),
-      version: versionId,
-    });
-  }, [currentBook, currentChapter, versionId, setSearchParams]);
-
   useEffect(() => {
-    updateUrlParams();
-  }, [currentBook, currentChapter, versionId]);
+    if (state?.book === currentBook && state?.chapter === currentChapter && state?.version === versionId) return;
+    navigate(pathname, {
+      replace: true,
+      state: { ...state, book: currentBook, chapter: currentChapter, version: versionId },
+    });
+  }, [currentBook, currentChapter, versionId, navigate, pathname, state]);
 
   const loadChapter = useCallback(async () => {
     setLoading(true);

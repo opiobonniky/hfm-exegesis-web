@@ -21,9 +21,9 @@ import {
 import { findStudy, READY_STUDIES } from "../data";
 import type { ReadyStudy } from "../types";
 import {
+  beginVerifiedSetup,
   completeOnboarding,
   getOnboardingReminderDraft,
-  getPostAuthDestination,
   hasCompletedOnboarding,
   LAB_SETUP_PAUSE_MS,
   loadOnboardingState,
@@ -147,14 +147,14 @@ export function useOnboarding() {
       }
 
       let next = restored;
-      if (fresh && !restored.accountStarted) {
+      if (!owner.token && (fresh || restored.currentScreen !== "join" || restored.completed)) {
         next = {
           ...DEFAULT_ONBOARDING_STATE,
           accountStarted: true,
           registrationStep: "details",
         };
       }
-      if (!owner.token && verificationEmail) {
+      if (!owner.token && verificationEmail && !fresh) {
         const matches = restored.email.toLowerCase() === verificationEmail;
         next = {
           ...next,
@@ -188,11 +188,25 @@ export function useOnboarding() {
       if (!owner.token && next.currentScreen === "join" && !next.registrationStep) {
         next = { ...next, registrationStep: "details" };
       }
+      if (!owner.token && next.registrationStep === "verify" && next.email) {
+        // A deleted signup can leave a verification draft on another device.
+        const result = await sendPostRequest<{ available: boolean }>(
+          "auth", "check-email-availability", { email: next.email }, { timeout: 4000 },
+        ).catch(() => null);
+        if (!active) return;
+        if (result?.returnCode === 200 && result.returnData?.available === true) {
+          if (next.photoType) void saveProfilePhotoDraft(next.email, null);
+          next = { ...DEFAULT_ONBOARDING_STATE, accountStarted: true, registrationStep: "details" };
+        }
+      }
       const savedPhoto = !owner.token && next.photoType && next.email
         ? await loadProfilePhotoDraft(next.email)
         : null;
       if (!active) return;
       if (next !== restored) saveOnboardingState(next, owner);
+      if (fresh && !owner.token) {
+        navigateRef.current(invite ? `/onboarding?${new URLSearchParams({ invite })}` : routes.onboarding.path, { replace: true });
+      }
       setPhoto(savedPhoto);
       setState(next);
       setReady(true);
@@ -201,7 +215,7 @@ export function useOnboarding() {
     return () => {
       active = false;
     };
-  }, [freshEntry, invite, requestedScreen, verificationEmail]);
+  }, [account.id, account.token, freshEntry, invite, requestedScreen, verificationEmail]);
 
   useEffect(() => {
     if (!account.token) return;
@@ -383,7 +397,7 @@ export function useOnboarding() {
         email: state.email.trim().toLowerCase(),
         code,
       });
-      if (response.returnCode !== 200 || !response.returnData?.token) {
+      if (response.returnCode !== 200 || !response.returnData?.token || !response.returnData.id) {
         throw new Error(response.returnMessage || "Verification failed");
       }
       const info = {
@@ -392,19 +406,7 @@ export function useOnboarding() {
         email: String(response.returnData.email || state.email),
       } as Parameters<typeof setUserInfo>[0];
       setCode("");
-      const owner = loadOnboardingState(info);
       const { verificationOnly } = state;
-      if (!verificationOnly) {
-        saveOnboardingState({
-          ...owner,
-          accountStarted: true,
-          currentScreen: owner.currentScreen === "join" ? "method" : owner.currentScreen,
-          registrationStep: null,
-          verificationOnly: false,
-          photoType: null,
-          email: info.email || state.email,
-        }, info);
-      }
       let verifiedInfo = info;
       if (photo && !state.verificationOnly) {
         try {
@@ -426,10 +428,10 @@ export function useOnboarding() {
       if (!verificationOnly || state.email === loadOnboardingState().email) {
         saveOnboardingState(DEFAULT_ONBOARDING_STATE);
       }
-      const destination = !invite && verificationOnly ? await getPostAuthDestination(info) : "onboarding";
+      const draft = beginVerifiedSetup(info);
       setUserInfo(verifiedInfo);
-      navigate(invite ? planInvitePath(invite)
-        : destination === "onboarding" ? routes.onboarding.path : routes.landing.path, { replace: true });
+      setState(draft);
+      navigate(invite ? planInvitePath(invite) : routes.onboarding.path, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");
     } finally {
@@ -535,17 +537,17 @@ export function useOnboarding() {
   }, []);
 
   const deferLabSetup = useCallback(async () => {
-    if (!account.id || !account.token || busyRef.current) return;
+    if (!account.id || !account.token || busyRef.current || state.currentScreen === "join" || state.completed) return;
     busyRef.current = true;
     setBusy(true);
     try {
-      await update({ labDeferredUntil: Date.now() + LAB_SETUP_PAUSE_MS }, account);
+      await update({ accountStarted: true, email: account.email, labDeferredUntil: Date.now() + LAB_SETUP_PAUSE_MS }, account);
       navigate(routes.userDashboard.path, { replace: true });
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [account, navigate, update]);
+  }, [account, navigate, state.currentScreen, state.completed, update]);
 
   const selectedStudy = useMemo(() => {
     const study = findStudy(studies, state.studyId);
@@ -603,16 +605,16 @@ export function useOnboarding() {
         await saveOnboardingReminderPreference(account, reminder);
       }
       completeOnboarding({ ...state, email: account.email || state.email }, session.id, account);
-      const params = new URLSearchParams({
+      const study = {
         sessionId: session.id,
         book: selectedPassage.bookName,
         chapter: String(selectedPassage.chapter),
         verseStart: String(selectedPassage.verseStart),
         verseEnd: String(selectedPassage.verseEnd),
         stage: "look",
-      });
+      };
       if (accountRef.current.token === account.token) {
-        navigate(`${routes.labFlow.path}?${params.toString()}`, { replace: true });
+        navigate(routes.labFlow.path, { replace: true, state: study });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start your first study");

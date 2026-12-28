@@ -1,3 +1,4 @@
+import type { NavigateFunction } from "react-router-dom";
 import { ArrowLeft, BookOpen, Calendar, CheckCircle2, Clock, Flame, Layers, Eye, Pencil, Play, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GlassCard, Ring, StatusBadge } from "./PlanDetailUI";
@@ -15,7 +16,7 @@ interface PlanDetailHeaderProps {
   lang: string;
   activeTab: Tab;
   setActiveTab: Dispatch<SetStateAction<Tab>>;
-  navigate: (to: string | number) => void;
+  navigate: NavigateFunction;
   t: any;
   pct: number;
   displayQuizAccuracy: number;
@@ -81,7 +82,7 @@ export function PlanDetailHeader({
               onClick={() => {
                 const currentPlanId = plan.planId ?? plan.plan_id;
                 if (currentPlanId) {
-                  navigate(routes.editReadingPlan.path.replace(":planId", currentPlanId));
+                  navigate(routes.editReadingPlan.path, { state: { planId: currentPlanId } });
                 }
               }}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-violet-200 bg-violet-50 text-violet-700 text-sm font-semibold hover:bg-violet-100 transition-colors"
@@ -92,7 +93,7 @@ export function PlanDetailHeader({
               <button
                 onClick={() => {
                   const nextDay = plan.completed_days_count + 1;
-                  navigate(`/daily-reading?planId=${plan.plan_id}&day=${Math.min(nextDay, plan.total_days)}` as any);
+                  navigate(routes.dailyReading.path, { state: { planId: plan.plan_id, day: Math.min(nextDay, plan.total_days) } });
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold hover:from-violet-700 hover:to-indigo-700 transition-all shadow-md shadow-violet-600/20"
               >

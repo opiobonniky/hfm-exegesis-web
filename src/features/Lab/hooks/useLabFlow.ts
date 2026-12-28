@@ -1,5 +1,5 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useState, useCallback, useRef, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   startSession,
@@ -15,7 +15,7 @@ const isProcessStage = (value: string | null): value is LabProcessStage =>
   Boolean(value && STAGE_ORDER.includes(value as LabProcessStage));
 
 export function useLabFlow() {
-  const [searchParams] = useSearchParams();
+  const searchParams = useRouteData();
   const { userInfo } = useAuth();
 
   const initialBook = searchParams.get("book") || "";

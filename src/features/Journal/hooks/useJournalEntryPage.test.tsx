@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useJournalEntryPage } from "./useJournalEntryPage";
 
 const mocks = vi.hoisted(() => ({ post: vi.fn(), toast: vi.fn(), entryId: "new", user: { id: "reader" }, params: new URLSearchParams() }));
-vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn(), useParams: () => ({ entryId: mocks.entryId }), useSearchParams: () => [mocks.params] }));
+vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn(), useLocation: () => ({ state: mocks.entryId === "new" ? Object.fromEntries(mocks.params) : { entryId: mocks.entryId } }) }));
 vi.mock("@/services/api", () => ({ sendPostRequest: mocks.post }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ userInfo: mocks.user }) }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));

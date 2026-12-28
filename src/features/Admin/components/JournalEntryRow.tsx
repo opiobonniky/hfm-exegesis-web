@@ -39,7 +39,7 @@ export function JournalEntryRow({
           {entry.title || tt("Untitled")}
         </div>
         <div className="mt-1 truncate text-xs text-muted-foreground">
-          {entry.bookName ? `${entry.bookName} ${entry.chapter || ""}` : entry.category || tt("Journal entry")}
+          {entry.bookName ? `${entry.bookName} ${entry.chapter || ""}` : entry.category || tt("Reflection")}
         </div>
         </button>
       </td>

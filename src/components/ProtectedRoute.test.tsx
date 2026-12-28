@@ -19,7 +19,7 @@ function visit(path: string) {
     <Route element={<ProtectedRoute />}><Route path={path.split("?")[0]} element={<p>Allowed</p>} /></Route>
   </Routes></MemoryRouter>);
 }
-it.each(['/add-daily-verse', '/admin/users/123', '/edit-reading-plan/123'])('blocks ordinary users from %s', path => {
+it.each(['/add-daily-verse', '/admin/users/detail', '/edit-reading-plan'])('blocks ordinary users from %s', path => {
   Object.assign(auth, { isAuthenticated: true, isGuest: false, userInfo: { userRole: 0 } });
   visit(path); expect(screen.getByText('Blocked')).toBeInTheDocument();
 });

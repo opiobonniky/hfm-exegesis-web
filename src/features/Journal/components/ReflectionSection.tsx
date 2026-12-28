@@ -14,11 +14,11 @@ export function ReflectionSection({ icon: Icon, label, subtitle, content, iconCo
           <Icon className={cn("w-5 h-5", iconColor)} />
         </div>
         <div>
-          <h3 className="text-base font-bold text-foreground dark:text-stone-200 leading-tight">{label}</h3>
-          {subtitle && <p className="text-[11px] text-muted-foreground/70 dark:text-muted-foreground mt-0.5">{subtitle}</p>}
+          <h3 className="text-[16px] font-bold text-foreground dark:text-stone-200 leading-tight">{label}</h3>
+          {subtitle && <p className="text-[13px] text-muted-foreground dark:text-muted-foreground mt-0.5">{subtitle}</p>}
         </div>
       </div>
-      <div className="text-sm sm:text-base leading-[1.9] text-foreground/80 dark:text-muted-foreground/50" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
+      <div className="text-[17px] leading-[1.8] text-foreground/90" style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}>
         {content.split("\n").filter(Boolean).map((p, i) => <p key={i} className={i > 0 ? "mt-4" : ""}>{p}</p>)}
       </div>
     </div>

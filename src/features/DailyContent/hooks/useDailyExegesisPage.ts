@@ -65,7 +65,7 @@ export function useDailyExegesisPage() {
   }, [passage, navigate]);
 
   const saveToLedger = useCallback(() => {
-    const params = new URLSearchParams({
+    const state = {
       title: item.title,
       reflection: [item.introduction, item.contextSummary, item.teachingBody]
         .filter(Boolean)
@@ -76,13 +76,11 @@ export function useDailyExegesisPage() {
       passage: item.passageReference,
       source: "daily-exegesis",
       date: item.displayDate,
-    });
-    if (passage) {
-      params.set("book", passage.bookName);
-      params.set("chapter", String(passage.chapter));
-      params.set("verse", String(passage.verseNumber));
-    }
-    navigate(`/journal/new?${params.toString()}`);
+      book: passage?.bookName,
+      chapter: passage?.chapter,
+      verse: passage?.verseNumber,
+    };
+    navigate("/journal/new", { state });
   }, [item, passage, navigate]);
 
   const selectSeriesItem = useCallback((selected: DailyExegesisFull) => {

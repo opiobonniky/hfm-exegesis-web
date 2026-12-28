@@ -1,6 +1,7 @@
 import { getPasswordError } from "@/lib/passwordPolicy";
 import { sendPostRequest } from "@/services/api";
 import type { UserInfo } from "@/contexts/AuthContext";
+import { beginVerifiedSetup } from "@/features/Onboarding/services/onboardingService";
 
 export const REGISTRATION_STEPS = ["Your profile", "Account details", "Secure account", "Verify email"];
 export const passwordRequirements = [
@@ -36,6 +37,7 @@ export function readProfilePhoto(file: File): Promise<string> {
 // Authentication must be established before this protected upload. A photo
 // failure never rolls back an otherwise successful registration.
 export async function finishRegistration(info: UserInfo, photo: string | null, setUserInfo: (user: UserInfo) => void, onPhotoError: () => void) {
+  if (info.id && info.token && info.userRole !== 1) beginVerifiedSetup(info);
   setUserInfo(info);
   if (!photo) return;
   try {

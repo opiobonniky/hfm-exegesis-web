@@ -250,7 +250,7 @@ const routeConfigs = {
   },
   editReadingPlan: {
     adminOnly: true,
-    path: "/edit-reading-plan/:planId",
+    path: "/edit-reading-plan",
     component: EditReadingPlan,
     isProtected: true,
     requiresLayout: true,
@@ -266,7 +266,7 @@ const routeConfigs = {
   },
   editVerseExplanation: {
     adminOnly: true,
-    path: "/admin/edit-verse-explanation/:bookName/:chapter/:verseNumber",
+    path: "/admin/edit-verse-explanation",
     component: AddExplanation,
     isProtected: true,
     requiresLayout: true,
@@ -276,7 +276,7 @@ const routeConfigs = {
 
   readingPlanDetail: {
     adminOnly: true,
-    path: "/reading-plan-detail/:planId",
+    path: "/reading-plan-detail",
     component: PlanDetail,
     isProtected: true,
     requiresLayout: true,
@@ -350,7 +350,7 @@ const routeConfigs = {
     title: tt("My Reading Plans"),
   },
   dailyReading: {
-    path: "/daily-reading/:planId/:day",
+    path: "/daily-reading",
     component: DailyReading,
     isProtected: true,
     requiresLayout: true,
@@ -406,25 +406,25 @@ const routeConfigs = {
     title: tt("My Journal"),
   },
   journalEntry: {
-    path: "/journal/entry/:entryId",
+    path: "/journal/entry",
     component: JournalEntry,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Journal Entry"),
+    title: tt("Edit Journal Reflection"),
   },
   journalDetail: {
-    path: "/journal/view/:entryId",
+    path: "/journal/view",
     component: JournalDetail,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Journal Entry"),
+    title: tt("Journal Reflection"),
   },
   newJournalEntry: {
     path: "/journal/new",
     component: JournalEntry,
     isProtected: true,
     requiresLayout: true,
-    title: tt("New Journal Entry"),
+    title: tt("New Journal Reflection"),
   },
   search: {
     allowGuest: true,
@@ -456,27 +456,11 @@ const routeConfigs = {
     title: tt("Exegesis Lab"),
   },
   labReview: {
-    path: "/lab-review/:sessionId",
+    path: "/lab-review",
     component: LabReview,
     isProtected: true,
     requiresLayout: true,
     title: tt("Study Review"),
-  },
-  // Backwards-compat alias for BibleStudy accessed from bible reader
-  // Backwards-compat alias for BibleStudy accessed from bible reader
-  bibleStudyDirect: {
-    path: "/bible-study/:bookName/:chapter/:verseStart",
-    component: BibleStudyFlow,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Bible Study"),
-  },
-  bibleStudyDirectRange: {
-    path: "/bible-study/:bookName/:chapter/:verseStart/:verseEnd",
-    component: BibleStudyFlow,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Bible Study"),
   },
   adminDashboard: {
     path: "/admin",
@@ -503,7 +487,7 @@ const routeConfigs = {
   },
   editStudyWord: {
     adminOnly: true,
-    path: "/admin/study-tools/words/:strongsId/edit",
+    path: "/admin/study-tools/words/edit",
     component: AddStudyWord,
     isProtected: true,
     requiresLayout: true,
@@ -552,15 +536,8 @@ const routeConfigs = {
     requiresLayout: true,
     title: tt("Book Prologue"),
   },
-  legacyEditBookPrologue: {
-    path: "/admin/edit-book-prologue/:bookName",
-    component: BookPrologueEditorRedirect,
-    isProtected: true,
-    requiresLayout: true,
-    title: tt("Book Prologue"),
-  },
   bookPrologueDetail: {
-    path: "/admin/book-prologues/:bookName",
+    path: "/admin/book-prologues/detail",
     component: BookPrologueDetail,
     isProtected: true,
     requiresLayout: true,
@@ -638,7 +615,7 @@ const routeConfigs = {
     component: JournalEntryAdminDetail,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Journal Entry Detail"),
+    title: tt("Journal Reflection"),
   },
   adminDeletedUsers: {
     path: '/admin/deleted-users',
@@ -657,7 +634,7 @@ const routeConfigs = {
     title: tt("User Management"),
   },
   adminUserDetail: {
-    path: "/admin/users/:userId",
+    path: "/admin/users/detail",
     component: AdminUserDetail,
     isProtected: true,
     requiresLayout: true,
@@ -671,7 +648,7 @@ const routeConfigs = {
     title: tt("Create User"),
   },
   adminReadingPlanDetail: {
-    path: "/admin/reading-plans/:planId",
+    path: "/admin/reading-plans/detail",
     component: AdminReadingPlanDetail,
     isProtected: true,
     requiresLayout: true,
@@ -893,22 +870,6 @@ export const getPublicLayoutRoutes = () =>
 // Helper function to get routes that require layout
 export const getLayoutRoutes = () =>
   Object.values(routes).filter((route) => route.requiresLayout);
-
-// Helper to generate path with params
-export const generatePath = (
-  key: keyof typeof routes,
-  params?: Record<string, string | number>,
-): string => {
-  let path = routes[key].path;
-
-  if (params) {
-    Object.entries(params).forEach(([param, value]) => {
-      path = path.replace(`:${param}`, String(value));
-    });
-  }
-
-  return path;
-};
 
 // Export route paths for easy navigation
 export const routePaths = Object.entries(routes).reduce(

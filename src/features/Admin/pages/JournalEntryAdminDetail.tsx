@@ -36,7 +36,7 @@ export default function JournalEntryAdminDetail() {
       <AdminDeleteDialog
         open={data.confirmDelete}
         onOpenChange={actions.setConfirmDelete}
-        title={tt("Delete Journal Entry")}
+        title={tt("Delete Reflection")}
         description={`Are you sure you want to delete "${data.item?.title ?? ""}"? This action cannot be undone.`}
         deleting={data.deleting}
         onConfirm={() => {

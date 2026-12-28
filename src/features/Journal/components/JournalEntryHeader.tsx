@@ -25,7 +25,7 @@ export function JournalEntryHeader({ navigate, t, saving, handleSave, setShowTem
             <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-stone-800 hover:bg-stone-700 text-white dark:bg-stone-200 dark:hover:bg-stone-300 dark:text-foreground transition-all disabled:opacity-50">
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <Save className="w-3.5 h-3.5" />
-              {saving ? (t.journal?.saving || tt("Saving...")) : (t.journal?.saveEntry || tt("Save Entry"))}
+              {saving ? (t.journal?.saving || tt("Saving...")) : (t.journal?.saveEntry || tt("Save Reflection"))}
             </button>
           </div>
         </div>

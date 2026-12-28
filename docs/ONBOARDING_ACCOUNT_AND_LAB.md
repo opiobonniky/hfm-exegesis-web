@@ -74,9 +74,9 @@ Terminology used here:
    start. Signing out no longer wipes completion caches; account switching
    cannot load another account's draft.
 
-7. **Deferral and reminder.** Rhythm offers "Not now" (`LAB_SETUP_PAUSE_MS` =
+7. **Deferral and reminder.** Every Lab step can be skipped after account verification (`LAB_SETUP_PAUSE_MS` =
    10 minutes). A mounted `LabSetupReminder` watches navigation/AppState and
-   prompts to resume after the pause, with a 15-second countdown
+   automatically resumes the saved step after the pause and a 15-second countdown
    (`LAB_SETUP_RESUME_MS`). It never prompts on Welcome, pathway help, reminder
    settings, Lab, or the study screen.
 
@@ -208,8 +208,8 @@ is React context plus feature hooks — there is no Redux/Zustand store.
   `UserDashboard`.
 - `src/components/Routes/routes.ts` — central route config (`isProtected`,
   `adminOnly`, `allowGuest`, layout flags). Lab routes are protected and not
-  guest-allowed: `/lab-home`, `/bible-study`, `/lab-review/:sessionId` and the
-  passage variants.
+  guest-allowed: `/lab-home`, `/bible-study`, `/lab-review`. Session IDs and
+  passage references travel in router state.
 - `src/components/ProtectedRoute.tsx` — guest/admin/forced-password guard.
 - `src/contexts/AuthContext.tsx`, `src/contexts/authContextStore.ts` —
   `AuthProvider` with `userInfo`, `isGuest`, `subscriptionTier`,
@@ -262,7 +262,7 @@ is React context plus feature hooks — there is no Redux/Zustand store.
    persisted, so completed setup can be reopened.
 5. Lab home uses unrouted session endpoints and inconsistent route names
    (`/lab/flow`, `/lab/review` vs. registered `/bible-study`,
-   `/lab-review/:sessionId`; E2E uses `/lab`, which is not registered).
+   `/lab-review`; E2E uses `/lab`, which is not registered).
 6. Stage counts/copy conflict; web must adopt the five-stage Lab contract.
 7. Lab/Ledger are gated by paid tier on web while the backend and RN contract
    make them free for signed-in accounts.
@@ -294,7 +294,7 @@ inventing a parallel journey. Keep account onboarding separate from
   in `src/components/Routes/routes.ts`, with a guard in
   `src/components/ProtectedRoute.tsx` that redirects unfinished drafts to their
   saved step and completed accounts away from it. Normalize the Lab routes to
-  the registered `/lab-home`, `/bible-study` and `/lab-review/:sessionId` names
+  the registered `/lab-home`, `/bible-study` and `/lab-review` names
   (and update `e2e/gating.spec.ts`, which still uses `/lab`).
 - Decide how guest access maps to the web app and which routes stay public
   (Bible reading) versus signed-in only (Lab, Ledger); reuse

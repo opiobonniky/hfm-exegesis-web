@@ -1,95 +1,88 @@
-import { useEffect, useRef } from "react";
-import { matchPath, useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/hooks/use-toast";
-import { ToastAction } from "@/components/ui/toast";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { routes } from "@/components/Routes/routes";
 import {
-  LAB_SETUP_RESUME_MS,
-  loadOnboardingState,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  LAB_SETUP_PAUSE_MS, LAB_SETUP_RESUME_MS, hasCompletedOnboarding,
+  loadOnboardingState, saveOnboardingState, shouldResumeOnboarding,
 } from "../services/onboardingService";
 
-/** Pages where a Lab-setup prompt would interrupt the flow it is asking for. */
-const EXCLUDED_PREFIXES = [
-  routes.onboarding.path,
-  routes.forceChangePassword.path,
-  routes.studyBible.path,
-  routes.labFlow.path,
-  routes.dictionary.path,
-];
+// Don't navigate away from an unfinished edit, an invitation or an active study.
+const excluded = new Set([
+  routes.onboarding.path, routes.forceChangePassword.path, routes.studyBible.path,
+  routes.labFlow.path, routes.dictionary.path, routes.labReview.path, routes.sower.path,
+  routes.newJournalEntry.path, routes.journalEntry.path, routes.support.path,
+  routes.extendedProfile.path, routes.deleteAccount.path,
+]);
 
-/**
- * A deferred Lab draft is resumed from an in-app reminder rather than by
- * blocking every protected page. Browser reminders remain opt-in separately.
- */
 export function LabSetupReminder() {
   const { userInfo } = useAuth();
-  const location = useLocation();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const shownRef = useRef<string | null>(null);
+  const [seconds, setSeconds] = useState<number | null>(null);
+  const [revision, setRevision] = useState(0);
+  const { id, token, email, userRole } = userInfo ?? {};
+  const account = { id, token, email };
+  const draft = loadOnboardingState(account);
+  const deadline = id && token && userRole !== 1 && !excluded.has(pathname) &&
+    shouldResumeOnboarding(draft, account) && !hasCompletedOnboarding(draft, account)
+    ? draft.labDeferredUntil : null;
+
+  const respond = useCallback((later: boolean) => {
+    setSeconds(null);
+    const owner = { id, token, email };
+    const latest = loadOnboardingState(owner);
+    if (!deadline || latest.labDeferredUntil !== deadline || hasCompletedOnboarding(latest, owner)) return;
+    saveOnboardingState({ ...latest, labDeferredUntil: later ? Date.now() + LAB_SETUP_PAUSE_MS : null }, owner);
+    if (!later) navigate(routes.onboarding.path);
+  }, [deadline, id, token, email, navigate]);
 
   useEffect(() => {
-    if (!userInfo?.id || !userInfo.token) return;
-    if (
-      EXCLUDED_PREFIXES.some((prefix) => location.pathname.startsWith(prefix)) ||
-      matchPath(routes.labReview.path, location.pathname)
-    ) {
-      return;
-    }
-
-    const account = {
-      id: userInfo.id,
-      email: userInfo.email,
-      token: userInfo.token,
+    setSeconds(null);
+    if (!deadline) return;
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      setSeconds(null);
+      if (document.hidden) return;
+      const resumeAt = Math.max(Date.now(), deadline) + LAB_SETUP_RESUME_MS;
+      const tick = () => {
+        const remaining = Math.ceil((resumeAt - Date.now()) / 1000);
+        if (remaining <= 0) return respond(false);
+        setSeconds(remaining);
+        timer = window.setTimeout(tick, 1000);
+      };
+      timer = window.setTimeout(tick, Math.max(0, deadline - Date.now()));
     };
-    const state = loadOnboardingState(account);
-    if (
-      !state.accountStarted ||
-      state.completed ||
-      state.labDeferredUntil == null
-    ) {
-      return;
-    }
-
-    const key = `${userInfo.id}:${state.labDeferredUntil}`;
-    if (shownRef.current === key) return;
-
-    const delay =
-      Math.max(0, state.labDeferredUntil - Date.now()) + LAB_SETUP_RESUME_MS;
-    let dismiss: (() => void) | undefined;
-    const timer = window.setTimeout(() => {
-      if (loadOnboardingState(account).labDeferredUntil !== state.labDeferredUntil) return;
-      shownRef.current = key;
-      dismiss = toast({
-        title: tt("Ready to finish Lab setup?"),
-        description: tt(
-          "Your choices are saved. Pick up where you left off.",
-        ),
-        action: (
-          <ToastAction
-            altText={tt("Resume Lab setup")}
-            onClick={() => navigate(routes.onboarding.path)}
-          >
-            {tt("Resume now")}
-          </ToastAction>
-        ),
-      }).dismiss;
-    }, delay);
-
+    const refresh = () => setRevision(value => value + 1);
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    window.addEventListener("storage", refresh);
     return () => {
       window.clearTimeout(timer);
-      dismiss?.();
+      document.removeEventListener("visibilitychange", schedule);
+      window.removeEventListener("storage", refresh);
     };
-  }, [
-    location.pathname,
-    navigate,
-    toast,
-    userInfo?.id,
-    userInfo?.email,
-    userInfo?.token,
-  ]);
+  }, [deadline, respond, revision]);
 
-  return null;
+  if (!deadline || seconds === null) return null;
+  return <AlertDialog open onOpenChange={open => { if (!open) respond(true); }}>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>{tt("Ready to finish Lab setup?")}</AlertDialogTitle>
+        <AlertDialogDescription>
+          {tt("Your choices are saved. Lab setup will resume in {time}.").replace("{time}", `0:${String(seconds).padStart(2, "0")}`)}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>{tt("Give me 10 more minutes")}</AlertDialogCancel>
+        <AlertDialogAction onClick={() => respond(false)}>{tt("Resume now")}</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>;
 }

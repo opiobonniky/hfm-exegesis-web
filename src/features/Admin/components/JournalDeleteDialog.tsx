@@ -29,7 +29,7 @@ export function JournalDeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{tt("Delete Journal Entry")}</DialogTitle>
+          <DialogTitle>{tt("Delete Reflection")}</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">{tt("Are you sure you want to delete this entry? This action cannot be undone.")}</p>
         {title && (

@@ -1,15 +1,11 @@
-import { useCallback, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fmtDate } from "../helpers/contentDetailHelpers";
-import { parseDailyExegesisParam } from "../services/daily-exegesis-detail-service";
+import type { DailyExegesisFull } from "../types";
 
 export function useDailyExegesisDetail() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const exegesis = useMemo(
-    () => parseDailyExegesisParam(params.get("exegesis")),
-    [params],
-  );
+  const exegesis: DailyExegesisFull | null = useLocation().state?.exegesis ?? null;
 
   const goBack = useCallback(() => navigate(-1), [navigate]);
   const openEdit = useCallback(() => {

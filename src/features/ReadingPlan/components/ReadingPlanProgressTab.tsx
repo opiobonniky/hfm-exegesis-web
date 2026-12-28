@@ -1,3 +1,4 @@
+import type { NavigateFunction } from "react-router-dom";
 import { BookOpen, Trophy, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/languages/languageProvider";
@@ -10,7 +11,7 @@ interface Props {
   myPlans: ReadingPlan[];
   progressMap: Record<string, any>;
   getCompletedDays: (pr: any) => number[];
-  navigate: (path: string) => void;
+  navigate: NavigateFunction;
   setActiveTab: (tab: Tab) => void;
   setPlanToRemove: (p: ReadingPlan | null) => void;
   setRemovePlanModalVisible: (v: boolean) => void;
@@ -54,8 +55,8 @@ export function ReadingPlanProgressTab({
     const isCompleted = !!progressMap[plan.planId]?.isCompleted;
     return {
       pct, done: done.length, streak, nextDay, lastDay, isCompleted,
-      onRead: () => navigate(routes.dailyReading.path.replace(":planId", plan.planId).replace(":day", String(isCompleted ? "1" : nextDay))),
-      onSummary: () => navigate(routes.readingPlanDetail.path.replace(":planId", plan.planId)),
+      onRead: () => navigate(routes.dailyReading.path, { state: { planId: plan.planId, day: isCompleted ? 1 : nextDay } }),
+      onSummary: () => navigate(routes.readingPlanDetail.path, { state: { planId: plan.planId } }),
       onRemove: () => { setPlanToRemove(plan); setRemovePlanModalVisible(true); },
     };
   };

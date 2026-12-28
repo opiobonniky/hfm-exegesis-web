@@ -37,7 +37,7 @@ export default function UserPlans() {
         <UserProgressTab
           userPlans={data.userPlans}
           t={data.t}
-          onContinue={(planId) => data.navigate(`/reading-plan/${planId}`)}
+          onContinue={(planId) => data.navigate("/reading-plan-detail", { state: { planId } })}
           onRemove={actions.setRemoveModal}
           onBrowse={() => actions.setActiveTab("browse")}
         />
@@ -50,7 +50,7 @@ export default function UserPlans() {
           t={data.t}
           onCatFilter={actions.setCatFilter}
           onStartPlan={actions.startPlan}
-          onViewDetail={(planId) => data.navigate(`/reading-plan/${planId}`)}
+          onViewDetail={(planId) => data.navigate("/reading-plan-detail", { state: { planId } })}
         />
       )}
 

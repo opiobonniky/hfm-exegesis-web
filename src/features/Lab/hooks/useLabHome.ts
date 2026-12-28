@@ -42,25 +42,21 @@ export function useLabHome() {
   }, []);
   const handleResumeStudy = useCallback(
     (sessionId: string) => {
-      navigate(`${routes.labFlow.path}?sessionId=${encodeURIComponent(sessionId)}`);
+      navigate(routes.labFlow.path, { state: { sessionId } });
     },
     [navigate],
   );
   const handleReviewStudy = useCallback(
     (sessionId: string) => {
       navigate(
-        routes.labReview.path.replace(":sessionId", encodeURIComponent(sessionId)),
+        routes.labReview.path, { state: { sessionId } },
       );
     },
     [navigate],
   );
   const handleNewStudy = useCallback(
     (book?: string, chapter?: number, verse?: number) => {
-      const params = new URLSearchParams();
-      if (book) params.set("book", book);
-      if (chapter) params.set("chapter", String(chapter));
-      if (verse) params.set("verseStart", String(verse));
-      navigate(`${routes.labFlow.path}?${params.toString()}`);
+      navigate(routes.labFlow.path, { state: { book, chapter, verseStart: verse } });
     },
     [navigate],
   );

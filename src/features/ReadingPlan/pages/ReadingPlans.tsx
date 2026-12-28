@@ -49,7 +49,7 @@ export default function ReadingPlans() {
               plans={data.plans}
               isRtl={data.isRtl}
               t={data.t}
-              onPress={(planId) => data.navigate(routes.readingPlanDetail.path.replace(":planId", planId))}
+              onPress={(planId) => data.navigate(routes.readingPlanDetail.path, { state: { planId } })}
               onDelete={actions.setDeleteTarget}
             />
             <ReadingPlanPagination

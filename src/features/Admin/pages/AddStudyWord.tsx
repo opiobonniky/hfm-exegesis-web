@@ -1,5 +1,6 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { StudyWordEditor } from '../components/StudyWordEditor';
 import { wordStudyApi } from '../services/studyToolsApi';
@@ -8,7 +9,8 @@ import { tt } from '@/components/languages/hardcodedTranslate';
 
 export default function AddStudyWord() {
   const navigate = useNavigate();
-  const { strongsId } = useParams<{ strongsId: string }>();
+  const params = useRouteData();
+  const strongsId = params.get("strongsId") ?? undefined;
   const [word, setWord] = useState<WordEntry | null>(null);
   const [loading, setLoading] = useState(Boolean(strongsId));
   const [error, setError] = useState('');

@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { beginVerifiedSetup } from "@/features/Onboarding/services/onboardingService";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest } from "@/services/api";
 import { routes } from "@/components/Routes/routes";
@@ -32,11 +33,12 @@ export function useVerifyAccountPage() {
     setError(""); setIsLoading(true);
     try {
       const res = await sendPostRequest("auth", "verify-account", { email: email.trim(), code });
-      if (res?.returnCode === 200) {
+      if (res?.returnCode === 200 && res.returnData?.token && res.returnData.id) {
         setSuccess(true);
-        if (res.returnData) setUserInfo(res.returnData);
+        beginVerifiedSetup(res.returnData);
+        setUserInfo(res.returnData);
         toast({ title: tt("Account verified!") });
-        navigate(invite ? planInvitePath(invite) : `${routes.onboarding.path}?new=1`, { replace: true });
+        navigate(invite ? planInvitePath(invite) : routes.onboarding.path, { replace: true });
       } else {
         setError(res?.returnMessage || "Invalid code");
       }

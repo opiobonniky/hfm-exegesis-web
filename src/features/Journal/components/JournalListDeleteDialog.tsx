@@ -16,7 +16,7 @@ export function JournalListDeleteDialog({ entry, deleting, onOpenChange, onClose
   return (
     <Dialog open={!!entry} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl border-border dark:border-stone-800">
-        <DialogHeader><DialogTitle className="text-foreground dark:text-stone-200">{tt("Delete Journal Entry")}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="text-foreground dark:text-stone-200">{tt("Delete Reflection")}</DialogTitle></DialogHeader>
         <div className="text-sm text-muted-foreground dark:text-muted-foreground/70">{tt("Are you sure you want to delete this entry? This action cannot be undone.")}</div>
         {entry?.title && <div className="text-sm font-medium text-foreground dark:text-stone-200">&ldquo;{entry.title}&rdquo;</div>}
         <DialogFooter>

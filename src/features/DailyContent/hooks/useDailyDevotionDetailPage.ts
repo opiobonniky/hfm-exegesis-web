@@ -1,19 +1,11 @@
 import { useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { fmtDate } from "../helpers/contentDetailHelpers";
 import type { DailyDevotionDetailData } from "../types";
 
 export function useDailyDevotionDetailPage() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-
-  let devotion: DailyDevotionDetailData | null = null;
-  try {
-    const devotionParam = params.get("devotion");
-    devotion = devotionParam ? JSON.parse(devotionParam) : null;
-  } catch {
-    devotion = null;
-  }
+  const devotion: DailyDevotionDetailData | null = useLocation().state?.devotion ?? null;
 
   const goBack = useCallback(() => navigate(-1), [navigate]);
   const editDevotion = useCallback(() => {

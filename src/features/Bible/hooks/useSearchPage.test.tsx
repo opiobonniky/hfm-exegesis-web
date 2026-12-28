@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(), params: "", allowed: true,
   immediate: vi.fn(), setQuery: vi.fn(),
 }));
-vi.mock("react-router-dom", () => ({ useNavigate: () => mocks.navigate, useSearchParams: () => [new URLSearchParams(mocks.params)] }));
+vi.mock("react-router-dom", () => ({ useNavigate: () => mocks.navigate, useLocation: () => ({ state: Object.fromEntries(new URLSearchParams(mocks.params)) }) }));
 vi.mock("@/components/Routes/routes", () => ({ routes: { bibleReader: { path: "/bible-reader" }, labFlow: { path: "/bible-study" }, sower: { path: "/sower" } } }));
 vi.mock("@/components/languages/languageProvider", () => ({ useLanguage: () => ({ lang: "en", isRtl: false }) }));
 vi.mock("@/hooks/useSubscription", () => ({ useSubscription: () => ({ hasAccess: () => mocks.allowed }) }));
@@ -17,7 +17,6 @@ vi.mock("@/hooks/useSearch", () => ({ MIN_QUERY_LENGTH: 3, useSearch: () => ({
   query: "", results: [], covenant: "all", loading: false, searchImmediate: mocks.immediate, setQuery: mocks.setQuery,
 }) }));
 const item: SearchResult = { book_number: 43, book_name: "John", chapter: 3, verse: 16, verse_text: "For God so loved" };
-function lastUrl() { return new URL(mocks.navigate.mock.calls.at(-1)![0], "https://example.test"); }
 
 describe("Bible search page wiring", () => {
   beforeEach(() => { vi.clearAllMocks(); mocks.params = ""; mocks.allowed = true; });
@@ -38,8 +37,9 @@ describe("Bible search page wiring", () => {
   it("preserves the study tier gate and single-verse Look stage", () => {
     const { result } = renderHook(() => useSearchPage());
     act(() => result.current.actions.handleStudy(item));
-    expect(lastUrl().searchParams.get("verseEnd")).toBe("16");
-    expect(lastUrl().searchParams.get("requestedStage")).toBe("look");
+    expect(mocks.navigate).toHaveBeenCalledWith("/bible-study", {
+      state: expect.objectContaining({ verseEnd: "16", requestedStage: "look" }),
+    });
     mocks.allowed = false;
     act(() => result.current.actions.handleStudy(item));
     expect(mocks.navigate).toHaveBeenLastCalledWith("/sower");

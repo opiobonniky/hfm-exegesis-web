@@ -186,7 +186,10 @@ interface CacheEntry {
   url: string;
 }
 
-export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
+export function useAudioPlayer(prose?: { opening?: string; language: string }): AudioPlayerState & AudioPlayerActions {
+  const continuous = !!prose;
+  const opening = prose?.opening;
+  const language = prose?.language;
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -266,7 +269,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
   // Load voices on mount
   useEffect(() => {
     ttsService
-      .getVoices()
+      .getVoices(language)
       .then((available) => {
         setVoices(available);
         const savedVoiceId = loadVoiceId();
@@ -283,9 +286,11 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
         setSelectedVoice(preferred || available[0] || null);
       })
       .catch(() => {});
-  }, []);
+  }, [language]);
 
+  const cacheGeneration = useRef(0);
   const clearAudioCache = useCallback(() => {
+    cacheGeneration.current++;
     const cache = audioCacheRef.current;
     cache.forEach((entry) => {
       entry.audio.pause();
@@ -312,7 +317,6 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
     }
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current.src = "";
       audioRef.current = null;
     }
     // Unblock the playback loop if a verse promise is still pending.
@@ -342,10 +346,12 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       const pending = pendingFetchRef.current.get(keyStr);
       if (pending) return pending;
 
+      const generation = cacheGeneration.current;
       const fetchPromise = (async (): Promise<HTMLAudioElement | null> => {
         try {
           const arrayBuffer = await new Promise<ArrayBuffer | null>((resolve) => {
             void runWithTtsConcurrency(async () => {
+              if (generation !== cacheGeneration.current) return resolve(null);
               try {
                 resolve(
                   await ttsService.speak(
@@ -359,7 +365,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
               }
             });
           });
-          if (!arrayBuffer) return null;
+          if (!arrayBuffer || generation !== cacheGeneration.current) return null;
           const blob = new Blob([arrayBuffer], { type: "audio/mpeg" });
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
@@ -391,7 +397,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
         } catch {
           return null;
         } finally {
-          pendingFetchRef.current.delete(keyStr);
+          if (generation === cacheGeneration.current) pendingFetchRef.current.delete(keyStr);
         }
       })();
 
@@ -400,6 +406,12 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
     },
     [],
   );
+
+  useEffect(() => {
+    if (opening && selectedVoice && ttsEnabled && !isReadingRef.current) {
+      void fetchVerseAudio(normalizeForSpeech(opening));
+    }
+  }, [opening, selectedVoice, ttsEnabled, fetchVerseAudio]);
 
   /**
    * Kick off background synthesis for upcoming verses so their audio is ready
@@ -410,13 +422,13 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
   const prefetchUpcoming = useCallback((fromIdx: number) => {
     if (!ttsEnabledRef.current) return;
     const verses = versesRef.current;
-    const end = Math.min(fromIdx + PREFETCH_AHEAD, verses.length);
+    const end = Math.min(fromIdx + (continuous ? 2 : PREFETCH_AHEAD), verses.length);
     for (let i = fromIdx; i < end; i++) {
       const text = verses[i]?.text && normalizeForSpeech(verses[i].text);
       if (!text) continue;
       void fetchVerseAudio(text);
     }
-  }, [fetchVerseAudio]);
+  }, [fetchVerseAudio, continuous]);
 
   // Web Speech API fallback
   const playWebSpeech = useCallback(
@@ -604,7 +616,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       // pause must abort it immediately.
       const isLastVerse = idx + 1 >= versesRef.current.length;
       if (
-        !wasRedirected &&
+        !continuous && !wasRedirected &&
         isReadingRef.current &&
         !isPausedRef.current &&
         repeatModeRef.current !== "one"
@@ -637,7 +649,7 @@ export function useAudioPlayer(): AudioPlayerState & AudioPlayerActions {
       setIsPaused(false);
       setIsBuffering(false);
     }
-  }, [playVerse]);
+  }, [playVerse, continuous]);
 
   // Always-fresh accessor so actions can (re)start the loop with the latest
   // closure (e.g. after a voice change recreated playVerse).

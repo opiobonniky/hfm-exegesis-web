@@ -162,7 +162,7 @@ export function WordsTab({ state }: WordsTabProps) {
               key={w.strongsId}
               word={w}
               onClick={() => { setDetailWord(w); setDetailSheetOpen(true); }}
-              onEdit={() => navigate(`/admin/study-tools/words/${encodeURIComponent(w.strongsId)}/edit`)}
+              onEdit={() => navigate("/admin/study-tools/words/edit", { state: { strongsId: w.strongsId } })}
               editLabel={tt('Edit word / attachments')}
             />
           ))}

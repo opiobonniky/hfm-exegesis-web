@@ -63,7 +63,7 @@ export function useVerseExplanationsPage() {
   }, [deleteTarget, toast, t]);
   const goToAdd = useCallback(() => navigate(routes.addExplanation.path), [navigate]);
   const goToEdit = useCallback((item: VerseExplanation) => {
-    navigate(`/admin/verse-explanation/edit/${item.bookName}/${item.chapter}/${item.verseNumber}`);
+    navigate(routes.editVerseExplanation.path, { state: { bookName: item.bookName, chapter: String(item.chapter), verseNumber: String(item.verseNumber) } });
   }, [navigate]);
   const closeDelete = useCallback(() => setDeleteTarget(null), []);
   const deleteReference = deleteTarget

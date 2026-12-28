@@ -1,6 +1,6 @@
 // useAddExplanation — structured editor hook for add/edit verse explanations
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { sendPostRequest } from "@/services/api";
 import { bibleApi } from "@/services/bibleApi";
@@ -83,11 +83,7 @@ export function useAddExplanation() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const editId = state?.explanationId == null ? null : String(state.explanationId);
-  const params = useParams<{
-    bookName?: string;
-    chapter?: string;
-    verseNumber?: string;
-  }>();
+  const params = state ?? {};
   const routeEditMode =
     !!params.bookName && !!params.chapter && !!params.verseNumber;
 
@@ -95,7 +91,7 @@ export function useAddExplanation() {
   const [formState, setForm] = useState<ExplanationForm>(() => ({
     ...EMPTY_FORM,
     ...(routeEditMode ? {
-      bookName: canonicalBook(decodeURIComponent(params.bookName!)),
+      bookName: canonicalBook(params.bookName),
       chapter: params.chapter!, verseNumber: params.verseNumber!,
     } : {}),
   }));

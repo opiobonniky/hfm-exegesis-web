@@ -1,6 +1,7 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Eye, Heart, Lightbulb, Pencil, Star } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,7 +25,8 @@ import { journalShareText, shareJournalEntries } from '../journalActions';
 
 export function useJournalDetail(): JournalDetailPageModel {
   const navigate = useNavigate();
-  const { entryId } = useParams<{ entryId: string }>();
+  const params = useRouteData();
+  const entryId = params.get("entryId") ?? undefined;
   const { t, isRtl } = useLanguage();
   const { toast } = useToast();
   const { userInfo } = useAuth();
@@ -163,7 +165,7 @@ export function useJournalDetail(): JournalDetailPageModel {
 
   const goBack = useCallback(() => navigate("/journal"), [navigate]);
   const handleEdit = useCallback(() => {
-    if (entry) navigate(`/journal/entry/${entry.id}`);
+    if (entry) navigate("/journal/entry", { state: { entryId: entry.id } });
   }, [entry, navigate]);
   const openDeleteDialog = useCallback(() => setShowDeleteDialog(true), []);
   const closeDeleteDialog = useCallback(() => setShowDeleteDialog(false), []);

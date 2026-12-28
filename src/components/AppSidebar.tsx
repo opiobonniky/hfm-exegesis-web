@@ -102,7 +102,6 @@ const adminNavItems: NavItem[] = [
       routes.adminBookPrologues.path,
       routes.bookPrologueEditor.path,
       routes.legacyAddBookPrologue.path,
-      routes.legacyEditBookPrologue.path,
     ],
   },
 

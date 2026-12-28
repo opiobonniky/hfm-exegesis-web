@@ -108,6 +108,24 @@ describe("useAudioPlayer", () => {
     vi.unstubAllGlobals();
   });
 
+  it("warms only the overview opening and joins prose clips without a verse pause", async () => {
+    const opening = "Genèse. Au commencement.";
+    const { result } = renderHook(() => useAudioPlayer({ opening, language: "fr" }));
+    await flush();
+    expect(ttsService.getVoices).toHaveBeenCalledWith("fr");
+    expect(ttsService.speak).toHaveBeenCalledTimes(1);
+    expect(mockAudioEl.play).not.toHaveBeenCalled();
+    act(() => result.current.startPlayback([{ text: opening }, { text: "La création." }]));
+    await flush();
+    expect(mockAudioEl.play).toHaveBeenCalledTimes(1);
+    fireOnended();
+    await flush();
+    expect(mockAudioEl.play).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(ttsService.speak).mock.calls.map(([text]) => text)).toEqual([opening, "La création."]);
+    act(() => result.current.stopPlayback());
+    expect(result.current.isPlaying).toBe(false);
+  });
+
   // ── Initial state ──
 
   describe("initial state", () => {

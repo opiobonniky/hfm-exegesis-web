@@ -733,7 +733,7 @@ export function WordDetailSheet({
                             onClick={() => {
                               onOpenChange(false);
                               navigate(
-                                `/study-bible?book=${encodeURIComponent(ref.bookName)}&chapter=${ref.chapter}${ref.verse ? `&verse=${ref.verse}` : ""}`,
+                                "/study-bible", { state: { book: ref.bookName, chapter: ref.chapter, verse: ref.verse } },
                               );
                             }}
                             className="flex-1 text-left flex items-center gap-2 min-h-[32px]"
@@ -841,7 +841,7 @@ export function WordDetailSheet({
                       onClick={() => {
                         onOpenChange(false);
                         navigate(
-                          `/study-bible?book=${encodeURIComponent(parsed.book)}&chapter=${parsed.chapter}&verse=${parsed.verse}`,
+                          "/study-bible", { state: { book: parsed.book, chapter: parsed.chapter, verse: parsed.verse } },
                         );
                       }}
                     >

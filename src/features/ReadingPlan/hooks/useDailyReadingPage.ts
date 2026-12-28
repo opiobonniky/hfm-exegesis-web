@@ -1,6 +1,7 @@
+import { useRouteData } from "@/hooks/useRouteData";
 // useDailyReadingPage — comprehensive hook for DailyReading page
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { useReadingPlanApi } from "../services";
@@ -35,7 +36,9 @@ const loadReflectionDrafts = (planId: string, dayNumber: number): Record<number,
 
 export function useDailyReadingPage() {
   const navigate = useNavigate();
-  const { planId, day } = useParams();
+  const params = useRouteData();
+  const planId = params.get("planId") ?? undefined;
+  const day = params.get("day") ?? undefined;
   const { t, isRtl } = useLanguage();
   const { toast } = useToast();
   const api = useReadingPlanApi();

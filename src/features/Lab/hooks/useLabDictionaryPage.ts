@@ -1,5 +1,6 @@
+import { useRouteData } from "@/hooks/useRouteData";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import type { StrongsEntry as StrongsWordEntry } from "@/services/strongsApi";
 import { LAB_BROWSE_PAGE_SIZE } from "../constants";
 import type { LabChartItem, LabChartMode, LabDictionaryMode } from "../types";
@@ -10,7 +11,7 @@ export function useLabDictionaryPage() {
   const navigate = useNavigate();
   const { searchWords, loadBookWords, loadVerseWords, getWordDetail } =
     useLabDictionary();
-  const [searchParams] = useSearchParams();
+  const searchParams = useRouteData();
   const [mode, setMode] = useState<LabDictionaryMode>("search");
   const [searchQuery, setSearchQuery] = useState("");
   const [results, setResults] = useState<WordEntry[]>([]);

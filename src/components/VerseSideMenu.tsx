@@ -105,7 +105,7 @@ const ACTIONS: ActionItem[] = [
   {
     icon: BookMarked,
     label: tt("Save to Journal"),
-    description: tt("Create journal entry with verse"),
+    description: tt("Write a reflection on this verse"),
     color: "text-rose-600 dark:text-rose-400",
     bgColor: "bg-rose-50 dark:bg-rose-950/30",
     borderColor: "border-rose-200/50 dark:border-rose-800/30",
@@ -181,7 +181,7 @@ export default function VerseSideMenu({
     switch (action.action) {
       case "study":
         navigate(
-          `${routes.labFlow.path}?bookName=${encodeURIComponent(verse.bookName)}&chapter=${verse.chapter}&verseStart=${verse.verseNumber}`,
+          routes.labFlow.path, { state: { book: verse.bookName, chapter: verse.chapter, verseStart: verse.verseNumber } },
         );
         onClose();
         break;
@@ -208,7 +208,7 @@ export default function VerseSideMenu({
         break;
       case "journal":
         navigate(
-          `${routes.newJournalEntry.path}?book=${encodeURIComponent(verse.bookName)}&chapter=${verse.chapter}&verse=${verse.verseNumber}&reflection=${encodeURIComponent(verse.verseText)}&source=verse-menu`,
+          routes.newJournalEntry.path, { state: { book: verse.bookName, chapter: verse.chapter, verse: verse.verseNumber, reflection: verse.verseText, source: "verse-menu" } },
         );
         onClose();
         break;
@@ -232,7 +232,7 @@ export default function VerseSideMenu({
         break;
       case "search":
         navigate(
-          `${routes.search.path}?q=${encodeURIComponent(verse.verseText.slice(0, 60))}`,
+          routes.search.path, { state: { query: verse.verseText.slice(0, 60) } },
         );
         onClose();
         break;

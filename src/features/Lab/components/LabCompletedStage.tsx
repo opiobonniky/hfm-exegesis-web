@@ -40,7 +40,7 @@ export default function LabCompletedStage({ passageRef, onReset, journalEntryId 
         {/* Actions */}
         <div className="flex flex-col gap-3 pt-2">
           {journalEntryId && (
-            <button onClick={() => navigate(`/journal/${journalEntryId}`)}
+            <button onClick={() => navigate("/journal/view", { state: { entryId: journalEntryId } })}
               className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-lg hover:shadow-xl hover:opacity-90 transition-all">
               <BookOpen className="w-4 h-4" />{tt("View in Journal")}<ArrowRight className="w-3.5 h-3.5" />
             </button>
