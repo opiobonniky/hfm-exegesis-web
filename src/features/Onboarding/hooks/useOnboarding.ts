@@ -400,8 +400,9 @@ export function useOnboarding() {
       if (response.returnCode !== 200 || !response.returnData?.token || !response.returnData.id) {
         throw new Error(response.returnMessage || "Verification failed");
       }
+      const { setupCompleted, ...session } = response.returnData;
       const info = {
-        ...(response.returnData as Record<string, unknown>),
+        ...session,
         token: String(response.returnData.token),
         email: String(response.returnData.email || state.email),
       } as Parameters<typeof setUserInfo>[0];
@@ -428,10 +429,13 @@ export function useOnboarding() {
       if (!verificationOnly || state.email === loadOnboardingState().email) {
         saveOnboardingState(DEFAULT_ONBOARDING_STATE);
       }
-      const draft = beginVerifiedSetup(info);
+      const admin = info.userRole === 1;
+      const draft = admin ? null : beginVerifiedSetup({ ...info, setupCompleted });
       setUserInfo(verifiedInfo);
-      setState(draft);
-      navigate(invite ? planInvitePath(invite) : routes.onboarding.path, { replace: true });
+      if (draft) setState(draft);
+      const destination = admin ? routes.adminDashboard.path : draft?.completed || draft?.labDeferredUntil
+        ? routes.userDashboard.path : routes.onboarding.path;
+      navigate(invite ? planInvitePath(invite) : destination, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");
     } finally {
@@ -667,6 +671,7 @@ export function useOnboarding() {
       completedFromServer,
       isPlanInvitation: !!invite,
       isSignedIn: !!account.token,
+      readerId: account.id,
     },
     actions: {
       setField,

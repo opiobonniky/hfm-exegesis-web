@@ -35,10 +35,14 @@ export function useVerifyAccountPage() {
       const res = await sendPostRequest("auth", "verify-account", { email: email.trim(), code });
       if (res?.returnCode === 200 && res.returnData?.token && res.returnData.id) {
         setSuccess(true);
-        beginVerifiedSetup(res.returnData);
-        setUserInfo(res.returnData);
+        const { setupCompleted, ...info } = res.returnData;
+        const admin = info.userRole === 1;
+        const draft = admin ? null : beginVerifiedSetup({ ...info, setupCompleted });
+        setUserInfo(info);
         toast({ title: tt("Account verified!") });
-        navigate(invite ? planInvitePath(invite) : routes.onboarding.path, { replace: true });
+        const destination = admin ? routes.adminDashboard.path : draft?.completed || draft?.labDeferredUntil
+          ? routes.userDashboard.path : routes.onboarding.path;
+        navigate(invite ? planInvitePath(invite) : destination, { replace: true });
       } else {
         setError(res?.returnMessage || "Invalid code");
       }

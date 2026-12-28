@@ -10,6 +10,7 @@ import {
   accountCompletionKey,
   accountDraftKey,
   accountSessionKey,
+  beginVerifiedSetup,
   completeOnboarding,
   getPostAuthDestination,
   hasIncompleteOnboarding,
@@ -199,6 +200,15 @@ describe("onboarding reconciliation", () => {
     mocks.sendPostRequest.mockReset();
   });
 
+  it.each(["read", "plan"])("accepts a %s receipt without a Lab session for the matching reader", async readingPath => {
+    mocks.sendPostRequest.mockResolvedValueOnce({
+      returnCode: 200, returnData: { userId: accountA.id, firstSessionId: null, readingPath },
+    });
+    await expect(syncOnboardingCompletion(accountA)).resolves.toBe(true);
+    expect(loadOnboardingState(accountA)).toMatchObject({ completed: true, firstSessionId: null });
+    expect(localStorage.getItem(accountSessionKey(accountB.id!))).toBeNull();
+  });
+
   it("uses the login token and expected user id when asking for setup status", async () => {
     saveOnboardingState(startedState({ currentScreen: "rhythm" }), accountA);
     mocks.sendPostRequest.mockResolvedValueOnce({
@@ -272,6 +282,22 @@ describe("onboarding reconciliation", () => {
     expect(localStorage.getItem(accountSessionKey(accountA.id!))).toBe(
       "session-1",
     );
+  });
+
+  it("recovers unfinished setup on a device with no saved draft", async () => {
+    mocks.sendPostRequest.mockResolvedValueOnce({
+      returnCode: 200, returnData: { userId: accountA.id, firstSessionId: null },
+    });
+    await expect(getPostAuthDestination(accountA)).resolves.toBe("onboarding");
+    expect(loadOnboardingState(accountA)).toMatchObject({ currentScreen: "method", accountStarted: true });
+    expect(hasIncompleteOnboarding(accountA)).toBe(true);
+  });
+
+  it("keeps same-account setup choices through re-verification and honors remote completion", () => {
+    saveOnboardingState(startedState({ currentScreen: "study" }), accountA);
+    expect(beginVerifiedSetup({ ...accountA, setupCompleted: false }).currentScreen).toBe("study");
+    expect(beginVerifiedSetup({ ...accountA, setupCompleted: true }).completed).toBe(true);
+    expect(hasIncompleteOnboarding(accountA)).toBe(false);
   });
 
   it("routes a completed account to the app and an unfinished account to onboarding", async () => {

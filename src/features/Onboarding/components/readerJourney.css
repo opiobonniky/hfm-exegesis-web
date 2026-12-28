@@ -1,0 +1,16 @@
+.reader-journey { background: #13241d; color: #fcfaf4; min-height: 100dvh; padding: clamp(24px, 6vh, 72px) 20px; }
+.reader-journey fieldset { margin: auto; display: flex; flex-direction: column; gap: 18px; min-width: 0; max-width: 510px; }
+.reader-journey header img { flex-shrink: 0; width: 58px; height: 61px; object-fit: contain; background: #faf7f2; border-radius: 11px; padding: 6px; }
+.reader-journey strong, .reader-journey small { letter-spacing: .08em; text-transform: uppercase; color: #c9eac8; }
+.reader-journey h1 { font: 400 clamp(35px, 5vw, 47px)/1.11 Georgia, serif; text-wrap: balance; }
+.reader-journey p { font-size: 15px; line-height: 1.55; opacity: .88; }
+.reader-journey :is(button,section,input,select) { border-radius: 12px; border: 1px solid #68796f; background: #20332b; padding: 16px; }
+.reader-journey button { cursor: pointer; }
+.reader-journey button:hover { border-color: #c9eac8; }
+.reader-journey :is(.primary,[aria-pressed=true]) { background: #c9eac8; color: #14251d; font-weight: 650; }
+.reader-journey button:disabled { opacity: .5; cursor: default; }
+.reader-journey .link { border: 0; padding: 8px; background: none; color: #c9eac8; text-decoration: underline; }
+.reader-journey :is(input,select) { display: block; margin-top: 6px; width: 100%; padding: 11px; background: #192c23; color-scheme: dark; }
+.reader-journey label { display: block; }
+.reader-journey label + label, .reader-journey section p + div { margin-top: 12px; }
+.reader-journey [role=alert] { color: #ffccba; }

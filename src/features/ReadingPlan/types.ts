@@ -66,6 +66,9 @@ export interface DayAssignment {
 }
 
 export interface UserPlanItem {
+  nextDay?: number;
+  completedDayNumbers?: number[];
+  lastCompletedDate?: string | null;
   planId: string;
   planName: string;
   description?: string;

@@ -8,6 +8,7 @@ import type { ReadingPlan, UserPlanItem } from "../types";
 export type Tab = "progress" | "browse";
 
 export interface UserProgress {
+  nextDay?: number;
   planId: string;
   startDate: string;
   completedDaysJson: string;
@@ -40,7 +41,7 @@ export function useBibleReadingPlanPage() {
     setLoading(load);
     try {
       const [allRes, userRes] = await Promise.all([
-        api.getAllPlans({}),
+        api.getAllPlans({ pageSize: 50 }),
         api.getUserPlans(),
       ]);
       if (allRes.returnCode === 200 && allRes.returnData) {
@@ -101,11 +102,12 @@ export function useBibleReadingPlanPage() {
               userProgressMap[up.planId] = {
                 planId: up.planId,
                 startDate: up.startDate ? String(up.startDate) : new Date().toISOString(),
-                completedDaysJson: JSON.stringify(Array.from({ length: up.completedDays || 0 }, (_, i) => i + 1)),
-                lastCompletedDate: up.endDate ? String(up.endDate) : null,
+                nextDay: up.nextDay,
+                completedDaysJson: JSON.stringify(up.completedDayNumbers ?? Array.from({ length: up.completedDays || 0 }, (_, i) => i + 1)),
+                lastCompletedDate: up.lastCompletedDate ?? null,
                 streak: up.streak || 0,
                 isCompleted: up.isCompleted || false,
-                completedDate: up.isCompleted ? (up.startDate ? String(up.startDate) : null) : null,
+                completedDate: up.endDate ? String(up.endDate) : null,
               };
             }
           });

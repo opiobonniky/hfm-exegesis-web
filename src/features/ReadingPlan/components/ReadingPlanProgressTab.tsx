@@ -50,7 +50,7 @@ export function ReadingPlanProgressTab({
     const done = pr ? getCompletedDays(pr) : [];
     const pct = Math.round((done.length / (plan.totalDays || plan.total_days || 1)) * 100);
     const streak = pr?.streak || 0;
-    const nextDay = done.length > 0 ? Math.min(Math.max(...done) + 1, plan.totalDays || plan.total_days || 1) : 1;
+    const nextDay = pr?.nextDay ?? Math.min(done.length + 1, plan.totalDays || plan.total_days || 1);
     const lastDay = done.length > 0 ? Math.max(...done) : null;
     const isCompleted = !!progressMap[plan.planId]?.isCompleted;
     return {

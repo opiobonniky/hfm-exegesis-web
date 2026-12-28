@@ -23,6 +23,8 @@ export const LAB_SETUP_RESUME_MS = 15_000;
 export const ONBOARDING_REMINDER_PREFIX = "exegesis:lab-reminder:v1:";
 
 export type OnboardingAccount = {
+  userRole?: number;
+  setupCompleted?: boolean;
   id?: string;
   email?: string;
   token?: string;
@@ -237,12 +239,29 @@ export function saveOnboardingState(
 
 /** Start a new account's Lab draft without inheriting an old email owner's choices. */
 export function beginVerifiedSetup(account: OnboardingAccount) {
+  const saved = account.id && account.token ? readJson<unknown>(accountDraftKey(account.id)) : null;
+  const previous = saved ? sanitizeOnboardingState(saved) : null;
+  const resume = previous && !previous.completed && previous.currentScreen !== "join" ? previous : null;
   const draft: OnboardingState = {
-    ...DEFAULT_ONBOARDING_STATE,
-    currentScreen: "method",
+    ...(resume ?? DEFAULT_ONBOARDING_STATE),
+    currentScreen: resume?.currentScreen ?? "method",
+    registrationStep: null,
+    verificationOnly: false,
+    photoType: null,
     accountStarted: true,
     email: account.email || "",
   };
+  if (account.id && account.setupCompleted !== undefined) {
+    try {
+      if (account.setupCompleted) localStorage.setItem(accountSessionKey(account.id), "verified");
+      else localStorage.removeItem(accountSessionKey(account.id));
+    } catch { /* Storage unavailable. */ }
+    if (account.setupCompleted) {
+      draft.completed = true;
+      draft.completedAt = new Date().toISOString();
+      draft.labDeferredUntil = null;
+    }
+  }
   saveOnboardingState(draft, account);
   return draft;
 }
@@ -285,6 +304,12 @@ export async function syncOnboardingCompletion(
     if (status) {
       const state = loadOnboardingState(account);
       const sessionKey = accountSessionKey(account.id);
+      if (status.readingPath === "read" || status.readingPath === "plan") {
+        try { localStorage.setItem(sessionKey, `reading:${status.readingPath}`); } catch { /* unavailable */ }
+        saveOnboardingState({ ...state, completed: true, firstSessionId: null, labDeferredUntil: null,
+          registrationStep: null, photoType: null, completedAt: state.completedAt || new Date().toISOString() }, account);
+        return true;
+      }
       if (typeof status.firstSessionId === "string" && status.firstSessionId) {
         try {
           localStorage.setItem(sessionKey, status.firstSessionId);
@@ -307,6 +332,7 @@ export async function syncOnboardingCompletion(
       }
       if (status.firstSessionId === null) {
         // A start request may have finished while this status request was in flight.
+        if (state.completed && !before.completed) return true;
         if (state.firstSessionId && state.firstSessionId !== before.firstSessionId) return true;
         // The backend is authoritative: no first session means setup is not
         // complete. Clear every local completion marker so the guards reopen
@@ -318,11 +344,8 @@ export async function syncOnboardingCompletion(
         } catch {
           /* ignore */
         }
-        if (state.completed) {
-          saveOnboardingState(
-            { ...state, completed: false, firstSessionId: null, completedAt: null },
-            account,
-          );
+        if (state.completed || !state.accountStarted || state.currentScreen === "join") {
+          beginVerifiedSetup({ ...account, setupCompleted: false });
         }
         return false;
       }
@@ -371,6 +394,7 @@ export function shouldResumeOnboardingAtLaunch(
 export async function getPostAuthDestination(
   account: OnboardingAccount,
 ): Promise<"onboarding" | "app"> {
+  if (account.userRole === 1) return "app";
   if (await syncOnboardingCompletion(account)) return "app";
   const state = loadOnboardingState(account);
   // A deferred draft waits for the in-app reminder instead of blocking entry.
@@ -404,8 +428,9 @@ export function updateOnboardingState(
 
 export function completeOnboarding(
   state: OnboardingState,
-  sessionId: string,
+  sessionId: string | null,
   account?: OnboardingAccount | null,
+  readingPath?: "read" | "plan",
 ): OnboardingState {
   const completed: OnboardingState = {
     ...state,
@@ -420,7 +445,7 @@ export function completeOnboarding(
   saveOnboardingState(completed, account);
   if (account?.id && account.token) {
     try {
-      localStorage.setItem(accountSessionKey(account.id), sessionId);
+      if (sessionId || readingPath) localStorage.setItem(accountSessionKey(account.id), sessionId ?? `reading:${readingPath}`);
     } catch {
       /* ignore */
     }

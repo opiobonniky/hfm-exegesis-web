@@ -6,6 +6,7 @@ import { APP_NAME } from "@/lib/branding";
 import { useOnboarding } from "../hooks/useOnboarding";
 import { AccountSteps } from "../components/AccountSteps";
 import { LabSetupSteps } from "../components/LabSetupSteps";
+import { ReaderJourney } from "../components/ReaderJourney";
 import { ACCOUNT_STEP_LABELS, ONBOARDING_SCREENS } from "../types";
 import "./onboarding.css";
 
@@ -39,6 +40,7 @@ export default function OnboardingPage() {
   }
 
   const screen = p.state.currentScreen;
+  if (screen === "method" && p.isSignedIn && p.readerId) return <ReaderJourney key={p.readerId} model={model} />;
   const isAccount = screen === "join";
   const accountStep = p.state.registrationStep || "details";
   const step = isAccount

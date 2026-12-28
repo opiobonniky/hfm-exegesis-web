@@ -42,6 +42,7 @@ export interface ExegesisHistory {
 export interface LabSetupStatus {
   userId: string;
   firstSessionId: string | null;
+  readingPath?: "read" | "plan";
 }
 
 export interface CatalogPassage {

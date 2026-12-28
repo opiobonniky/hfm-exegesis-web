@@ -8,7 +8,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  LAB_SETUP_PAUSE_MS, LAB_SETUP_RESUME_MS, hasCompletedOnboarding,
+  LAB_SETUP_PAUSE_MS, LAB_SETUP_RESUME_MS, accountDraftKey, hasCompletedOnboarding,
   loadOnboardingState, saveOnboardingState, shouldResumeOnboarding,
 } from "../services/onboardingService";
 
@@ -28,6 +28,31 @@ export function LabSetupReminder() {
   const [revision, setRevision] = useState(0);
   const { id, token, email, userRole } = userInfo ?? {};
   const account = { id, token, email };
+  useEffect(() => {
+    if (!id || !token) return;
+    const key = `${accountDraftKey(id)}:journey:alarm`;
+    const check = () => {
+      try {
+        const saved = localStorage.getItem(key);
+        if (!saved) return;
+        const alarm = JSON.parse(saved);
+        const now = new Date();
+        const local = new Date(+now - now.getTimezoneOffset() * 60000).toISOString();
+        const date = local.slice(0, 10);
+        if (date < alarm.startDate || alarm.time !== local.slice(11, 16) ||
+          !alarm.days.includes(now.getDay()) || localStorage.getItem(`${key}:sent`) === date) return;
+        const lab = alarm.path === "lab";
+        const link = lab ? routes.studyBible.path : alarm.path === "plan" ? routes.readingPlans.path : routes.bibleReader.path;
+        localStorage.setItem(`${key}:sent`, date);
+        void import("@/services/pushService").then(({ showLocalNotification }) =>
+          showLocalNotification(tt(lab ? "Study reminder" : "Reading reminder"), tt("Continue your Bible reading."), { link }),
+        ).catch(() => {});
+      } catch { /* Storage or notification access is disabled. */ }
+    };
+    check();
+    const timer = window.setInterval(check, 30000);
+    return () => window.clearInterval(timer);
+  }, [id, token]);
   const draft = loadOnboardingState(account);
   const deadline = id && token && userRole !== 1 && !excluded.has(pathname) &&
     shouldResumeOnboarding(draft, account) && !hasCompletedOnboarding(draft, account)

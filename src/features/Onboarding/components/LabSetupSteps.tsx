@@ -29,7 +29,7 @@ import {
 import { getReminderDays } from "../services/onboardingService";
 import { CustomPassagePicker } from "./CustomPassagePicker";
 
-const methodSteps = [
+export const methodSteps = [
   { key: "look", label: "Look", icon: Eye, text: "Notice words, details, patterns, and questions in the passage." },
   { key: "listen", label: "Listen", icon: Ear, text: "Hear the complete passage and compare available wording." },
   { key: "learn", label: "Learn", icon: BookText, text: "Understand the passage through its literary and historical context." },
