@@ -17,7 +17,6 @@ export default function BibleBookSelection() {
       subtitle={data.subtitle}
       searchPlaceholder={data.searchPlaceholder}
       noResultsLabel={data.noResultsLabel}
-      chaptersLabel={data.chaptersLabel}
       currentBookLabel={data.currentBookLabel}
       backLabel={data.backLabel}
       onBack={actions.goBack}

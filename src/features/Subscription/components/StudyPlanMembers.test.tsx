@@ -71,10 +71,12 @@ describe("StudyPlanMembers", () => {
     expect(screen.queryByText("Monthly total")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Add a seat" }));
     expect(screen.getByText("Adds $50.90 per year.")).toBeInTheDocument();
+    expect(screen.getByText("Save $79.14 a year")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Review seat change" }));
     const dialog = within(screen.getByRole("alertdialog", { name: "Add additional seats" }));
     expect(dialog.getByText("Current annual total")).toBeInTheDocument();
     expect(dialog.getByText("New annual total")).toBeInTheDocument();
+    expect(dialog.getByText("Save $79.14 a year")).toBeInTheDocument();
     expect(dialog.getByText("$448.50")).toBeInTheDocument();
     expect(mockedSend).not.toHaveBeenCalledWith("subscriptions", "members/quantity", expect.anything());
   });

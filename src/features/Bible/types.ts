@@ -280,7 +280,6 @@ export interface BibleBookSelectionProps {
   subtitle: string;
   searchPlaceholder: string;
   noResultsLabel: string;
-  chaptersLabel: string;
   currentBookLabel: string;
   backLabel: string;
   onBack: () => void;

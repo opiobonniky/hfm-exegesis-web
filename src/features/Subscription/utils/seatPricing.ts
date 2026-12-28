@@ -49,3 +49,12 @@ export function seatPricing({
 export function monthlyFor(price: number, extraPrice: number | undefined, extraSeats: number): number {
   return price + extraSeats * (extraPrice ?? 0);
 }
+
+type PeriodPrices = Pick<SeatPricingInput, "price" | "extraPrice">;
+
+/** Compare published cent prices: each annual seat has already been rounded. */
+export function annualSavings(month: PeriodPrices, year: PeriodPrices, seats: number) {
+  if (seats && (month.extraPrice == null || year.extraPrice == null)) return 0;
+  return Math.max(0, 12 * monthlyFor(month.price, month.extraPrice, seats)
+    - monthlyFor(year.price, year.extraPrice, seats));
+}

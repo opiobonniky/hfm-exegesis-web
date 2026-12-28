@@ -10,7 +10,7 @@ import { sendPostRequest } from "@/services/api";
 import { formatTierLabel, useSubscription } from "@/hooks/useSubscription";
 import { displayDate, displayNumber } from "@/services/numberLocale/format";
 import type { StudyPlanCatalogue } from "../types";
-import { monthlyFor, seatPricing } from "../utils/seatPricing";
+import { annualSavings, monthlyFor, seatPricing } from "../utils/seatPricing";
 
 interface Members {
   renewalGraceUntil?: string | null;
@@ -140,6 +140,9 @@ export function StudyPlanMembers({ invitationId, catalogue, onBillingIssue }: Pr
   const currentMonthly = pricing?.currentMonthly ?? 0;
   const nextMonthly = plan ? monthlyFor(plan.price, plan.extraPrice, target) : 0;
   const delta = nextMonthly - currentMonthly;
+  const monthlyPlan = catalogue?.plans.find(item => item.id === planId);
+  const savings = annual && plan && monthlyPlan ? annualSavings(monthlyPlan, plan, target) : 0;
+  const savingsLabel = savings > 0 ? tt("Save {amount} a year").replace("{amount}", money(savings)) : null;
   const reservedSeats = pricing?.reservedSeats ?? 1;
   const minExtra = pricing?.minExtra ?? 0;
   const maxExtra = catalogue?.maxExtraMembers ?? 950;
@@ -269,6 +272,11 @@ export function StudyPlanMembers({ invitationId, catalogue, onBillingIssue }: Pr
               <p className="text-sm font-semibold">{tt("Additional seats")}</p>
               <p className="text-xs text-muted-foreground">
                 {(annual ? tt("Each additional seat is {price} per year.") : tt("Each additional seat is {price} per month.")).replace("{price}", money(plan.extraPrice))}
+                {annual && !!monthlyPlan?.extraPrice && (
+                  <span className="mt-1 block font-semibold text-foreground">
+                    <s>{money(monthlyPlan.extraPrice * 12)}</s> → {money(plan.extraPrice)}
+                  </span>
+                )}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -290,6 +298,7 @@ export function StudyPlanMembers({ invitationId, catalogue, onBillingIssue }: Pr
               {money(nextMonthly)}<span className="font-normal text-muted-foreground"> {annual ? tt("/year") : tt("/month")}</span>
             </span>
           </div>
+          {savingsLabel && <p aria-live="polite" className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{savingsLabel}</p>}
           {delta !== 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
               {delta > 0
@@ -321,6 +330,7 @@ export function StudyPlanMembers({ invitationId, catalogue, onBillingIssue }: Pr
                   <div className="min-w-0 [overflow-wrap:anywhere]">
                     <dt className="text-sm font-medium text-foreground">{annual ? tt("New annual total") : tt("New monthly total")}</dt>
                     <dd className="mt-1 text-xl font-bold text-primary">{money(nextMonthly)}</dd>
+                    {savingsLabel && <dd className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">{savingsLabel}</dd>}
                   </div>
                 </dl>
                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 sm:p-4">

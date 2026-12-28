@@ -403,7 +403,7 @@ const routeConfigs = {
     component: Journal,
     isProtected: true,
     requiresLayout: true,
-    title: tt("Journal"),
+    title: tt("My Journal"),
   },
   journalEntry: {
     path: "/journal/entry/:entryId",

@@ -28,6 +28,7 @@ it('links each admin daily-content type to its own page, without a combined menu
 it('removes the reader Daily Exegesis page from the sidebar', () => {
   auth.role = 0;
   render(<MemoryRouter initialEntries={['/home']}><AppSidebar /></MemoryRouter>);
+  expect(screen.getByRole('link', { name: 'My Journal' })).toHaveAttribute('href', '/journal');
   expect(screen.queryByRole('link', { name: 'Daily Exegesis' })).toBeNull();
   expect(document.querySelector('a[href="/daily-exegesis"]')).toBeNull();
   expect(document.querySelector('a[href="/admin/daily-exegesis"]')).toBeNull();

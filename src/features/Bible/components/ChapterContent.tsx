@@ -106,7 +106,7 @@ export default function ChapterContent({
             aria-labelledby={`${chapterKey}-title`}
           >
             <header className={cn("mb-5 py-2 text-center sm:mb-7", isReadingChapter && "rounded-xl bg-primary/5")}>
-              <p className="mb-2 flex items-center justify-center gap-3 text-[clamp(11px,0.5em,15px)] font-semibold uppercase tracking-[0.2em] text-muted-foreground before:h-px before:w-12 before:bg-primary/30 after:h-px after:w-12 after:bg-primary/30">
+              <p className="mb-2 flex items-center justify-center gap-3 text-[clamp(11px,0.5em,15px)] font-semibold uppercase tracking-[0.2em] text-[#3F5E70] dark:text-slate-200 before:h-px before:w-12 before:bg-primary/30 after:h-px after:w-12 after:bg-primary/30">
                 {tt("Chapter")}
               </p>
               <h2

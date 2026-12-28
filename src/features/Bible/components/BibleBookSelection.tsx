@@ -29,7 +29,7 @@ const sections = [
 
 export default function BibleBookSelection({
   books, tabs, activeTestament, selectedBook, searchQuery, isFiltering, isRtl,
-  title, subtitle, searchPlaceholder, noResultsLabel, chaptersLabel, currentBookLabel,
+  title, subtitle, searchPlaceholder, noResultsLabel, currentBookLabel,
   backLabel, onBack, onSearchChange, onClearSearch, onTestamentChange, onSelectBook,
 }: BibleBookSelectionProps) {
   const input = useRef<HTMLInputElement>(null);
@@ -123,7 +123,7 @@ export default function BibleBookSelection({
                   <h2 id={`books-${first}`} className="text-[17px] font-semibold sm:text-[20px]">{tt(label)}</h2>
                   <span className="ms-1 h-px flex-1 bg-border" />
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(185px,1fr))] sm:gap-3 xl:grid-cols-5">
+                <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:gap-3">
                   {group.map(book => {
                     const selected = book.bookName === selectedBook;
                     return (
@@ -147,9 +147,6 @@ export default function BibleBookSelection({
                         <span className="min-w-0 flex-1">
                           <span className="block text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] sm:text-[16px]">
                             {book.displayName || book.bookName}
-                          </span>
-                          <span className="mt-1 block text-[12px] text-muted-foreground sm:text-[13px]">
-                            {book.maxChapter} {book.maxChapter === 1 ? tt("chapter") : chaptersLabel}
                           </span>
                         </span>
                         {selected ? (

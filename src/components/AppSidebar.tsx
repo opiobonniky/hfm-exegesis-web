@@ -158,7 +158,7 @@ const userNavItems: NavItem[] = [
   { title: "My Notes", url: routes.notes.path, icon: FileText },
   { title: "Favorites", url: routes.favorites.path, icon: Star },
   { title: "Reading History", url: routes.history.path, icon: Clock },
-  { title: "Journaling", url: routes.journal.path, icon: PenLine },
+  { title: "My Journal", url: routes.journal.path, icon: PenLine },
   {
     title: "Dictionary",
     url: routes.strongsDictionary.path,

@@ -65,6 +65,8 @@ it("shows the full annual charge and sends the selected year and seat quantity",
   expect(screen.getByText("Additional members are $50.90 each per year.")).toBeInTheDocument();
   fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "2" } });
   expect(screen.getByText("Annual total: $397.60")).toBeInTheDocument();
+  expect(screen.getByText("Save $70.16 a year")).toBeInTheDocument();
+  expect(screen.getByText("$59.88")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Choose Family" }));
   await waitFor(() => expect(mocks.post).toHaveBeenCalledWith("subscriptions", "create-checkout-session", {
     tier: "family", interval: "year", extraMembers: 2,

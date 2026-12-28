@@ -10,6 +10,7 @@ import { sendGetRequest, sendPostRequest } from "@/services/api";
 import type { StudyPlanCatalogue } from "../types";
 import { GOOGLE_PLAY_URL, IOS_TESTFLIGHT_URL, isAndroidBrowser, isMobileBrowser, planInviteLinks, readPlanInvite } from "../utils/planInviteLinks";
 import { StudyPlanMembers } from "./StudyPlanMembers";
+import { annualSavings } from "../utils/seatPricing";
 import { cn } from "@/lib/utils";
 
 export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
@@ -89,10 +90,11 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
     const extra = published?.extraPrice !== undefined ? published.extraPrice / 100 :
       plan.extra === undefined ? undefined : interval === "year" ? Math.round(plan.extra * 100 * 12 * .85) / 100 : plan.extra;
     const monthlyPublished = catalogue?.plans?.find(item => item.id === plan.id);
-    const monthlyBase = monthlyPublished ? monthlyPublished.price / 100 : plan.price;
-    return { ...plan, price, extra,
-      annualSavings: interval === "year" ? Math.max(0, Math.round((monthlyBase * 12 - price) * 100) / 100) : 0,
+    const monthly = monthlyPublished ?? {
+      price: plan.price * 100,
+      extraPrice: plan.extra === undefined ? undefined : Math.round(plan.extra * 100),
     };
+    return { ...plan, price, extra, monthly };
   });
   const available = (id: string, price: number, extra?: number) => periodPlans?.some(plan =>
     plan.id === id && plan.price === Math.round(price * 100) && plan.extraPrice === (extra === undefined ? undefined : Math.round(extra * 100)) &&
@@ -124,6 +126,13 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
   const planCard = (plan: (typeof plans)[number]) => {
     const current = hasActivePlan && subscriptionTier === (interval === "month" ? `${plan.id}_monthly` : plan.id);
     const extra = plan.extra !== undefined;
+    const count = counts[plan.id] || "0";
+    const seats = Number(count);
+    const valid = /^\d+$/.test(count) && seats <= (catalogue?.maxExtraMembers ?? 0);
+    const savings = interval === "year" && valid ? annualSavings(plan.monthly, {
+      price: Math.round(plan.price * 100),
+      extraPrice: plan.extra === undefined ? undefined : Math.round(plan.extra * 100),
+    }, seats) : 0;
     const popular = plan.id === "family";
     return (
       <article key={plan.id} className={cn("flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-3 [overflow-wrap:anywhere] sm:p-5",
@@ -144,9 +153,9 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
             {money(plan.price)} <span className="text-sm font-medium text-muted-foreground">{interval === "year" ? tt("billed yearly") : tt("per month")}</span>
           </p>
           {interval === "year" && <p className="mt-0.5 text-xs text-muted-foreground">{tt("Equivalent to {price} per month.").replace("{price}", money(plan.price / 12))}</p>}
-          {interval === "year" && plan.annualSavings > 0 && (
-            <p className="mt-1.5 inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              {tt("Save {amount} a year").replace("{amount}", money(plan.annualSavings))}
+          {savings > 0 && (
+            <p aria-live="polite" className="mt-1.5 inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              {tt("Save {amount} a year").replace("{amount}", money(savings / 100))}
             </p>
           )}
         </div>
@@ -154,6 +163,11 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
         {extra && (
           <p className="text-xs text-muted-foreground">
             {(interval === "year" ? tt("Additional members are {price} each per year.") : tt("Additional members are {price} each per month.")).replace("{price}", money(plan.extra ?? 0))}
+            {interval === "year" && !!plan.monthly.extraPrice && (
+              <span className="mt-1 block font-semibold text-foreground">
+                <s>{money(plan.monthly.extraPrice * 12 / 100)}</s> → {money(plan.extra ?? 0)}
+              </span>
+            )}
           </p>
         )}
         {plan.id === "individual" && <p className="text-xs text-muted-foreground">{tt("Additional members are not available on Individual.")}</p>}
@@ -172,14 +186,14 @@ export function PlansTierStrip({ compact = false }: { compact?: boolean }) {
             <input className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-base" type="number"
               min={0} step={1} max={catalogue?.maxExtraMembers} value={counts[plan.id] ?? "0"}
               onChange={event => setCounts(previous => ({ ...previous, [plan.id]: event.target.value }))} />
-            <span className="mt-1 block text-xs text-muted-foreground">
-              {(interval === "year" ? tt("Annual total: {price}") : tt("Monthly total: {price}")).replace("{price}", money(plan.price + Number(counts[plan.id] || 0) * (plan.extra ?? 0)))}
-            </span>
+            {valid && <span aria-live="polite" className="mt-1 block text-sm font-semibold">
+              {(interval === "year" ? tt("Annual total: {price}") : tt("Monthly total: {price}")).replace("{price}", money(plan.price + seats * (plan.extra ?? 0)))}
+            </span>}
           </label>
         )}
         {canSubscribe && (
           <Button className="mt-auto h-auto min-h-11 w-full whitespace-normal py-2" disabled={!available(plan.id, plan.price, plan.extra) || !!busy ||
-            !/^\d*$/.test(counts[plan.id] ?? "") || Number(counts[plan.id] || 0) > (catalogue?.maxExtraMembers ?? 0)}
+            !valid}
             onClick={() => void checkout(plan.id)}>
             {busy === plan.id && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {plan.choose}

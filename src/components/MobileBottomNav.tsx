@@ -60,7 +60,7 @@ const NAV_TABS: NavTab[] = [
   },
   {
     id: "journal",
-    label: tt("Journal"),
+    label: tt("My Journal"),
     icon: NotebookText,
     path: routes.journal.path,
     activePaths: [
@@ -139,7 +139,7 @@ export default function MobileBottomNav() {
                 strokeWidth={active ? 2.2 : 1.8}
               />
 
-              <span className={cn("w-full truncate px-1 text-[11px] font-semibold leading-tight", tabs.length === 5 && "px-0 text-[9px]")}>
+              <span className={cn("w-full px-1 text-[11px] font-semibold leading-tight", tab.id === "journal" ? "text-wrap [overflow-wrap:anywhere]" : "truncate", tabs.length === 5 && "px-0 text-[9px]")}>
                 {tab.label}
               </span>
             </button>

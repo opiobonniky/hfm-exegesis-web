@@ -54,7 +54,6 @@ export function useBibleBookSelectionPage() {
       subtitle: `${BIBLE_SELECTION_BOOKS.length} ${tt("books")}`,
       searchPlaceholder: t.bibleReader.filterBooks,
       noResultsLabel: tt("No books found"),
-      chaptersLabel: tt("chapters"),
       currentBookLabel: tt("Current book"),
       backLabel: t.common.back,
     },
