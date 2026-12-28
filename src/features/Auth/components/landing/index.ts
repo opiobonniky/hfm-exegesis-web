@@ -9,4 +9,3 @@ export { AboutSection } from "./AboutSection";
 export { PlanComparisonSection } from "./PlanComparisonSection";
 export { CTASection } from "./CTASection";
 export { FooterSection } from "./FooterSection";
-export * from "./animations";

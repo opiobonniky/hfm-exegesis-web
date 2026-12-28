@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { animCardUp, animStagger } from "./animations";
 import { LandingSectionHeader } from "./LandingSectionHeader";
 import type { PlanComparisonSectionProps } from "../../types";
 
@@ -22,17 +20,12 @@ export function PlanComparisonSection({
       <div className="w-full max-w-screen-xl mx-auto">
         <LandingSectionHeader eyebrow={eyebrow} title={title} lead={body} />
 
-        <motion.div
-          variants={animStagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
+        <div
           className="mt-10 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 max-w-4xl mx-auto"
         >
           {columns.map((column) => (
-            <motion.div
+            <div
               key={column.title}
-              variants={animCardUp}
               className={`h-full flex flex-col p-6 sm:p-8 rounded-[1.75rem] border bg-background transition-shadow duration-500 ${
                 column.featured ? "border-primary/40 shadow-xl" : "border-border"
               }`}
@@ -49,9 +42,9 @@ export function PlanComparisonSection({
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         <p className="mt-8 text-center text-xs sm:text-sm text-muted-foreground font-medium max-w-2xl mx-auto">
           {bodySecondary}

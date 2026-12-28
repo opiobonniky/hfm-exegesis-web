@@ -10,7 +10,6 @@ import React, {
   type ReactNode,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import { LoaderCircle, RefreshCw } from 'lucide-react';
 import {
   SUPPORTED_LANGUAGES as SUPPORTED_LANGUAGE_CODES,
   LANGUAGE_NAMES,
@@ -82,7 +81,6 @@ export const LanguageProvider: React.FC<Props> = ({ children }) => {
     primeGoogleLanguage(initial);
     return initial;
   });
-  const [startupReady, setStartupReady] = useState(() => lang === 'en' || !!getPublicPackState('ui', lang).pack);
   const appRef = useRef<HTMLDivElement>(null);
   const [startupFailed, setStartupFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(lang !== 'en');
@@ -141,20 +139,17 @@ export const LanguageProvider: React.FC<Props> = ({ children }) => {
       if (googleStarted.current) {
         setTranslationError(tt('Translations are ready. Save your work, then reload to use them.'));
         setIsLoading(false);
-        setStartupReady(true);
         return;
       }
       applyGoogleLanguage('en');
       setIsLoading(false);
       setStartupFailed(false);
-      setStartupReady(true);
       return;
     }
     if (lang === 'en') {
       applyGoogleLanguage('en');
       setIsLoading(false);
       setStartupFailed(false);
-      setStartupReady(true);
       return;
     }
     if (uiState.stage !== 'failed') return;
@@ -169,7 +164,6 @@ export const LanguageProvider: React.FC<Props> = ({ children }) => {
         if (!active) return;
         syncGoogleLanguage(lang);
         setStartupFailed(false);
-        setStartupReady(true);
         setIsLoading(false);
       })
       .catch((error) => {
@@ -191,7 +185,6 @@ export const LanguageProvider: React.FC<Props> = ({ children }) => {
 
   const setLanguage = useCallback(async (newLang: Language) => {
     if (newLang === lang || reloadPending.current) return;
-    setStartupReady(false);
     setStartupFailed(false);
     setTranslationError(null);
     setIsLoading(true);
@@ -205,14 +198,12 @@ export const LanguageProvider: React.FC<Props> = ({ children }) => {
     if (googleStarted.current) {
       reloadPending.current = true;
       applyGoogleLanguage('en');
-      // Let the localized loading overlay paint before the full-page reload.
-      window.setTimeout(() => window.location.reload(), 50);
+      window.location.reload();
     }
   }, [lang]);
 
   const retryTranslation = useCallback(() => {
     setStartupFailed(false);
-    setStartupReady(false);
     setIsLoading(true);
     if (googleStarted.current && installed) {
       reloadPending.current = true;
@@ -242,36 +233,14 @@ export const LanguageProvider: React.FC<Props> = ({ children }) => {
   return (
     <LanguageContext.Provider value={value}>
       <div id={GOOGLE_TRANSLATE_ELEMENT_ID} aria-hidden="true" />
-      {!startupReady && (
-        <div lang={lang} dir={isRtl ? 'rtl' : 'ltr'} translate="no" className="fixed inset-0 z-[10000] flex items-center justify-center bg-background px-6 text-foreground" role="status" aria-live="polite" aria-busy={!startupFailed}>
-          <div className="w-full max-w-sm text-center">
-            <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              {startupFailed ? <span className="text-xl font-bold">!</span> : <LoaderCircle className="size-7 animate-spin" aria-hidden="true" />}
-            </div>
-            <h1 className="text-xl font-bold">{LANGUAGE_NAMES[lang]}</h1>
-            {startupFailed && <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-              <button type="button" onClick={retryTranslation} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-                <RefreshCw className="size-4" aria-hidden="true" />
-                {tt('Retry translation')}
-              </button>
-              <button type="button" onClick={continueInEnglish} className="min-h-11 rounded-md border px-4 py-2 text-sm font-semibold">{LANGUAGE_NAMES.en}</button>
-            </div>}
-          </div>
-        </div>
-      )}
-      {translationError && startupReady && (
-        <div role="status" className="border-b border-border bg-background px-4 py-2 text-center text-sm text-foreground">
+      {translationError && (
+        <div role="status" className="fixed bottom-4 inset-x-4 z-[100] mx-auto max-w-xl rounded-xl border bg-card px-4 py-3 text-center text-sm text-foreground shadow-md">
           <span>{translationError}</span>{' '}
           <button type="button" onClick={retryTranslation} className="font-semibold underline">{tt('Retry translation')}</button>
+          {startupFailed && <button type="button" onClick={continueInEnglish} className="ms-4 font-semibold underline">{LANGUAGE_NAMES.en}</button>}
         </div>
       )}
-      <div
-        ref={appRef}
-        data-testid="localized-app"
-        aria-hidden={!startupReady}
-        aria-busy={!startupReady}
-        style={{ visibility: startupReady ? 'visible' : 'hidden' }}
-      >
+      <div ref={appRef}>
         {children}
       </div>
     </LanguageContext.Provider>

@@ -35,11 +35,24 @@ const storedAccount = () => {
   } catch { return ''; }
 };
 
+// Session restoration only reads local storage. Resolve it before routing so
+// returning visitors don't mount the anonymous page and then replace it.
+function readSession(): UserInfo | null {
+  try {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const user = localStorage.getItem(USER_KEY);
+    if (!token || !user || (USE_WEB_SESSION && !token.startsWith("web."))) return null;
+    const parsed = JSON.parse(user);
+    return parsed && typeof parsed === "object" ? { ...parsed, token } : null;
+  } catch {
+    return null;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [userInfo, setUserInfoState] = useState<UserInfo | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [userInfo, setUserInfoState] = useState<UserInfo | null>(readSession);
   const [isGuest, setIsGuest] = useState(hasGuestSession);
   const [subscriptionTier, setSubscriptionTier] = useState<string>("free");
   const [accessExpiresAt, setAccessExpiresAt] = useState<string | null>(null);
@@ -72,31 +85,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   // ── Load auth + subscription data on mount ──
   useEffect(() => {
-    const loadAuth = () => {
-      try {
-        setLoading(true);
-        const token = localStorage.getItem(TOKEN_KEY);
-        const userStr = localStorage.getItem(USER_KEY);
-        if (USE_WEB_SESSION && token && !token.startsWith("web.")) {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(USER_KEY);
-          return;
-        }
-
-        if (token && userStr) {
-          const parsed = JSON.parse(userStr);
-          setUserInfoState({ ...parsed, token });
-        }
-      } catch (err) {
-        console.error("Failed to parse auth data", err);
+    try {
+      if (!userInfo && localStorage.getItem(TOKEN_KEY) && !readSession()) {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
-      } finally {
-        setLoading(false);
       }
-    };
-
-    loadAuth();
+    } catch { /* Storage may be disabled. */ }
     void clearLegacyPrivateCaches();
   }, []);
 
@@ -202,12 +196,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (event.key !== null && event.key !== TOKEN_KEY && event.key !== USER_KEY) return;
       setSubscriptionTier('free'); setAccessExpiresAt(null);
       void clearLegacyPrivateCaches();
-      try {
-        const token = localStorage.getItem(TOKEN_KEY);
-        const user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
-        setUserInfoState(token && user ? { ...user, token } : null);
-        if (token && user) void fetchSubscriptionStatus();
-      } catch { setUserInfoState(null); }
+      const session = readSession();
+      setUserInfoState(session);
+      if (session) void fetchSubscriptionStatus();
     };
     window.addEventListener('storage', changed);
     return () => window.removeEventListener('storage', changed);
@@ -305,8 +296,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     isAuthenticated: !!userInfo?.token,
     isGuest: isGuest && !userInfo?.token,
     startGuest,
-    loading,
-    authLoading: loading,
+    loading: false,
+    authLoading: false,
     logout,
     subscriptionTier,
     accessExpiresAt,
@@ -317,7 +308,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     isGuest,
     startGuest,
     setUserInfo,
-    loading,
     logout,
     subscriptionTier,
     accessExpiresAt,

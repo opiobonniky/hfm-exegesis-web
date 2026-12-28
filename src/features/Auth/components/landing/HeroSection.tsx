@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Heart, NotebookPen, Search, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroBgWebp from "@/assets/logos/hero-bg.webp";
@@ -70,12 +69,7 @@ export function HeroSection({
             </p>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
-            className="reader-preview relative min-w-0"
-          >
+          <div className="reader-preview relative min-w-0">
             <div className="mx-auto w-full max-w-md rounded-[2.5rem] border border-white/15 bg-black/40 backdrop-blur-md p-3 shadow-2xl">
               <div className="rounded-[1.75rem] bg-background text-foreground overflow-hidden">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-brand-bg">
@@ -114,7 +108,7 @@ export function HeroSection({
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

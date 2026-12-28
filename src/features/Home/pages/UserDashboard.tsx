@@ -3,7 +3,6 @@
 
 import { useUserDashboard } from "../hooks/useUserDashboard";
 import {
-  DashboardSkeleton,
   HeroSection,
   DashboardBody,
 } from "../components";
@@ -11,8 +10,6 @@ import {
 export default function UserDashboard() {
   const { data, actions } = useUserDashboard();
   const d = { ...data, ...actions };
-
-  if (d.loading) return <DashboardSkeleton />;
 
   return (
     <div

@@ -1,9 +1,7 @@
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { tt } from "@/components/languages/hardcodedTranslate";
-import { animFadeUp, animSlideLeft, animSlideRight } from "./animations";
 import { SocialIcon } from "./icons";
 import { SOCIAL_LABEL_KEYS, SOCIAL_LABELS, SOCIAL_LINKS } from "../../constants/landing";
 import { landingCopy } from "../../utils";
@@ -27,28 +25,16 @@ export function FooterSection({ id }: FooterSectionProps) {
     <footer id={id} className="bg-brand-dark pt-14 sm:pt-20 pb-0">
       <div className="w-full max-w-5xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row items-start justify-between gap-10 lg:gap-12">
-          <motion.div
-            variants={animSlideLeft}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="w-full lg:w-1/3"
-          >
+          <div className="w-full lg:w-1/3">
             <p className="text-brand-accent/80 font-serif italic text-base sm:text-lg leading-relaxed max-w-sm">
               {quoteText(t.landing?.footerVerse || tt("Write the vision, and make it plain upon tables, that he may run that readeth it."))}
             </p>
             <p className="text-muted-foreground text-[10px] sm:text-xs font-black uppercase tracking-widest mt-4">
               — {t.landing?.footerVerseRef || tt("Habakkuk 2:2")}
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={animFadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="w-full lg:w-1/3 text-center"
-          >
+          <div className="w-full lg:w-1/3 text-center">
             <div className="flex items-center justify-center gap-3 mb-4">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/5 p-2 flex items-center justify-center border border-white/10">
                 <img src={logoImage} alt="" className="w-full h-full object-contain brightness-0 invert" />
@@ -60,15 +46,9 @@ export function FooterSection({ id }: FooterSectionProps) {
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-xs mx-auto">
               {t.landing?.footerDesc || tt("Helping you shine with excellence and integrity through the power of the Word.")}
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={animSlideRight}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="w-full lg:w-1/3 lg:text-right"
-          >
+          <div className="w-full lg:w-1/3 lg:text-right">
             <h4 className="text-brand-accent font-serif text-lg sm:text-xl mb-6">
               {t.landing?.footerConnect || tt("Connect With Us")}
             </h4>
@@ -94,7 +74,7 @@ export function FooterSection({ id }: FooterSectionProps) {
                 ))}
               </TooltipProvider>
             </div>
-          </motion.div>
+          </div>
         </div>
         <div className="w-full h-px bg-white/10 my-12 sm:my-14" />
       </div>

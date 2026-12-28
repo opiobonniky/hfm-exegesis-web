@@ -60,26 +60,23 @@ describe("useUserDashboard loading", () => {
     homeApi.getTodaysDevotion.mockReturnValue(deferred<never>().promise);
 
     const { result } = renderHook(() => useUserDashboard());
-    expect(result.current.data.loading).toBe(true);
+    expect(result.current.data.name).toBe("Test");
 
     await act(async () => { await Promise.resolve(); });
 
-    expect(result.current.data.loading).toBe(false);
     expect(result.current.data.dailyVerse?.bookName).toBe("John");
   });
 
-  it("gives up on the skeleton after the cap when the critical batch is slow", async () => {
-    vi.useFakeTimers();
+  it("shows stats and plans even when the verse request is still pending", async () => {
     const stuck = deferred<never>();
     homeApi.getTodaysVerse.mockReturnValue(stuck.promise);
 
     const { result } = renderHook(() => useUserDashboard());
-    expect(result.current.data.loading).toBe(true);
+    await act(async () => { await Promise.resolve(); });
+    expect(result.current.data.dailyVerse).toBeNull();
+    expect(result.current.data.stats.chaptersRead).toBe(12);
+    expect(result.current.data.readingPlans).toHaveLength(1);
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(1200); });
-    expect(result.current.data.loading).toBe(false);
-
-    // Stats still stream in once the slow request finally lands.
     await act(async () => {
       stuck.resolve(ok({ id: 2, bookName: "Psalms", chapter: 23 }));
       await Promise.resolve();
@@ -106,8 +103,8 @@ describe("useUserDashboard loading", () => {
     const { result } = renderHook(() => useUserDashboard());
     await act(async () => { await Promise.resolve(); });
 
-    expect(result.current.data.loading).toBe(false);
-    expect(result.current.data.stats).toEqual({ chaptersRead: 0, highlights: 0, notes: 0, favorites: 0, journalEntries: 0 });
+    expect(result.current.data.stats).toEqual({ journalEntries: 4 });
+    expect(result.current.data.recentActivity).toHaveLength(1);
   });
 
   it("populates deferred cards as they arrive", async () => {

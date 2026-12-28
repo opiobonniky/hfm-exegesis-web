@@ -1,15 +1,9 @@
-import { motion } from "framer-motion";
-import { animFadeUp } from "./animations";
 import type { LandingSectionHeaderProps } from "../../types";
 
 export function LandingSectionHeader({ eyebrow, title, lead, tone = "default", align = "center" }: LandingSectionHeaderProps) {
   const onDark = tone === "onDark";
   return (
-    <motion.div
-      variants={animFadeUp}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-80px" }}
+    <div
       className={`max-w-3xl ${align === "left" ? "text-left mr-auto" : "text-center mx-auto"}`}
     >
       <span
@@ -31,6 +25,6 @@ export function LandingSectionHeader({ eyebrow, title, lead, tone = "default", a
           {lead}
         </p>
       ) : null}
-    </motion.div>
+    </div>
   );
 }

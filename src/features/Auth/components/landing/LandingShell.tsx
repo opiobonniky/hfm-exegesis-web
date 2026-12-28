@@ -1,7 +1,6 @@
 
 import type { LandingShellProps } from "../../types";
 import { LandingContentWrapper } from "../LandingContentWrapper";
-import "../../theme/mobileLanding.css";
 
 export function LandingShell({ children }: LandingShellProps) {
   return (

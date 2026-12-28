@@ -1,7 +1,5 @@
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { animCardUp, animStagger } from "./animations";
 import { LandingSectionHeader } from "./LandingSectionHeader";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import type { FeaturesSectionProps } from "../../types";
@@ -21,15 +19,11 @@ export function FeaturesSection({
       <div className="w-full max-w-screen-xl mx-auto">
         <LandingSectionHeader eyebrow={eyebrow} title={title} lead={lead} />
 
-        <motion.div
-          variants={animStagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
+        <div
           className="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
         >
           {features.map((feature) => (
-            <motion.div key={feature.title} variants={animCardUp} className="group h-full">
+            <div key={feature.title} className="group h-full">
               <div className="h-full flex flex-col p-6 sm:p-7 rounded-[1.75rem] bg-background border border-border hover:border-primary/30 hover:shadow-[0_24px_48px_-12px_rgba(57,98,132,0.12)] transition-all duration-500">
                 <div className="w-12 h-12 rounded-2xl bg-brand-bg flex items-center justify-center mb-5 group-hover:bg-brand-primary group-hover:text-white transition-colors duration-500">
                   <feature.icon className="w-6 h-6 text-brand-primary group-hover:text-white" />
@@ -41,9 +35,9 @@ export function FeaturesSection({
                   {feature.description}
                 </p>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         <div className="mt-10 sm:mt-12 flex flex-col items-center gap-4">
           <Button

@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { animFadeUp, animSlideLeft } from "./animations";
 import { LandingSectionHeader } from "./LandingSectionHeader";
 import logoImage from "@/assets/logos/exegesis_bg_rm.webp";
 import heroBgWebp from "@/assets/logos/hero-bg.webp";
@@ -14,13 +12,7 @@ export function AboutSection({ eyebrow, title, paragraphs, ctaLabel, ctaHref }: 
   return (
     <section id="about" className="py-14 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-12 bg-background">
       <div className="w-full max-w-screen-xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-        <motion.div
-          variants={animSlideLeft}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="order-2 lg:order-1"
-        >
+        <div className="order-2 lg:order-1">
           <LandingSectionHeader eyebrow={eyebrow} title={title} align="left" />
           <div className="mt-6 space-y-4 text-sm sm:text-base text-muted-foreground leading-relaxed font-medium">
             {paragraphs.map((paragraph) => (
@@ -38,15 +30,9 @@ export function AboutSection({ eyebrow, title, paragraphs, ctaLabel, ctaHref }: 
               </Button>
             </Link>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={animFadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="order-1 lg:order-2"
-        >
+        <div className="order-1 lg:order-2">
           <div className="relative mx-auto w-full max-w-md">
             <div className="absolute inset-0 rounded-[2.5rem] bg-brand-primary/10 blur-2xl" />
             <div className="relative rounded-[2.5rem] overflow-hidden border border-border shadow-xl">
@@ -68,7 +54,7 @@ export function AboutSection({ eyebrow, title, paragraphs, ctaLabel, ctaHref }: 
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

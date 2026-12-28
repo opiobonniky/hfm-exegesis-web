@@ -1,6 +1,5 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
-import "./index.css";
 import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { installDomStabilityGuards } from "@/lib/domStability";
 

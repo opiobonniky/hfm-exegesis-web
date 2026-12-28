@@ -1,9 +1,9 @@
 import { ComponentType, createElement, lazy } from "react";
 import { Navigate } from "react-router-dom";
 import { tt } from '@/components/languages/hardcodedTranslate';
+import Landing from "@/features/Auth/pages/Landing";
 
-// Lazy load components for code splitting
-const Landing = lazy(() => import("@/features/Auth/pages/Landing"));
+// The public entry page renders with the first bundle. Split secondary pages.
 const Login = lazy(() => import("@/features/Auth/pages/Login"));
 const GoogleCallback = lazy(() => import("@/features/Auth/pages/GoogleCallback"));
 const GoogleRegister = lazy(() => import("@/features/Auth/pages/GoogleRegister"));

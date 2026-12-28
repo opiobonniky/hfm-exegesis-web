@@ -31,7 +31,10 @@ export function usePublicNav() {
     const sectionIds = ["home", "features", "approach", "plans", "about", "choose-plan", "contact"];
     const available = sectionIds.filter((id) => document.getElementById(id));
     if (available.length === 0) return;
-    const handler = () => setActiveNavKey(`#${getActiveSectionId(available)}`);
+    const handler = () => {
+      const section = getActiveSectionId(available);
+      setActiveNavKey(section === "home" ? "/" : `#${section}`);
+    };
     handler();
     window.addEventListener("scroll", handler, { passive: true });
     window.addEventListener("resize", handler);
@@ -46,6 +49,10 @@ export function usePublicNav() {
       if (!href) return;
       setMobileMenuOpen(false);
       setExpandedMobileSection(null);
+      if (href === "/" && location.pathname === "/" && !location.hash) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       if (href.startsWith("#")) {
         const alreadyAtAnchor = location.pathname === "/" && location.hash === href;
         const isPlansFooter = location.pathname === "/plans" && href === "#contact";
@@ -69,7 +76,7 @@ export function usePublicNav() {
   const menuItems: MenuItem[] = [
     {
       label: landingCopy(t, "navHome", tt("Home")),
-      href: "#home",
+      href: "/",
       icon: BookOpen,
       description: landingCopy(t, "navHomeDesc", tt("Overview and study tools")),
       mobileColor: "#FFD68A",

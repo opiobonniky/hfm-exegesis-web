@@ -9,13 +9,7 @@ export function ProtectedRoute() {
   const location = useLocation();
   const config = Object.values(routes).find(route => route.path !== '*' && matchPath(route.path, location.pathname));
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-accordion-down rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
+  if (loading) return null;
 
   if (!isAuthenticated) {
     if (location.pathname === routes.sower.path) {

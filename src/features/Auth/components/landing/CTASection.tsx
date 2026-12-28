@@ -1,15 +1,13 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { animFadeUp } from "./animations";
 import type { CtaSectionProps } from "../../types";
 
 export function CTASection({ title, body, primaryLabel, primaryHref, secondaryLabel, secondaryHref }: CtaSectionProps) {
   return (
     <section className="py-16 sm:py-20 md:py-28 px-4 sm:px-6 lg:px-12 bg-brand-dark text-center">
       <div className="w-full max-w-3xl mx-auto">
-        <motion.div variants={animFadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+        <div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-[family-name:var(--font-heading)] leading-[1.12] tracking-tighter text-white">
             {title}
           </h2>
@@ -32,7 +30,7 @@ export function CTASection({ title, body, primaryLabel, primaryHref, secondaryLa
               </Button>
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

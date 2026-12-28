@@ -47,36 +47,13 @@
     <meta name="twitter:description" content="Read, understand, and apply Scripture with Bible reading, word studies, reading plans, devotionals, and journaling. Start reading free." />
     <meta name="twitter:image" content="/exegesis-logo.png" />
     <meta name="twitter:image:alt" content="Exegesis Project" />
-    <style>
-        .startup-placeholder {
-            visibility: hidden;
-            animation: reveal-startup-placeholder 0s 400ms forwards;
-            max-width: 32rem;
-            margin: 20vh auto 0;
-            padding: 0 1.5rem;
-            color: #60758a;
-        }
-        .startup-placeholder span {
-            display: block;
-            height: .875rem;
-            margin: 0 auto .75rem;
-            border-radius: .5rem;
-            background: currentColor;
-            opacity: .18;
-        }
-        .startup-placeholder span:first-child { width: 70%; height: 1.75rem; }
-        .startup-placeholder span:last-child { width: 55%; }
-        @keyframes reveal-startup-placeholder { to { visibility: visible; } }
-    </style>
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="/src/features/Auth/theme/mobileLanding.css" />
 </head>
 
 <body>
-    <!-- public-home-preview -->
-    <div id="root">
-        <div class="startup-placeholder" aria-hidden="true"><span></span><span></span><span></span></div>
-    </div>
+    <div id="root"></div>
     <noscript>
-        <style>.startup-placeholder { display: none; }</style>
         <p>Enable JavaScript and reload to open the Exegesis Project.</p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

@@ -1,4 +1,4 @@
-import { lazy, useEffect, useLayoutEffect, Suspense } from "react";
+import { lazy, useEffect, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,9 +9,6 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { RouteSuspense } from "@/components/RouteSuspense";
 import { SubscriptionExpiredHandler } from "@/components/SubscriptionExpiredHandler";
 import { RouteScrollManager } from "@/components/RouteScrollManager";
-import { PageSkeleton } from "@/components/ui/skeletons";
-import SplashScreen from "@/components/SplashScreen";
-import { AdminDashboardSkeleton } from "@/features/Admin/components/AdminDashboardSkeleton";
 import { useTheme } from "@/hooks/useTheme";
 import { PublicReadingPackCoordinator } from '@/components/PublicReadingPackCoordinator';
 import { useActiveBible } from "@/services/activeBible";
@@ -29,25 +26,6 @@ import { LabSetupReminder } from "@/features/Onboarding/components/LabSetupRemin
 const AppLayout = lazy(() => import("@/components/AppLayout").then(({ AppLayout }) => ({ default: AppLayout })));
 const PublicLayout = lazy(() => import("@/components/PublicLayout"));
 
-const RouteLoader = () => {
-  if (document.querySelector("#public-home-preview:not([hidden])")) return null;
-  return (
-    <div className="min-h-screen bg-background">
-      <PageSkeleton />
-    </div>
-  );
-};
-
-const AuthLoader = ({ children }: { children: React.ReactNode }) => {
-  const { loading } = useAuth();
-
-  if (loading) {
-    return <RouteLoader />;
-  }
-
-  return <>{children}</>;
-};
-
 const dashboardAliasPaths = [
   routes.home.path,
   routes.dashboard.path,
@@ -55,13 +33,12 @@ const dashboardAliasPaths = [
 ];
 
 const RoleAwareRoot = () => {
-  const { isAuthenticated, userInfo } = useAuth();
+  const { isAuthenticated, userInfo, loading } = useAuth();
+  const { hash, search, state } = useLocation();
   const Landing = routes.landing.component;
 
-  useLayoutEffect(() => {
-    if (isAuthenticated) document.getElementById("public-home-preview")?.remove();
-  }, [isAuthenticated]);
-
+  if (hash === "#home") return <Navigate to={{ pathname: "/", search }} state={state} replace />;
+  if (loading) return null;
   if (!isAuthenticated) {
     return <Landing />;
   }
@@ -90,7 +67,6 @@ const RoleAwareRoot = () => {
     <AppLayout>
       <RouteSuspense
         featureName={userInfo?.userRole === 1 ? "Dashboard" : "My Dashboard"}
-        loading={userInfo?.userRole === 1 ? <AdminDashboardSkeleton /> : undefined}
       >
         <Dashboard />
       </RouteSuspense>
@@ -133,9 +109,7 @@ const AppRoutes = () => {
   );
 
   return (
-    // <SplashScreen>
-      <AuthLoader>
-        <Suspense fallback={<RouteLoader />}>
+        <Suspense fallback={null}>
           <Routes key={userInfo?.token || (isGuest ? 'guest' : 'anonymous')}>
             <Route path={routes.landing.path} element={<RoleAwareRoot />} />
             <Route path="/sower/invite" element={<PlanInvitationFallback />} />
@@ -209,8 +183,6 @@ const AppRoutes = () => {
             />
           </Routes>
         </Suspense>
-      </AuthLoader>
-    // </SplashScreen>
   );
 };
 

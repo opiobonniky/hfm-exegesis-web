@@ -51,13 +51,11 @@ it('uses a cached preferred language before rendering the app', () => {
   expect(document.documentElement.lang).toBe('ko');
 });
 
-it('keeps the English app hidden while the preferred-language pack is unresolved', async () => {
+it('shows fallback copy while the preferred-language pack is unresolved', async () => {
   localStorage.setItem('exegesis-language', 'ko');
   pack = { stage: 'idle', pack: null };
   render(<MemoryRouter><LanguageProvider><LocalizedCopy /></LanguageProvider></MemoryRouter>);
-  expect(screen.getByText(/^ko:/)).toBeInTheDocument();
-  expect(screen.getByTestId('localized-app')).toHaveAttribute('aria-hidden', 'true');
-  expect(screen.getByRole('status')).toHaveTextContent('한국어');
+  expect(screen.getByText('ko:Save')).toBeVisible();
 
   pack = { stage: 'ready', pack: {} };
   uiDictionary = new Map([['Save', '저장']]);
@@ -65,13 +63,13 @@ it('keeps the English app hidden while the preferred-language pack is unresolved
   await waitFor(() => expect(screen.getByText('ko:저장')).toBeInTheDocument());
 });
 
-it('offers retry or English instead of exposing English after translation fails', async () => {
+it('offers retry or English without blocking the app after translation fails', async () => {
   localStorage.setItem('exegesis-language', 'ko');
   pack = { stage: 'failed', pack: null };
   loadGoogleTranslateMock.mockRejectedValueOnce(new Error('blocked'));
   render(<MemoryRouter><LanguageProvider><LocalizedCopy /></LanguageProvider></MemoryRouter>);
   expect(await screen.findByRole('button', { name: /English/i })).toBeInTheDocument();
-  expect(screen.getByTestId('localized-app')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByText('ko:Save')).toBeVisible();
 });
 
 it('uses the first supported browser preference when no saved language exists', () => {
@@ -98,19 +96,17 @@ it('switches installed languages in place without an alert or discarding a form 
   expect(reload).not.toHaveBeenCalled();
 });
 
-it('shows the loading screen until a newly selected language is ready', async () => {
+it('keeps forms usable while a newly selected language downloads', async () => {
   localStorage.setItem('exegesis-language', 'en');
   render(<MemoryRouter><LanguageProvider><Form /></LanguageProvider></MemoryRouter>);
   const user = userEvent.setup();
   packByLanguage.fr = { stage: 'idle', pack: null };
   await user.click(screen.getByRole('button', { name: 'French' }));
-  expect(screen.getByTestId('localized-app')).toHaveAttribute('aria-hidden', 'true');
-  expect(screen.getByRole('status')).toHaveTextContent('Français');
+  await user.type(screen.getByLabelText('Draft'), 'Still writing');
 
   packByLanguage.fr = { stage: 'ready', pack: {} };
   act(() => packListeners.forEach(listener => listener()));
-  await waitFor(() => expect(screen.getByTestId('localized-app')).toHaveAttribute('aria-hidden', 'false'));
-  expect(screen.queryByRole('status', { name: /Français/ })).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Draft')).toHaveValue('Still writing');
 });
 
 it('reloads without an alert after Google has translated the page', async () => {

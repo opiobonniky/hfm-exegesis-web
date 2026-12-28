@@ -1,12 +1,11 @@
 import { Suspense, type ReactNode } from "react";
 import { FeatureErrorBoundary } from "@/components/FeatureErrorBoundary";
-import { PageSkeleton } from "@/components/ui/skeletons";
 import { LoadingState } from "@/components/ui/LoadingState";
 
 interface RouteSuspenseProps {
   children: ReactNode;
   featureName?: string;
-  /** Custom loading component — defaults to PageSkeleton */
+  /** Optional, local feedback for routes that need it. */
   loading?: ReactNode;
   /** Custom error fallback */
   errorFallback?: ReactNode;
@@ -17,7 +16,6 @@ interface RouteSuspenseProps {
  * Wraps lazy-loaded route components with:
  * 1. React Suspense for code-splitting loading states
  * 2. FeatureErrorBoundary for runtime error recovery
- * 3. Skeleton-based loading UI
  *
  * Usage in routes:
  * ```tsx
@@ -37,15 +35,7 @@ export function RouteSuspense({
 }: RouteSuspenseProps) {
   return (
     <FeatureErrorBoundary featureName={featureName} fallback={errorFallback} onReset={onReset}>
-      <Suspense
-        fallback={
-          loading ?? (
-            <div className="min-h-screen bg-background">
-              <PageSkeleton />
-            </div>
-          )
-        }
-      >
+      <Suspense fallback={loading ?? null}>
         {children}
       </Suspense>
     </FeatureErrorBoundary>

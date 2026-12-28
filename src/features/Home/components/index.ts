@@ -2,7 +2,6 @@ export { default as StatsRow } from "./StatsRow";
 export { default as QuickAccess } from "./QuickAccess";
 export { default as RecentActivity } from "./RecentActivity";
 export { default as ReadingPlanCard } from "./ReadingPlanCard";
-export { DashboardSkeleton } from "./DashboardSkeleton";
 export { StatCards } from "./StatCards";
 export { ExploreGrid } from "./ExploreGrid";
 export { default as HeroSection } from "./HeroSection";

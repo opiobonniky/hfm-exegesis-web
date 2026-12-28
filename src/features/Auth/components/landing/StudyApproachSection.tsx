@@ -14,7 +14,6 @@ export function StudyApproachSection({ eyebrow, title, lead, steps, ctaLabel, ct
 
         <StudySteps
           steps={steps}
-          animate
           className="mt-10 sm:mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5"
         />
 

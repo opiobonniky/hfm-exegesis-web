@@ -1,9 +1,8 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { createLaunchSignupHandler } from "./launch/signup-server.mjs";
-import { publicHomePreview } from "./scripts/public-home-preview";
 
 function launchPreview() {
   return {
@@ -45,7 +44,18 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    publicHomePreview(),
+    {
+      // Existing hosting rewrites and the offline worker use this filename.
+      name: "app-shell",
+      generateBundle: {
+        order: "post",
+        handler(_, bundle) {
+          const index = bundle["index.html"];
+          if (index?.type !== "asset") throw new Error("Missing index.html");
+          this.emitFile({ type: "asset", fileName: "app-shell.html", source: index.source });
+        },
+      },
+    } satisfies Plugin,
     launchPreview(),
     mode === "development" && componentTagger(),
   ].filter(Boolean),
