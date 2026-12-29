@@ -75,7 +75,7 @@ export function useBookOverview(selectedBook?: string) {
   const navigate = useNavigate();
   // The book travels in router state so the address bar stays at
   // `/book-overview`; the query keeps older links working.
-  const overviewState = (location.state || {}) as { book?: string; returnUrl?: string };
+  const overviewState = (location.state || {}) as { book?: string; returnUrl?: string; fromChapters?: boolean };
   const bookName = selectedBook || overviewState.book || "Genesis";
   const [prologue, setPrologue] = useState<BookPrologue | null>(null);
   const [loading, setLoading] = useState(true);
@@ -107,6 +107,7 @@ export function useBookOverview(selectedBook?: string) {
 
   // Load saved reader position
   useEffect(() => {
+    if (selectedBook || overviewState.fromChapters) return;
     let ignore = false;
     setResumeChapter(null);
     setResumeVerse(null);
@@ -123,7 +124,7 @@ export function useBookOverview(selectedBook?: string) {
       }
     })();
     return () => { ignore = true; };
-  }, [bookName]);
+  }, [bookName, selectedBook, overviewState.fromChapters]);
 
   const isOt = getBookTestament(bookName) === "Old";
   const testamentLabel = isOt ? "Old Testament" : "New Testament";
@@ -167,5 +168,6 @@ export function useBookOverview(selectedBook?: string) {
     designation,
     testamentLabel,
     hasReturnUrl: !!returnUrl,
+    fromChapters: overviewState.fromChapters,
   }, actions: { onStartReading, onBack } };
 }

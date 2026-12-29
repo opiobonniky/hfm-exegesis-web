@@ -836,6 +836,8 @@ export function useBibleReaderPage() {
     reader.selectedChapter < (currentBook?.maxChapter ?? 0);
 
   const handlePrevChapter = useCallback(() => {
+    if (!canGoPrev) return;
+    reader.clearSelectedVerses();
     if (reader.selectedChapter > 1) {
       const chapter = reader.selectedChapter - 1;
       if (!scrollToChapter(reader.selectedBook, chapter)) {
@@ -849,9 +851,11 @@ export function useBibleReaderPage() {
         reader.navigateTo(previousBook.bookName, previousBook.maxChapter);
       }
     }
-  }, [currentBookIndex, reader, scrollToChapter]);
+  }, [canGoPrev, currentBookIndex, reader, scrollToChapter]);
 
   const handleNextChapter = useCallback(() => {
+    if (!canGoNext) return;
+    reader.clearSelectedVerses();
     if (reader.selectedChapter < (currentBook?.maxChapter ?? 0)) {
       const chapter = reader.selectedChapter + 1;
       if (scrollToChapter(reader.selectedBook, chapter)) return;
@@ -868,7 +872,7 @@ export function useBibleReaderPage() {
         reader.navigateTo(nextBook.bookName, 1);
       }
     }
-  }, [currentBook, currentBookIndex, reader, scrollToChapter]);
+  }, [canGoNext, currentBook, currentBookIndex, reader, scrollToChapter]);
 
   const scrollToTop = useCallback(() => {
     const element = scrollRef.current;

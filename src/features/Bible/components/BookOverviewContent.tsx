@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type { BookPrologue } from '@/services/bookProloguesApi';
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { BookOverviewChapterEvents } from './BookOverviewChapterEvents';
@@ -31,8 +32,44 @@ function BulletList({ label, items }: { label: string; items?: string[] | null }
   </Note>;
 }
 
-export default function BookOverviewContent({ bookName, prologue, designation, testamentLabel }: BookOverviewContentProps) {
+// Spend the reading budget in display order. Keep list items and Scripture intact.
+function overviewPortion(source: BookPrologue, budget: number) {
+  let hasMore = false;
+  function prose(value?: string | null) {
+    if (!value?.trim()) return value;
+    if (budget <= 0) { hasMore = true; return null; }
+    const limit = budget * 300;
+    budget -= Math.ceil(value.length / 300);
+    if (value.length <= limit + 80) return value;
+    hasMore = true;
+    const prefix = value.slice(0, limit);
+    const boundary = Math.max(prefix.lastIndexOf(' '), prefix.lastIndexOf('\n'));
+    const end = boundary > limit * 0.75 ? boundary : limit;
+    return prefix.slice(0, end).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + '…';
+  }
+  function list<T>(items?: T[] | null) {
+    if (!items?.length) return items;
+    const count = Math.max(0, budget * 2);
+    budget -= Math.ceil(items.length / 2);
+    if (items.length <= count) return items;
+    hasMore = true;
+    return items.slice(0, count);
+  }
+  const prologue = {
+    ...source, summary: prose(source.summary), background: prose(source.background),
+    structure: list(source.structure), authorDetail: prose(source.authorDetail),
+    audience: prose(source.audience), purpose: prose(source.purpose), lessons: prose(source.lessons),
+    applications: list(source.applications), keyScripture: list(source.keyScripture),
+    keyTheme: prose(source.keyTheme), mainThemes: list(source.mainThemes), keyPeople: list(source.keyPeople),
+    keyVerses: list(source.keyVerses), christConnection: prose(source.christConnection),
+  };
+  return { prologue, hasMore };
+}
+
+export default function BookOverviewContent({ bookName, prologue: source, designation, testamentLabel }: BookOverviewContentProps) {
   const { lang } = useLanguage();
+  const [budget, setBudget] = useState(6);
+  const { prologue, hasMore } = overviewPortion(source, budget);
   const facts = [
     { label: 'Author', value: prologue.author },
     { label: 'Chapters', value: prologue.chapters },
@@ -44,7 +81,8 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
     <header className="prologue-hero">
       <div className="prologue-heading-meta">
         <span>{tt('Book overview')} / {bookName}</span><span>{tt(testamentLabel)}</span>
-        <OverviewListen key={`${lang}:${bookName}`} bookName={bookName} prologue={prologue} designation={designation} />
+        <OverviewListen key={`${lang}:${bookName}`} bookName={bookName} prologue={source} designation={designation}
+          onListen={() => setBudget(Infinity)} />
       </div>
       <h1>{prologue.title?.trim() || bookName}</h1>
       {designation && <p className="prologue-deck">{designation}</p>}
@@ -77,6 +115,10 @@ export default function BookOverviewContent({ bookName, prologue, designation, t
         <BulletList label={tt('Key Verses')} items={prologue.keyVerses} />
         <DetailBlock label={tt('Connection to Christ')} value={prologue.christConnection} />
       </div></div>
+      {hasMore && <button type="button" onClick={() => setBudget(current => current + 10)}
+        className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary/10 text-sm font-semibold text-foreground hover:bg-primary/15">
+        {tt('Read More')}<ChevronDown aria-hidden size={18} />
+      </button>}
     </section>
   </article>;
 }

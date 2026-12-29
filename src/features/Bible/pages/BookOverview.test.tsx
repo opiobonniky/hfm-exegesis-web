@@ -30,6 +30,9 @@ describe('consumer editorial book overview', () => {
     render(<BookOverview />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Beginnings and Covenant' })).toBeInTheDocument();
+    expect(screen.queryByText('Christ connection')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Read More' }));
+    expect(screen.queryByRole('button', { name: 'Read More' })).toBeNull();
     for (const text of ['Moses', '50', 'The people of Israel', 'Overview text', 'Historical context', 'Author details', 'Purpose text', 'Lessons text', 'Ancient Israel', 'Wilderness', 'Trust God', 'In the beginning.', 'Genesis 1:1', 'Early history', '1 — Creation', '6 — The Flood', 'Covenant', 'Creation', 'Abraham', 'Genesis 12:1', 'Christ connection']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
@@ -39,6 +42,21 @@ describe('consumer editorial book overview', () => {
     expect(mocks.back).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Start Reading' }));
     expect(mocks.start).toHaveBeenCalledOnce();
+  });
+
+  it('extends long prose in place until the whole overview is visible', () => {
+    const summary = 'The story of creation. '.repeat(300).trim();
+    mocks.prologue = { bookName: 'Genesis', summary, background: 'Historical background' };
+    render(<BookOverview />);
+    const paragraph = () => screen.getByText(/^The story of creation/).textContent!;
+    const initial = paragraph();
+    fireEvent.click(screen.getByRole('button', { name: 'Read More' }));
+    expect(paragraph().length - initial.length).toBeGreaterThan(2900);
+    expect(screen.queryByText('Historical background')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Read More' }));
+    expect(paragraph()).toBe(summary);
+    expect(screen.getByText('Historical background')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Read More' })).toBeNull();
   });
 
   it('falls back to the book name and omits absent sections', () => {

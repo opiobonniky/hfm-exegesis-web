@@ -30,6 +30,7 @@ export default function BookOverview() {
           <BookOverviewLoading />
         ) : prologue ? (
           <BookOverviewContent
+            key={bookName}
             bookName={bookName}
             prologue={prologue}
             designation={designation}
@@ -40,7 +41,7 @@ export default function BookOverview() {
         )}
       </main>
 
-      <BookOverviewStartCTA onStart={onStartReading} resumeChapter={resumeChapter} hasReturnUrl={hasReturnUrl} />
+      {!data.fromChapters && <BookOverviewStartCTA onStart={onStartReading} resumeChapter={resumeChapter} hasReturnUrl={hasReturnUrl} />}
     </div>
   );
 }

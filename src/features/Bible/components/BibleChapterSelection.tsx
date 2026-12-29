@@ -4,10 +4,8 @@ import { cn } from "@/lib/utils";
 import type { BibleChapterSelectionProps } from "../types";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { displayDigits, displayUiText } from "@/services/numberLocale/format";
-import { useState, lazy, Suspense } from "react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { tt } from "@/components/languages/hardcodedTranslate";
-const ChapterPickerOverview = lazy(() => import("./ChapterPickerOverview"));
+import { useEffect, useRef } from "react";
+import ChapterPickerOverview from "./ChapterPickerOverview";
 
 export default function BibleChapterSelection({
   chapters,
@@ -25,7 +23,10 @@ export default function BibleChapterSelection({
   onSelectChapter,
 }: BibleChapterSelectionProps) {
   const { lang } = useLanguage();
-  const [tab, setTab] = useState("chapters");
+  const active = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (currentChapter > 1) active.current?.scrollIntoView?.({ block: "center" });
+  }, [title, currentChapter]);
   const digits = (value: string | number) => displayDigits(value, lang);
   return (
     <section className="flex h-full min-h-0 flex-col bg-background" dir={isRtl ? "rtl" : "ltr"}>
@@ -58,20 +59,9 @@ export default function BibleChapterSelection({
         </div>
       </header>
 
-      <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 flex flex-col">
-        <TabsList className="mx-auto my-3">
-          <TabsTrigger value="chapters">{tt("Chapters")}</TabsTrigger>
-          <TabsTrigger value="overview">{tt("Book Overview")}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview" className="min-h-0 flex-1 overflow-y-auto">
-          <Suspense fallback={<p role="status">{tt("Loading…")}</p>}>
-            <ChapterPickerOverview book={title} />
-          </Suspense>
-          <Button className="mx-auto my-4 block" onClick={() => setTab("chapters")}>{tt("Choose a chapter")}</Button>
-        </TabsContent>
-        <TabsContent value="chapters" forceMount className={cn("min-h-0 flex-1 overflow-y-auto", tab !== "chapters" && "hidden")}>
-      <main>
+      <main className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-5 pb-12 sm:px-6">
+          <ChapterPickerOverview key={title} book={title} />
           <div className="mb-4 flex items-center gap-3 rounded-2xl border border-border/50 bg-muted/30 px-4 py-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Layers3 className="h-5 w-5" />
@@ -90,6 +80,7 @@ export default function BibleChapterSelection({
                 <button
                   type="button"
                   key={chapter}
+                  ref={isCurrent ? active : undefined}
                   onClick={() => onSelectChapter(chapter)}
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
@@ -111,8 +102,6 @@ export default function BibleChapterSelection({
           </div>
         </div>
       </main>
-        </TabsContent>
-      </Tabs>
     </section>
   );
 }

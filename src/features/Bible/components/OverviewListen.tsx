@@ -10,6 +10,7 @@ interface Props {
   bookName: string;
   prologue: BookPrologue;
   designation: string | null;
+  onListen?: () => void;
 }
 
 function overviewTracks({ bookName, prologue: p, designation }: Props, language: string) {
@@ -24,7 +25,7 @@ function overviewTracks({ bookName, prologue: p, designation }: Props, language:
   return proseTracks(lines, language);
 }
 
-export default function OverviewListen({ bookName, prologue, designation }: Props) {
+export default function OverviewListen({ bookName, prologue, designation, onListen }: Props) {
   const { lang } = useLanguage();
   const tracks = useMemo(() => overviewTracks({ bookName, prologue, designation }, lang),
     [bookName, prologue, designation, lang]);
@@ -32,7 +33,11 @@ export default function OverviewListen({ bookName, prologue, designation }: Prop
   const Icon = audio.isBuffering ? Loader2 : audio.isPlaying ? Square : Volume2;
   return <button type="button" aria-busy={audio.isBuffering}
     className="ms-auto inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold normal-case tracking-normal text-foreground hover:bg-muted"
-    onClick={() => audio.isPlaying ? audio.stopPlayback() : audio.startPlayback(tracks)}>
+    onClick={() => {
+      if (audio.isPlaying) return audio.stopPlayback();
+      onListen?.();
+      audio.startPlayback(tracks);
+    }}>
     <Icon aria-hidden size={17} className={audio.isBuffering ? 'animate-spin' : undefined} />
     {audio.isPlaying ? tt('Stop reading') : tt('Listen')}
   </button>;
