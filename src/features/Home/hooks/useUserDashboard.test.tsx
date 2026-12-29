@@ -36,7 +36,7 @@ const { homeApi, getCurrentSession } = vi.hoisted(() => ({
 }));
 
 vi.mock("../services/homeApi", () => ({ homeApi }));
-vi.mock("@/services/exegesisApi", () => ({ getCurrentSession }));
+vi.mock("@/services/exegesisApi", () => ({ getCurrentSession, getSessionHistory: async () => null }));
 
 const resetApi = () => {
   homeApi.getTodaysVerse.mockReset().mockResolvedValue(ok({ id: 1, bookName: "John", chapter: 3, verseNumber: 16 }));

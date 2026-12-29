@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const fields = ["book", "chapter", "verse", "translation", "action", "ref"] as const;
+const fields = ["book", "chapter", "verse", "verseEnd", "translation", "action", "ref"] as const;
 
 /** Keep passage data on the current history entry, including across refreshes.
  * URLSearchParams is only an in-memory adapter for the reader's existing parsers. */

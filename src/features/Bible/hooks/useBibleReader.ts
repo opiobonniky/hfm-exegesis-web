@@ -306,6 +306,7 @@ export function useBibleReader() {
       setSearchParams((current) => {
         const next = new URLSearchParams(current);
         next.delete("action");
+        next.delete("verseEnd");
         next.set("book", book);
         next.set("chapter", String(nextChapter));
         if (verse) next.set("verse", String(verse));
@@ -329,6 +330,7 @@ export function useBibleReader() {
           next.set("book", selectedBook);
           next.set("chapter", String(nextChapter));
           next.delete("verse");
+          next.delete("verseEnd");
           return next;
         },
         { replace: true },

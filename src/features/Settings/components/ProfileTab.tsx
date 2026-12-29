@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { routes } from "@/components/Routes/routes";
 import { useState } from "react";
 import { User, Mail, Phone, Calendar, Shield, Sparkles, Sprout, Loader2, Lock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,6 +32,10 @@ export function ProfileTab({ profile, isPayingUser, tierLabel, expiresLabel, sav
 
   return (
     <div className="space-y-4">
+      <nav className="grid grid-cols-2 gap-3 text-center text-sm font-semibold text-primary">
+        <Link className="rounded-xl border bg-card p-3 hover:bg-muted" to={routes.bibleReader.path}>{tt("Bible")}</Link>
+        <Link className="rounded-xl border bg-card p-3 hover:bg-muted" to={routes.studyBible.path}>{tt("Exegesis Lab")}</Link>
+      </nav>
       <div className="rounded-2xl bg-card border border-border/50 p-4 sm:p-6 space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">

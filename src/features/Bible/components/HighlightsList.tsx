@@ -9,7 +9,7 @@ interface Props {
   verseTextMap: Record<string, string>;
   deleting: number | null;
   getColor: (colorId: number) => { color: string; label: string };
-  onGoToReader: (bookName: string, chapter: number) => void;
+  onGoToReader: (bookName: string, chapter: number, verse?: number) => void;
   onDelete: (id: number) => void;
 }
 
@@ -32,7 +32,7 @@ export function HighlightsList({ grouped, verseTextMap, deleting, getColor, onGo
                   note={verse.note}
                   createdOn={verse.createdOn}
                   deleting={deleting === verse.id}
-                  onGoToReader={() => onGoToReader(verse.bookName, verse.chapter)}
+                  onGoToReader={() => onGoToReader(verse.bookName, verse.chapter, verse.verseNumber)}
                   onDelete={() => onDelete(verse.id)}
                 />
               ))}

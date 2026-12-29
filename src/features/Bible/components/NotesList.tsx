@@ -8,7 +8,7 @@ interface Props {
   grouped: Record<string, Record<number, NoteItem[]>>;
   verseTextMap: Record<string, string>;
   deleting: number | null;
-  onGoToReader: (bookName: string, chapter: number) => void;
+  onGoToReader: (bookName: string, chapter: number, verse?: number) => void;
   onEdit: (note: NoteItem) => void;
   onDelete: (id: number) => void;
   formatDate: (date: string) => string;
@@ -33,7 +33,7 @@ export function NotesList({ grouped, verseTextMap, deleting, onGoToReader, onEdi
                   createdOn={note.createdOn}
                   updatedOn={note.updatedOn}
                   deleting={deleting === note.id}
-                  onGoToReader={() => onGoToReader(note.bookName, note.chapter)}
+                  onGoToReader={() => onGoToReader(note.bookName, note.chapter, note.verseNumber)}
                   onEdit={() => onEdit(note)}
                   onDelete={() => onDelete(note.id)}
                   formatDate={formatDate}

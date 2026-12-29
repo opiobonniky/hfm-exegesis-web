@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { routes } from "@/components/Routes/routes";
 import type { LabSession } from "../types";
+import { studyStatus } from "../components/StudyBanner";
 import { useLabSession } from "../services/get-session";
 
 export function useLabHome() {
@@ -66,9 +67,9 @@ export function useLabHome() {
     [navigate],
   );
   const completedCount = history.filter(
-    (session) => session.completed || session.currentStage === "completed",
+    (session) => studyStatus(session) === "Completed",
   ).length;
-  const inProgressCount = history.length - completedCount;
+  const inProgressCount = history.filter(session => studyStatus(session) === "In progress").length;
   return {
     data: {
       history,

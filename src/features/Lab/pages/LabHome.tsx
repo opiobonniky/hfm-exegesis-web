@@ -4,7 +4,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { routes } from "@/components/Routes/routes";
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { loadOnboardingState } from "@/features/Onboarding/services/onboardingService";
-import { LabHomeTools } from "../components/LabHomeTools";
 import {
   LabHistoryList,
   LabHomeEmpty,
@@ -40,9 +39,8 @@ export default function LabHomePage() {
           </div>
         )}
         <LabHomeHero
-          activeSession={data.activeSession}
+          activeSession={data.activeSession ?? data.history[0] ?? null}
           onStartStudy={actions.openNewStudy}
-          handleResumeStudy={actions.handleResumeStudy}
         />
         {data.history.length > 0 && (
           <LabHomeStats
@@ -60,7 +58,6 @@ export default function LabHomePage() {
           />
         )}
         {!data.activeSession && data.history.length === 0 && <LabHomeEmpty />}
-        <LabHomeTools />
         <LabHomeFooter historyCount={data.history.length} />
       </LabHomeWorkspace>
 

@@ -209,8 +209,8 @@ export function useLabFlowPage() {
   }, [lab.data.stage, lab.data.completed, lab.actions.saveCurrentProgress, navigate]);
 
   const openBibleReader = useCallback((bookName: string, chapter: string) => {
-    navigate("/bible-reader", { state: { book: bookName, chapter } });
-  }, [navigate]);
+    navigate("/bible-reader", { state: { book: bookName, chapter, verse: verseStartNumber || undefined, verseEnd: verseEndNumber || undefined } });
+  }, [navigate, verseStartNumber, verseEndNumber]);
 
   // Listen stage TTS playback
   const startListeningWithTTS = useCallback(() => {

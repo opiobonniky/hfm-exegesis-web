@@ -356,19 +356,36 @@ export function useBibleReaderPage() {
     reader.loadMoreRef,
   ]);
 
-  // Auto-scroll to selected verse
+  // Focus a deep link once, without changing the reader's saved highlights.
+  const requestedEnd = Number(searchParams.get("verseEnd"));
   useEffect(() => {
     if (!reader.selectedVerse || reader.loading) return;
     const key = `${reader.selectedBook}-${reader.selectedChapter}-${reader.selectedVerse}`;
     if (lastFocusedVerseRef.current === key) return;
     const element = reader.verseRefs.current[key];
     if (!element) return;
-    lastFocusedVerseRef.current = key;
-    requestAnimationFrame(() => {
-      element.scrollIntoView({ behavior: "smooth", block: "center" });
+    const frame = requestAnimationFrame(() => {
+      if (!element.isConnected) return;
+      lastFocusedVerseRef.current = key;
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      element.scrollIntoView({ behavior: "instant", block: "center" });
       element.focus({ preventScroll: true });
+      const first = reader.selectedVerse!;
+      const last = Number.isInteger(requestedEnd) && requestedEnd >= first && requestedEnd <= 176 ? requestedEnd : first;
+      for (let verse = first; verse <= last; verse++) {
+        const row = reader.verseRefs.current[`${reader.selectedBook}-${reader.selectedChapter}-${verse}`];
+        if (!row) continue;
+        const glow = { boxShadow: "inset 0 0 0 100em #f5b73242", outline: "2px solid #dd9a29" };
+        row.animate?.(reduced ? [glow, glow] : [
+          glow, { boxShadow: "inset 0 0 0 100em #f5b73220", outline: "2px solid #dd9a2999", offset: .14 },
+          { ...glow, offset: .28 }, { ...glow, offset: .68 },
+          { boxShadow: "inset 0 0 0 100em transparent", outline: "2px solid transparent" },
+        ], { duration: 2700 });
+      }
     });
+    return () => cancelAnimationFrame(frame);
   }, [
+    requestedEnd,
     reader.chapters,
     reader.loading,
     reader.selectedBook,

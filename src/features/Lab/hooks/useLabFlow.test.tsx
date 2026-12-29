@@ -24,9 +24,9 @@ vi.mock("../services/save-flow-progress", () => ({
 }));
 
 const wrapper =
-  (entry: string) =>
+  (state?: Record<string, string>) =>
   ({ children }: PropsWithChildren) => (
-    <MemoryRouter initialEntries={[entry]}>{children}</MemoryRouter>
+    <MemoryRouter initialEntries={[{ pathname: "/bible-study", state }]}>{children}</MemoryRouter>
   );
 
 describe("useLabFlow entry stage", () => {
@@ -37,9 +37,7 @@ describe("useLabFlow entry stage", () => {
 
   it("starts a requested later step at Look and preserves the passage range", async () => {
     const { result } = renderHook(() => useLabFlow(), {
-      wrapper: wrapper(
-        "/lab?book=John&chapter=1&verseStart=1&verseEnd=3&requestedStage=learn",
-      ),
+      wrapper: wrapper({ book: "John", chapter: "1", verseStart: "1", verseEnd: "3", requestedStage: "learn" }),
     });
 
     expect(result.current.data.stage).toBe("look");
@@ -72,7 +70,7 @@ describe("useLabFlow entry stage", () => {
     });
 
     const { result } = renderHook(() => useLabFlow(), {
-      wrapper: wrapper("/lab?sessionId=saved-session"),
+      wrapper: wrapper({ sessionId: "saved-session" }),
     });
 
     await waitFor(() => expect(result.current.data.loading).toBe(false));
@@ -82,7 +80,7 @@ describe("useLabFlow entry stage", () => {
   });
 
   it("stays at Abide when the linked Journal save fails", async () => {
-    const { result } = renderHook(useLabFlow, { wrapper: wrapper("/lab") });
+    const { result } = renderHook(useLabFlow, { wrapper: wrapper() });
     act(() => result.current.actions.update({ sessionId: "study", stage: "abide", reflection: "Hope" }));
     vi.mocked(saveAbideProgress).mockRejectedValueOnce(new Error("Offline"));
     await act(async () => result.current.actions.saveAbide());
@@ -92,7 +90,7 @@ describe("useLabFlow entry stage", () => {
   });
 
   it("carries observations and studied words into Journal and retains the linked ID", async () => {
-    const { result } = renderHook(useLabFlow, { wrapper: wrapper("/lab") });
+    const { result } = renderHook(useLabFlow, { wrapper: wrapper() });
     act(() => result.current.actions.update({ sessionId: "study", stage: "abide", reflection: "Hope", lookNotes: "Observe", strongsWords: "[]", strongsIds: "G26" }));
     vi.mocked(saveAbideProgress).mockResolvedValueOnce({ journalEntryId: 42 });
     mocks.saveProgress.mockResolvedValueOnce({});

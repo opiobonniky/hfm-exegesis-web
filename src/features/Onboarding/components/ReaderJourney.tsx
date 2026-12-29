@@ -9,7 +9,7 @@ import { AuthLanguagePicker } from "@/features/Auth/components/AuthLanguagePicke
 import { tt } from "@/components/languages/hardcodedTranslate";
 import { sendPostRequest } from "@/services/api";
 import { activeBible, selectBible } from "@/services/activeBible";
-import { bibleApi, type Translation } from "@/services/bibleApi";
+import { PassageFields } from "./PassageFields";
 import { enableWebPush } from "@/services/pushService";
 import { MAX_CHAPTERS } from "@/features/Lab/constants";
 import type { OnboardingPageModel } from "../hooks/useOnboarding";
@@ -67,8 +67,6 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
   const navigate = useNavigate();
   const key = `${accountDraftKey(userInfo!.id!)}:journey`;
   const [draft, setDraft] = useState(() => restore(key));
-  const [versions, setVersions] = useState<Translation[]>([]);
-  const [verses, setVerses] = useState<number[]>([]);
   const [plans, setPlans] = useState<Plan[]>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -105,18 +103,9 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
         }
         setPlans(res.returnData.plans.filter(p => !p.userIsCompleted));
       }).catch(fail);
-    } else {
-      if (!versions.length) bibleApi.getTranslations().then(rows => { if (active) setVersions(rows); }).catch(fail);
-      setVerses([]);
-      bibleApi.getVerses(translation, book, chapter).then(data => {
-        if (!active) return;
-        const numbers = data.verses.map(v => Number(v.verseNumber));
-        if (!numbers.length) return fail();
-        setVerses(numbers);
-      }).catch(fail);
     }
     return () => { active = false; };
-  }, [book, chapter, plan, step, translation, versions.length, retry]);
+  }, [plan, step, retry]);
   async function finish(enable: boolean) {
     if (!userInfo?.id || busy) return;
     setBusy(true);
@@ -174,7 +163,6 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
       return <button key={d} aria-pressed={selected} disabled={selected ? days.length === 1 : lab && days.length === 3}
         onClick={() => change({ days: allDays.filter(n => n === d ? !selected : days.includes(n)) })}>{tt(WEEKDAY_LABELS[d])}</button>;
     })}</div></section>;
-  const valid = verses.includes(start) && (!lab || (verses.includes(end) && end >= start));
   const options = (ns: number[]) => ns.map(n => <option key={n}>{n}</option>);
   return <main className="reader-journey" dir={isRtl ? "rtl" : "ltr"}>
     <fieldset disabled={busy || model.data.busy}>
@@ -212,19 +200,12 @@ export function ReaderJourney({ model }: { model: OnboardingPageModel }) {
         <button className="primary" disabled={!plans?.some(p => p.planId === planId)} onClick={() => change({ step: 4, existingStart: plans?.find(p => p.planId === planId)?.userStartDate || undefined })}>{tt("Choose This Plan")}</button>
       </> : <>
         <h1>{tt(lab ? "What would you like to study?" : "Where shall we start?")}</h1>
-        <section>
-          <label>{tt("Translation")}<select value={translation} onChange={e => change({ translation: e.target.value, start: 1, end: 1 })}>
-            {!versions.some(v => v.id === translation) && <option>{translation}</option>}
-            {versions.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
-          <label>{tt("Book")}<select value={book} onChange={e => change({ book: e.target.value, chapter: 1, start: 1, end: 1 })}>
-            {Object.keys(MAX_CHAPTERS).map(b => <option value={b} key={b}>{tt(b)}</option>)}</select></label>
-          <label>{tt("Chapter")}<select value={chapter} onChange={e => change({ chapter: Number(e.target.value), start: 1, end: 1 })}>
-            {options(Array.from({ length: MAX_CHAPTERS[book] }, (_, i) => i + 1))}</select></label>
-          <label>{tt("Starting verse")}<select value={start} onChange={e => change({ start: +e.target.value, end: Math.max(+e.target.value, end) })}>{options(verses)}</select></label>
-          {lab && <label>{tt("Ending verse")}<select value={end} onChange={e => change({ end: +e.target.value })}>{options(verses.filter(n => n >= start))}</select></label>}
-        </section>
-        <button className="primary" disabled={!valid} onClick={() => change({ step: lab ? 4 : 5 })}>{tt(lab ? "Use This Passage" : "Set My Reminders")}</button>
-        {!lab && <button disabled={!valid} onClick={() => finish(false)}>{tt("Skip to Bible")}</button>}
+        <PassageFields value={draft} change={change} lab={lab}>
+          {valid => <>
+            <button className="primary" disabled={!valid} onClick={() => change({ step: lab ? 4 : 5 })}>{tt(lab ? "Use This Passage" : "Set My Reminders")}</button>
+            {!lab && <button disabled={!valid} onClick={() => finish(false)}>{tt("Skip to Bible")}</button>}
+          </>}
+        </PassageFields>
       </>)}
       {step === 4 && <>
         <h1>{tt(plan ? "Make room for the Word." : "Let the Word shape your life.")}</h1>

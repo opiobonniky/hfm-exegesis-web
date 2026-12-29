@@ -5,7 +5,7 @@ interface Props {
   items: FavoriteItem[];
   verseTextMap: Record<string, string>;
   deleting: number | null;
-  onGoToReader: (bookName: string, chapter: number) => void;
+  onGoToReader: (bookName: string, chapter: number, verse?: number) => void;
   onDelete: (id: number) => void;
   formatDate: (date: string) => string;
 }
@@ -22,7 +22,7 @@ export function FavoritesList({ items, verseTextMap, deleting, onGoToReader, onD
           verseText={verseTextMap[`${item.bookName} ${item.chapter}:${item.verseNumber}`]}
           createdOn={item.createdOn}
           deleting={deleting === item.id}
-          onGoToReader={() => onGoToReader(item.bookName, item.chapter)}
+          onGoToReader={() => onGoToReader(item.bookName, item.chapter, item.verseNumber)}
           onDelete={() => onDelete(item.id)}
           formatDate={formatDate}
         />

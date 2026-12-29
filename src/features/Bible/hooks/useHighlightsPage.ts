@@ -77,8 +77,8 @@ export function useHighlightsPage() {
   );
 
   const goToReader = useCallback(
-    (book: string, ch: number) => {
-      navigate("/bible-reader", { state: { book, chapter: ch } });
+    (book: string, ch: number, verse?: number) => {
+      navigate("/bible-reader", { state: { book, chapter: ch, verse } });
     },
     [navigate],
   );

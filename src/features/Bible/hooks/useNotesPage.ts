@@ -81,8 +81,8 @@ export function useNotesPage() {
     finally { setSaving(false); }
   }, [editingNote, editText, toast]);
 
-  const goToReader = useCallback((book: string, ch: number) => {
-    navigate("/bible-reader", { state: { book, chapter: ch } });
+  const goToReader = useCallback((book: string, ch: number, verse?: number) => {
+    navigate("/bible-reader", { state: { book, chapter: ch, verse } });
   }, [navigate]);
 
   const filtered = useMemo(() => {

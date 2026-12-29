@@ -30,8 +30,8 @@ export function LabSetupReminder() {
   const account = { id, token, email };
   useEffect(() => {
     if (!id || !token) return;
-    const key = `${accountDraftKey(id)}:journey:alarm`;
-    const check = () => {
+    const baseKey = `${accountDraftKey(id)}:journey:alarm`;
+    const checkAlarm = (key: string) => {
       try {
         const saved = localStorage.getItem(key);
         if (!saved) return;
@@ -48,6 +48,10 @@ export function LabSetupReminder() {
           showLocalNotification(tt(lab ? "Study reminder" : "Reading reminder"), tt("Continue your Bible reading."), { link }),
         ).catch(() => {});
       } catch { /* Storage or notification access is disabled. */ }
+    };
+    const check = () => {
+      checkAlarm(baseKey);
+      checkAlarm(`${baseKey}:read`);
     };
     check();
     const timer = window.setInterval(check, 30000);

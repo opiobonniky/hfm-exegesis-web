@@ -4,8 +4,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { ReaderJourney } from "./ReaderJourney";
 import type { OnboardingPageModel } from "../hooks/useOnboarding";
 import { DEFAULT_ONBOARDING_STATE } from "../types";
-import { loadOnboardingState } from "../services/onboardingService";
-import { lastPassage } from "@/features/Bible/utils/openLastPassage";
+import { accountDraftKey, loadOnboardingState } from "../services/onboardingService";
+import { lastPassage, saveLastPassage } from "@/features/Bible/utils/openLastPassage";
+import { LabHomeHero } from "@/features/Lab/components/LabHomeHero";
 
 const mocks = vi.hoisted(() => ({
   account: { id: "reader", firstName: "Grace", token: "abc", email: "reader@example.test" },
@@ -18,7 +19,7 @@ vi.mock("@/services/api", () => ({ sendPostRequest: mocks.post }));
 vi.mock("@/services/pushService", () => ({ enableWebPush: mocks.permission }));
 vi.mock("@/services/bibleApi", () => ({ bibleApi: {
   getTranslations: async () => [{ id: "Berean", name: "Berean" }],
-  getVerses: async () => ({ verses: [1, 2, 3, 4, 5].map(verseNumber => ({ verseNumber })) }),
+  getVerses: async () => ({ verses: [1, 2, 3, 4, 5].map(verseNumber => ({ verseNumber, text: `Verse ${verseNumber}` })) }),
 } }));
 
 const model = { data: { state: { ...DEFAULT_ONBOARDING_STATE, currentScreen: "method", email: mocks.account.email } },
@@ -52,6 +53,34 @@ it("resumes an independent reader's selection and opens the Bible without reques
   expect(lastPassage("reader")).toEqual({ book: "John", chapter: 1, verse: 3 });
   expect(lastPassage("another-reader")).toBeUndefined();
   expect(loadOnboardingState(mocks.account)).toMatchObject({ completed: true, firstSessionId: null });
+});
+
+it("reopens independent reading from Lab without resubmitting onboarding", async () => {
+  saveLastPassage("reader", { book: "John", chapter: 3, verse: 4 });
+  render(<MemoryRouter><LabHomeHero activeSession={null} onStartStudy={vi.fn()} /><Location /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Read on my own" }));
+  await waitFor(() => expect(screen.getByLabelText("Starting verse")).toHaveValue("4"));
+  expect(screen.getByLabelText("Chapter")).toHaveValue("3");
+  fireEvent.change(screen.getByLabelText("Starting verse"), { target: { value: "5" } });
+  expect(screen.getByText("Verse 5")).toBeInTheDocument();
+  fireEvent.click(screen.getByText(/Start reading · John 3:5/));
+  expect(screen.getByText(/"verse":5/)).toBeInTheDocument();
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(mocks.permission).not.toHaveBeenCalled();
+});
+
+it("sets a reader-specific reminder without replacing a scheduled Lab study", async () => {
+  const key = `${accountDraftKey("reader")}:journey:alarm`;
+  const lab = JSON.stringify({ path: "lab", time: "09:00", days: [1] });
+  localStorage.setItem(key, lab);
+  mocks.permission.mockResolvedValueOnce({ enabled: true });
+  render(<MemoryRouter><LabHomeHero activeSession={null} onStartStudy={vi.fn()} /><Location /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: "Read on my own" }));
+  fireEvent.click(screen.getByLabelText("Daily reading reminder"));
+  await waitFor(() => expect(screen.getByText(/Start reading · John 1:1/)).toBeEnabled());
+  fireEvent.click(screen.getByText(/Start reading · John 1:1/));
+  await waitFor(() => expect(localStorage.getItem(`${key}:read`)).toContain('"time":"19:00"'));
+  expect(localStorage.getItem(key)).toBe(lab);
 });
 
 it("retries a failed catalog request without treating it as a subscription denial", async () => {

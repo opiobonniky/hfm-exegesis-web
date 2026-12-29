@@ -5,7 +5,6 @@ export { default as ReadingPlanCard } from "./ReadingPlanCard";
 export { StatCards } from "./StatCards";
 export { ExploreGrid } from "./ExploreGrid";
 export { default as HeroSection } from "./HeroSection";
-export { default as StudySessionCard } from "./StudySessionCard";
 export { default as ReadingPlansSection } from "./ReadingPlansSection";
 export { default as QuickAccessIcons } from "./QuickAccessIcons";
 export { default as RecentActivityList } from "./RecentActivityList";

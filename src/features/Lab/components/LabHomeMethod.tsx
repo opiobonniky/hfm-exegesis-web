@@ -8,9 +8,9 @@ export function LabHomeMethod() {
       <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 py-6">
         <div className="text-center mb-5">
           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-1">{tt("The Method")}</p>
-          <h3 className="text-base font-bold text-foreground">{tt("Four Steps to Deep Study")}</h3>
+          <h3 className="text-base font-bold text-foreground">{tt("Five Steps to Deep Study")}</h3>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {STAGE_META.map(({ key, label, desc, time }, idx) => (
             <div key={key} className="group relative rounded-xl bg-card border border-border/50 p-3.5 text-center hover:border-primary/20 hover:shadow-sm transition-all">
               <div className="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-muted-foreground/10 flex items-center justify-center"><span className="text-[9px] font-bold text-muted-foreground/40">{idx + 1}</span></div>

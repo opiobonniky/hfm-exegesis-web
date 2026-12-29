@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/components/languages/languageProvider";
-import { getCurrentSession, type ExegesisSession } from "@/services/exegesisApi";
+import { getCurrentSession, getSessionHistory, type ExegesisSession } from "@/services/exegesisApi";
 import { homeApi } from "../services/homeApi";
 
 import type {
@@ -115,9 +115,9 @@ export function useUserDashboard() {
         displayDate: v.displayDate ?? "",
       });
     });
-    load(getCurrentSession(), session => {
-      if (session && !session.completed) setCurrentSession(session);
-    });
+    load(getCurrentSession().then(async session =>
+      session ?? (await getSessionHistory(0, 1))?.data[0] ?? null
+    ), setCurrentSession);
     load(homeApi.getTodaysDevotion(), res => {
       if (res.returnCode === 200) setDailyDevotion(res.returnData);
     });
