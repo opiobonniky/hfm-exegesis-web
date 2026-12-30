@@ -1,3 +1,5 @@
+import { subscriptionEditions } from '@/services/onlineBible';
+
 /**
  * Free Bible translation IDs grouped by language code.
  *
@@ -59,7 +61,7 @@ export function getBibleCatalogLanguage(langCode: string): string {
   return code === "fil" ? "tl" : names[code] || code;
 }
 
-const PREFERRED_ENGLISH_EDS = ['Berean', 'NKJV'];
+const PREFERRED_ENGLISH_EDS = ['Berean', 'NKJV', 'ASV', ...subscriptionEditions];
 
 function englishEditionRank(id: string): number {
   const normalized =

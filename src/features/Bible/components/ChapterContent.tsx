@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef } from "react";
+import { reportChapterView } from "@/services/onlineBible";
 import { cn } from "@/lib/utils";
 import { StickyNote } from "lucide-react";
 import VerseToolbar from "./VerseToolbar";
@@ -59,6 +60,15 @@ export default function ChapterContent({
   chapterRefs,
   verseRefs,
 }: ChapterContentProps) {
+  const reported = useRef(new WeakSet<ChapterData>());
+  useEffect(() => {
+    for (const chapter of chapters) {
+      if (chapter.fumsToken && !reported.current.has(chapter)) {
+        reported.current.add(chapter);
+        reportChapterView(chapter.fumsToken);
+      }
+    }
+  }, [chapters]);
   const digits = (value: string | number) => displayDigits(value);
   const selectedVerseSet = new Set(selectedVerses);
 
@@ -255,6 +265,11 @@ export default function ChapterContent({
                   </Fragment>
                 ));
               })()}
+              {ch.copyright && (
+                <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+                  {ch.copyright} <a className="underline" href="https://api.bible" target="_blank" rel="noreferrer">API.Bible</a>
+                </p>
+              )}
             </div>
           </div>
         );

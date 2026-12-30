@@ -1,4 +1,5 @@
 // Bible reader header - navigation, font size, audio toggle, translation picker, search
+import { isOnlineBible } from "@/services/onlineBible";
 import {
   ArrowLeft,
   Volume2,
@@ -111,6 +112,7 @@ export default function BibleReaderHeader({
           variant={audioActive ? "default" : "outline"}
           size="sm"
           onClick={onAudioToggle}
+          disabled={!audioActive && isOnlineBible(selectedTranslationId)}
           className="col-start-2 row-start-2 mx-auto min-h-10 gap-1 px-2 text-xs lg:mx-0 lg:h-9 lg:gap-1.5 lg:px-2.5"
         >
           {audioActive ? (

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { bibleApi, type Translation } from '@/services/bibleApi';
 import { selectBible } from '@/services/activeBible';
+import { isOnlineBible } from '@/services/onlineBible';
+import { useBibleSubscription } from './useBibleSubscription';
 import { filterBibleTranslationsByLanguage, getPreferredBibleId } from '@/features/Bible/services/freeBibleTranslations';
 
 const PREFERENCE_KEY = 'preferred_translation';
@@ -31,7 +33,9 @@ export function useBibleEditions(language = 'en', { initialVersion = '', preserv
   const [selection, setSelection] = useState(() => ({
     id: initialVersion || preference || getPreferredBibleId(language), language, preference,
   }));
-  const translations = useMemo(() => filterBibleTranslationsByLanguage(catalog, language), [catalog, language]);
+  const { subscribed } = useBibleSubscription();
+  const translations = useMemo(() => filterBibleTranslationsByLanguage(catalog, language)
+    .filter(row => subscribed || !isOnlineBible(row.id)), [catalog, language, subscribed]);
   const defaultVersion = translations.find(row => editionKey(row.id) === editionKey(preference))?.id
     || translations.find(row => editionKey(row.id) === editionKey(getPreferredBibleId(language)))?.id
     || translations[0]?.id || (loading ? getPreferredBibleId(language) : '');
@@ -67,7 +71,7 @@ export function useBibleEditions(language = 'en', { initialVersion = '', preserv
   const selectedEntry = catalog.find(row => editionKey(row.id) === editionKey(version));
   const label = (row: Translation) => editionKey(row.id) === 'Berean'
     ? 'BSB — Berean Standard Bible'
-    : `${row.shortName || row.id} — ${row.name || row.id}${row.year ? ` (${row.year})` : ''}`;
+    : `${isOnlineBible(row.id) ? '♛ Paid · ' : ''}${row.shortName || row.id} — ${row.name || row.id}${row.year ? ` (${row.year})` : ''}`;
   const options = translations.map(row => ({ value: editionKey(row.id) === editionKey(version) ? version : row.id, label: label(row) }));
   const selectedLabel = selectedEntry ? label(selectedEntry) : editionKey(version) === 'Berean' ? 'BSB — Berean Standard Bible' : version;
   return { version, setVersion, setPreferredVersion, translations, options, selectedLabel,

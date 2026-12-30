@@ -1,4 +1,5 @@
 import api from "./api";
+import { isOnlineBible } from './onlineBible';
 import { getPackedBooks, hydratePublicPack } from './publicReadingPacks';
 import { loadOfflineBible, loadBibleCatalog, storeBibleCatalog } from './offlineBibles';
 
@@ -84,6 +85,8 @@ export interface BookNames {
 }
 
 export interface ChapterVerseData {
+  copyright?: string;
+  fumsToken?: string;
   bookNumber: number;
   bookName: string;
   chapterNumber: number;
@@ -97,6 +100,8 @@ export interface ChapterHeading {
 }
 
 const BASE_URL = "/translations";
+
+const offlineEdition = (id: string) => isOnlineBible(id) ? null : loadOfflineBible(id);
 
 export const bibleApi = {
   getTranslations: async (language?: string): Promise<Translation[]> => {
@@ -157,7 +162,7 @@ export const bibleApi = {
     translationId: string,
     bookName: string
   ): Promise<BookChapterData> => {
-    const offline = await loadOfflineBible(translationId);
+    const offline = await offlineEdition(translationId);
     if (offline) {
       const rows = offline.filter(row => row.bookName === bookName);
       if (!rows.length) throw new Error('Book is not included in the downloaded edition');
@@ -177,7 +182,7 @@ export const bibleApi = {
     bookName: string,
     chapters: number[]
   ): Promise<ChapterVerseData[]> => {
-    const offline = await loadOfflineBible(translationId);
+    const offline = await offlineEdition(translationId);
     if (offline) {
       const rows = chapters.map(chapter => offline.find(row => row.bookName === bookName && row.chapterNumber === chapter));
       if (rows.some(row => !row)) throw new Error('Chapter is not included in the downloaded edition');
@@ -198,7 +203,7 @@ export const bibleApi = {
     bookName: string,
     chapter: number
   ): Promise<VerseData> => {
-    const offline = await loadOfflineBible(translationId);
+    const offline = await offlineEdition(translationId);
     if (offline) {
       const row = offline.find(item => item.bookName === bookName && item.chapterNumber === chapter);
       if (!row) throw new Error('Chapter is not included in the downloaded edition');
@@ -239,7 +244,7 @@ export const bibleApi = {
     chapter: number,
     verseNumber: number
   ): Promise<Verse> => {
-    const offline = await loadOfflineBible(translationId);
+    const offline = await offlineEdition(translationId);
     if (offline) {
       const verse = offline.find(row => row.bookName === bookName && row.chapterNumber === chapter)?.verses.find(item => item.verseNumber === verseNumber);
       if (!verse) throw new Error('Verse is not included in the downloaded edition');

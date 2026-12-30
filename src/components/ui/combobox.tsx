@@ -21,6 +21,7 @@ import {
 import { tt } from '@/components/languages/hardcodedTranslate';
 
 export interface ComboboxOption {
+  icon?: React.ReactNode;
   value: string;
   label: string;
   description?: string;
@@ -143,12 +144,12 @@ export function Combobox({
                       setOpen(false);
                     }}
                   >
-                    <Check
+                    {opt.icon ?? <Check
                       className={cn(
                         "me-2 h-4 w-4",
                         value === opt.value ? "opacity-100" : "opacity-0",
                       )}
-                    />
+                    />}
                     <span className="min-w-0">
                       <span className="block">{opt.label}</span>
                       {opt.description && <span className="block text-xs text-muted-foreground">{opt.description}</span>}

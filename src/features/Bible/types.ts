@@ -111,6 +111,8 @@ export interface TranslationOption {
 }
 
 export interface ChapterData {
+  copyright?: string;
+  fumsToken?: string;
   book: string;
   language?: string;
   chapter: number;

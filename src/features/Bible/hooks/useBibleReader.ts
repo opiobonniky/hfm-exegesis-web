@@ -4,6 +4,8 @@ import { useBibleLocation } from "./useBibleLocation";
 import { useLanguage } from "@/components/languages/languageProvider";
 import { sendPostRequest, API_BASE_URL } from "@/services/api";
 import { bibleApi, mapTranslationId } from "@/services/bibleApi";
+import { isOnlineBible } from "@/services/onlineBible";
+import { useBibleSubscription } from "@/hooks/useBibleSubscription";
 import { getChapterHeadingsCached } from "@/services/chapterHeadings";
 import type {
   ChapterData,
@@ -32,6 +34,7 @@ const parsePositiveInteger = (value: string | null) => {
 };
 
 export function useBibleReader() {
+  const { subscribed, pending } = useBibleSubscription();
   const [searchParams, setSearchParams] = useBibleLocation();
   const setSearchParamsRef = useRef(setSearchParams);
   setSearchParamsRef.current = setSearchParams;
@@ -104,21 +107,24 @@ export function useBibleReader() {
         const list = data || [];
         const stored = activeBible();
         const requested = !languageChanged ? mapTranslationId(requestedTranslationRef.current) : '';
+        if (pending && isOnlineBible(requested || stored)) return;
         if (requested && !list.some(translation => translation.id === requested)) {
           throw new Error('The requested Bible edition is unavailable. Please select an available edition.');
         }
         const storedEdition = list.find(translation => translation.id === mapTranslationId(stored));
         const candidates = [requested, hasActiveBible() || storedEdition?.language === language ? stored : '', preferred]
           .filter(Boolean)
-          .map(mapTranslationId);
+          .map(mapTranslationId)
+          .filter(id => subscribed || !isOnlineBible(id));
         const nextVersion =
           candidates.find((candidate) =>
             list.some((translation) => translation.id === candidate),
           ) ||
-          list[0]?.id ||
+          list.find(row => subscribed || !isOnlineBible(row.id))?.id ||
           preferred;
 
         setAvailableTranslations(list);
+        if (isOnlineBible(nextVersion)) setLoadStartChapter(initialChapter);
         setVersionId(nextVersion);
         if (requested || !hasActiveBible() || nextVersion !== stored) selectBible(nextVersion);
         setSearchParamsRef.current(
@@ -143,7 +149,7 @@ export function useBibleReader() {
     return () => {
       cancelled = true;
     };
-  }, [language, reloadToken]);
+  }, [language, reloadToken, subscribed, pending]);
 
   const fetchChapters = useCallback(
     async (
@@ -156,7 +162,7 @@ export function useBibleReader() {
     ) => {
       const max = BIBLE_BOOK_CHAPTERS[book];
       const numbers = Array.from(
-        { length: Math.min(count, max - start + 1) },
+        { length: Math.min(isOnlineBible(translation) ? 1 : count, max - start + 1) },
         (_, i) => start + i,
       );
       if (!numbers.length) {
@@ -174,6 +180,8 @@ export function useBibleReader() {
         }
         return {
           book,
+          copyright: isOnlineBible(translation) ? item.copyright : undefined,
+          fumsToken: isOnlineBible(translation) ? item.fumsToken : undefined,
           language: availableTranslations.find(edition => edition.id === translation)?.language,
           chapter,
           testament:
@@ -188,6 +196,7 @@ export function useBibleReader() {
       });
       setChapters((current) => (append ? [...current, ...loaded] : loaded));
       setHasMore(numbers.at(-1)! < max);
+      if (isOnlineBible(translation)) return;
 
       // Fetch section headings for the freshly loaded chapters via the
       // shared cache — back-navigation to a previously read chapter renders
@@ -341,6 +350,7 @@ export function useBibleReader() {
   const selectTranslation = useCallback(
     (translation: string) => {
       const nextVersion = mapTranslationId(translation);
+      if (isOnlineBible(nextVersion) && !subscribed) return;
       if (nextVersion === versionId) return;
       if (!availableTranslations.some(edition => edition.id === nextVersion)) {
         setLoadError('This Bible edition is unavailable. Please select an available edition.');
@@ -359,7 +369,7 @@ export function useBibleReader() {
         return next;
       });
     },
-    [availableTranslations, selectedChapter, setSearchParams, versionId],
+    [availableTranslations, selectedChapter, setSearchParams, versionId, subscribed],
   );
   const globalEdition = useActiveBible();
   useEffect(() => {

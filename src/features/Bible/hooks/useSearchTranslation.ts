@@ -1,6 +1,7 @@
 import { activeBible, hasActiveBible, selectBible, useActiveBible } from "@/services/activeBible";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bibleApi, mapTranslationId, type Translation } from "@/services/bibleApi";
+import { isOnlineBible } from '@/services/onlineBible';
 import { filterBibleTranslationsByLanguage, getPreferredBibleId } from "../services/freeBibleTranslations";
 
 /** Use the reader's saved edition and authoritative catalogue, never a static English list. */
@@ -18,8 +19,10 @@ export function useSearchTranslation(language: string, requested: string | null)
   useEffect(() => {
     let cancelled = false;
     setLoading(true); setError(null); setTranslationState(null);
-    bibleApi.getTranslations().then(items => {
+    bibleApi.getTranslations().then(catalogue => {
       if (cancelled) return;
+      // The provider grant is for chapter reading, not full-text search.
+      const items = catalogue.filter(row => !isOnlineBible(row.id));
       setCatalog(items);
       const local = filterBibleTranslationsByLanguage(items, language);
       const stored = activeBible();
@@ -32,7 +35,7 @@ export function useSearchTranslation(language: string, requested: string | null)
         || local[0];
       if (!selected) throw new Error("No Bible edition is available for this language.");
       setTranslationState(selected.id);
-      selectBible(selected.id);
+      if (!isOnlineBible(stored) || explicit) selectBible(selected.id);
     }).catch(cause => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : "Unable to load Bible editions.");
     }).finally(() => { if (!cancelled) setLoading(false); });

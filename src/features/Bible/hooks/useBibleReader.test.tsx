@@ -5,11 +5,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useBibleReader } from "./useBibleReader";
 
 const mocks = vi.hoisted(() => ({
+  subscribed: true,
   language: "en",
   getTranslations: vi.fn(),
   getVersesBatch: vi.fn(),
   getChapterHeadingsCached: vi.fn(),
   sendPostRequest: vi.fn(),
+}));
+
+vi.mock('@/hooks/useBibleSubscription', () => ({
+  useBibleSubscription: () => ({ subscribed: mocks.subscribed, pending: false }),
 }));
 
 vi.mock("@/components/languages/languageProvider", () => ({
@@ -48,6 +53,7 @@ const wrapper =
 describe("useBibleReader translation selection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.subscribed = true;
     localStorage.clear();
     mocks.language = "en";
     mocks.getChapterHeadingsCached.mockResolvedValue([]);
@@ -63,6 +69,31 @@ describe("useBibleReader translation selection", () => {
                 : { highlights: [] },
         }),
     );
+  });
+
+  it('keeps paid versions discoverable without reading them through a link or selection on a free account', async () => {
+    mocks.subscribed = false;
+    mocks.getTranslations.mockResolvedValue([{ id: 'NLT', language: 'en' }, { id: 'Berean', language: 'en' }]);
+    mocks.getVersesBatch.mockResolvedValue(chapterResponse('Local'));
+    const { result } = renderHook(() => useBibleReader(), {
+      wrapper: wrapper('/bible?book=John&chapter=3&translation=NLT'),
+    });
+    await waitFor(() => expect(result.current.data.chapters.length).toBeGreaterThan(0));
+    act(() => result.current.actions.selectTranslation('NLT'));
+    expect(result.current.data.availableTranslations).toHaveLength(2);
+    expect(result.current.data.versionId).toBe('Berean');
+    expect(mocks.getVersesBatch.mock.calls.every(([id]) => id === 'Berean')).toBe(true);
+  });
+
+  it.each(['NLT', 'NASB1995', 'AMP'])('opens only the requested chapter in %s', async id => {
+    mocks.getTranslations.mockResolvedValue([{ id, language: 'en', name: id }]);
+    mocks.getVersesBatch.mockResolvedValue([{ chapterNumber: 3, copyright: 'Publisher',
+      verses: [{ verseNumber: 16, text: 'Fixture' }] }]);
+    const { result } = renderHook(() => useBibleReader(), {
+      wrapper: wrapper(`/bible?book=John&chapter=3&translation=${id}`),
+    });
+    await waitFor(() => expect(result.current.data.chapters[0]?.copyright).toBe('Publisher'));
+    expect(mocks.getVersesBatch.mock.calls).toEqual([[id, 'John', [3]]]);
   });
 
   it("loads the preferred Bible for the selected language without requesting English", async () => {
