@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SearchResultCard from "./SearchResultCard";
+import type { VerseStudyAction } from "../types";
 import type { SearchResult } from "@/services/searchApi";
 import { tt } from "@/components/languages/hardcodedTranslate";
 
@@ -13,12 +14,12 @@ interface SearchResultsListProps {
   hasMore: boolean;
   loadMore: () => void;
   handleSelect: (result: SearchResult) => void;
-  handleStudy: (result: SearchResult) => void;
+  handleStudyAction: (result: SearchResult, action: VerseStudyAction) => void;
   handleSave: (result: SearchResult) => void;
   handleAddNote: (result: SearchResult) => void;
 }
 
-export function SearchResultsList({ results, loading, hasMore, loadMore, handleSelect, handleStudy, handleSave, handleAddNote, versionLabel, sectionHeadings = {} }: SearchResultsListProps) {
+export function SearchResultsList({ results, loading, hasMore, loadMore, handleSelect, handleStudyAction, handleSave, handleAddNote, versionLabel, sectionHeadings = {} }: SearchResultsListProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const lastAutoOffset = useRef(-1);
   useEffect(() => {
@@ -37,7 +38,7 @@ export function SearchResultsList({ results, loading, hasMore, loadMore, handleS
       {results.map(item => <SearchResultCard key={`${item.book_name}-${item.chapter}-${item.verse}`}
         ref_={`${tt(item.book_name)} ${item.chapter}:${item.verse}`} headline={item.headline} verseText={item.verse_text}
         translationAbbr={versionLabel} sectionHeading={sectionHeadings[`${item.book_name}|${item.chapter}|${item.verse}`]}
-        onOpen={() => handleSelect(item)} onStudy={() => handleStudy(item)} onSave={() => handleSave(item)} onAddNote={() => handleAddNote(item)} />)}
+        onOpen={() => handleSelect(item)} onStudyAction={action => handleStudyAction(item, action)} onSave={() => handleSave(item)} onAddNote={() => handleAddNote(item)} />)}
       {hasMore && <div ref={sentinel} className="flex justify-center pt-2">
         <Button variant="outline" size="sm" onClick={loadMore} disabled={loading} className="gap-2 rounded-xl">
           {loading && <Loader2 className="h-3 w-3 animate-spin" />}{loading ? tt("Loading...") : tt("Load More")}

@@ -18,6 +18,7 @@ export default function LabFlow() {
         saving={data.lab.saving}
         completed={data.lab.completed}
         onBack={actions.goBack}
+        onReadContext={() => actions.openBibleReader(data.lab.bookName, data.lab.chapter)}
         onSave={actions.lab.saveCurrentProgress}
         onGoToStage={actions.lab.goToStage}
       />

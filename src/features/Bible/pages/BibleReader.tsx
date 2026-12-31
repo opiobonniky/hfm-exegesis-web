@@ -31,7 +31,6 @@ function ReaderEntry() {
   // in front of any panel that covers the verse it belongs to. Hide it whenever
   // a panel is open.
   const verseToolbarHidden =
-    data.hasSelection ||
     data.verseActionsOpen ||
     data.drawerOpen ||
     data.noteDialogOpen ||
@@ -62,7 +61,6 @@ function ReaderEntry() {
         onBack={actions.goBack}
         onSelectBook={actions.openBookSelection}
         onSelectChapter={actions.openChapterSelection}
-        onBookOverview={actions.openBookOverview}
         onAudioToggle={actions.handleReadChapter}
         onTranslationSelect={actions.selectTranslation}
         onTranslationOpenChange={actions.setTranslationOpen}
@@ -100,6 +98,8 @@ function ReaderEntry() {
         onToggleVerse={actions.toggleVerse}
         onToggleHighlight={actions.handleToggleHighlight}
         onToggleFavorite={actions.handleToggleFavorite}
+        arrival={data.arrival}
+        onStudyAction={actions.handleStudyAction}
         onExplainVerse={actions.handleExplainVerse}
         onOpenVerseActions={actions.handleOpenVerseActions}
         onRetryLoad={actions.retryLoad}
@@ -120,6 +120,7 @@ function ReaderEntry() {
         onMore={actions.handleOpenSelectedVerseActions}
       />
       <VerseExplanationDrawer
+        introOnly={data.introOnly}
         open={data.drawerOpen}
         onClose={actions.closeDrawer}
         bookName={data.drawerBookName}
@@ -138,10 +139,7 @@ function ReaderEntry() {
         target={data.verseActionTarget}
         isRtl={data.isRtl}
         labels={data.verseActionLabels}
-        onExplain={actions.handleActionExplain}
         onStartLab={actions.handleActionLab}
-        onDevotional={actions.openDevotional}
-        onStrongs={actions.openStrongs}
         onListen={actions.handleActionListen}
         onHighlight={actions.handleActionHighlight}
         onNote={actions.handleActionNote}

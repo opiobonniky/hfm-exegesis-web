@@ -24,6 +24,8 @@ import type {
   LabStage,
   VerseExplanationData,
   VerseActionTarget,
+  VerseArrival,
+  VerseStudyAction,
 } from "../types";
 import { getContiguousVerseRange } from "../utils/selectedVerseRange";
 import { tt } from '@/components/languages/hardcodedTranslate';
@@ -71,12 +73,14 @@ export function useBibleReaderPage() {
     searchParams.has("chapter") ? `${reader.selectedBook}-${reader.selectedChapter}` : null,
   );
   const initialScrollTop = useRef<number | null>(null);
+  const arrivalAnchor = useRef<VerseArrival | null>(null);
   const loadedPassageRef = useRef<string | null>(null);
   const visibleChapterRef = useRef(reader.selectedChapter);
   const { chapters, chapterRefs, setVisibleChapter } = reader;
   const [translationOpen, setTranslationOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerVerse, setDrawerVerse] = useState({
+    intro: false,
     book: "",
     chapter: 0,
     verse: 0,
@@ -102,6 +106,7 @@ export function useBibleReaderPage() {
     params: searchParams, chapters: reader.chapters,
     loading: reader.loading || reader.annotationsLoading, versionId: reader.versionId,
     onAction: (action, book, chapter, verse) => {
+      if (action !== "note" && action !== "highlight") return handleStudyAction(action, book, chapter, verse);
       if (guestGate.requestAccount("Notes and highlights require an account.")) return;
       const key = `${book}-${chapter}-${verse}`;
       reader.clearSelectedVerses();
@@ -288,6 +293,13 @@ export function useBibleReaderPage() {
     let frame: number | null = null;
     const updateVisibleChapter = () => {
       frame = null;
+      // Centering verse 1 may put the reading line in the preceding chapter.
+      // Don't discard the requested passage until the user actually scrolls.
+      if (initialScrollTop.current !== null) {
+        if (Math.abs(scrollRoot.scrollTop - initialScrollTop.current) <= 1) return;
+        initialScrollTop.current = null;
+        pendingChapterRef.current = null;
+      }
       const rootRect = scrollRoot.getBoundingClientRect();
       const readingOffset = Math.min(
         Math.max(scrollRoot.clientHeight * 0.22, 72),
@@ -357,34 +369,36 @@ export function useBibleReaderPage() {
   ]);
 
   // Focus a deep link once, without changing the reader's saved highlights.
+  const [arrival, setArrival] = useState<VerseArrival | null>(null);
+  const labContext = searchParams.get("labContext") === "1";
+  useEffect(() => {
+    if (!arrival || arrival.labContext) return;
+    const timeout = window.setTimeout(() => setArrival(null), 2700);
+    return () => window.clearTimeout(timeout);
+  }, [arrival]);
   const requestedEnd = Number(searchParams.get("verseEnd"));
   useEffect(() => {
-    if (!reader.selectedVerse || reader.loading) return;
+    if (!reader.selectedVerse) {
+      setArrival(null);
+      lastFocusedVerseRef.current = null;
+      return;
+    }
+    if (reader.loading) return;
     const key = `${reader.selectedBook}-${reader.selectedChapter}-${reader.selectedVerse}`;
-    if (lastFocusedVerseRef.current === key) return;
+    const signature = `${key}:${requestedEnd}:${labContext}`;
+    if (lastFocusedVerseRef.current === signature) return;
     const element = reader.verseRefs.current[key];
     if (!element) return;
     const frame = requestAnimationFrame(() => {
       if (!element.isConnected) return;
-      lastFocusedVerseRef.current = key;
-      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      element.scrollIntoView({ behavior: "instant", block: "center" });
-      element.focus({ preventScroll: true });
+      lastFocusedVerseRef.current = signature;
       const first = reader.selectedVerse!;
       const last = Number.isInteger(requestedEnd) && requestedEnd >= first && requestedEnd <= 176 ? requestedEnd : first;
-      for (let verse = first; verse <= last; verse++) {
-        const row = reader.verseRefs.current[`${reader.selectedBook}-${reader.selectedChapter}-${verse}`];
-        if (!row) continue;
-        const glow = { boxShadow: "inset 0 0 0 100em #f5b73242", outline: "2px solid #dd9a29" };
-        row.animate?.(reduced ? [glow, glow] : [
-          glow, { boxShadow: "inset 0 0 0 100em #f5b73220", outline: "2px solid #dd9a2999", offset: .14 },
-          { ...glow, offset: .28 }, { ...glow, offset: .68 },
-          { boxShadow: "inset 0 0 0 100em transparent", outline: "2px solid transparent" },
-        ], { duration: 2700 });
-      }
+      setArrival({ chapterKey: `${reader.selectedBook}-${reader.selectedChapter}`, first, last, labContext });
     });
     return () => cancelAnimationFrame(frame);
   }, [
+    labContext,
     requestedEnd,
     reader.chapters,
     reader.loading,
@@ -393,6 +407,23 @@ export function useBibleReaderPage() {
     reader.selectedVerse,
     reader.verseRefs,
   ]);
+
+  // Late headings can shift a passage by several screens in continuous mode.
+  // Recenter only while the reader hasn't scrolled away from the initial jump.
+  useLayoutEffect(() => {
+    const root = scrollRef.current;
+    if (!root || !arrival) return;
+    const { chapterKey, first, last } = arrival;
+    const start = reader.verseRefs.current[`${chapterKey}-${first}`];
+    const end = reader.verseRefs.current[`${chapterKey}-${last}`] ?? start;
+    if (!start || !end) return;
+    if (arrivalAnchor.current === arrival && initialScrollTop.current === null) return;
+    arrivalAnchor.current = arrival;
+    const top = start.getBoundingClientRect().top;
+    const height = end.getBoundingClientRect().bottom - top;
+    root.scrollTop += top - root.getBoundingClientRect().top - Math.max(0, (root.clientHeight - height) / 2);
+    initialScrollTop.current = root.scrollTop;
+  }, [arrival, reader.headingsByChapter, reader.verseRefs]);
 
   const handleReadChapter = useCallback(() => {
     if (audio.isPlaying || audio.isPaused) {
@@ -465,8 +496,8 @@ export function useBibleReaderPage() {
   }, [audioVerseKey, audio.isPlaying, audio.isPaused, reader.verseRefs]);
 
   const handleExplainVerse = useCallback(
-    (book: string, chapter: number, verse: number) => {
-      setDrawerVerse({ book, chapter, verse });
+    (book: string, chapter: number, verse: number, intro = false) => {
+      setDrawerVerse({ book, chapter, verse, intro });
       setDrawerOpen(true);
     },
     [],
@@ -497,14 +528,16 @@ export function useBibleReaderPage() {
     [navigate, verseActionTarget],
   );
 
-  const handleActionExplain = useCallback(() => {
-    if (!verseActionTarget) return;
-    handleExplainVerse(
-      verseActionTarget.book,
-      verseActionTarget.chapter,
-      verseActionTarget.verse,
-    );
-  }, [handleExplainVerse, verseActionTarget]);
+  function handleStudyAction(action: VerseStudyAction, book: string, chapter: number, verse: number) {
+    if (action === "more") return handleOpenVerseActions(book, chapter, verse);
+    if (guestGate.requestAccount(tt("Sign in to use study tools."))) return;
+    if (action === "explain" || action === "intro") return handleExplainVerse(book, chapter, verse, action === "intro");
+    const state = { book, chapter, verse, translation: reader.versionId };
+    if (action === "lab") {
+      return navigate("/bible-study", { state: { ...state, verseStart: verse, verseEnd: verse, requestedStage: "look" } });
+    }
+    navigate(action === "journal" ? "/journal/new" : "/strongs-dictionary", { state });
+  }
 
   const handleActionLab = useCallback(
     (stage: LabStage) => {
@@ -520,15 +553,15 @@ export function useBibleReaderPage() {
 
   const handleActionListen = useCallback(() => {
     if (!verseActionTarget?.text) return;
-    audio.startPlayback([
-      {
-        text: verseActionTarget.text,
-        language: reader.chapters.find(chapter =>
-          chapter.book === verseActionTarget.book &&
-          chapter.chapter === verseActionTarget.chapter,
-        )?.language,
-      },
-    ]);
+    const { book, chapter, verse, verseEnd } = verseActionTarget;
+    const source = reader.chapters.find(item => item.book === book && item.chapter === chapter);
+    if (!source) return;
+    const playlist = source.verses.filter(item => item.verse >= verse && item.verse <= (verseEnd ?? verse))
+      .map(item => ({ ...item, book, chapter, language: source.language, key: `${book}-${chapter}-${item.verse}` }));
+    if (!playlist.length) return;
+    playlistRef.current = playlist;
+    audio.startPlayback(playlist, 0);
+    setAudioVerseKey(playlist[0].key);
   }, [audio, reader.chapters, verseActionTarget]);
 
   const handleActionHighlight = useCallback(async () => {
@@ -951,6 +984,7 @@ export function useBibleReaderPage() {
       scrollRef,
       chapters: reader.chapters,
       headingsByChapter: reader.headingsByChapter,
+      arrival,
       audioVerseKey,
       selectedVerses: reader.selectedVerses,
       highlights: reader.highlights,
@@ -982,6 +1016,7 @@ export function useBibleReaderPage() {
         repeatMode: audio.repeatMode,
       },
       drawerOpen,
+      introOnly: drawerVerse.intro,
       drawerBookName: drawerVerse.book,
       drawerChapter: drawerVerse.chapter,
       drawerVerse: drawerVerse.verse,
@@ -1009,8 +1044,6 @@ export function useBibleReaderPage() {
         navigate("/bible-books", { state: { book: reader.selectedBook } }),
       openChapterSelection: () =>
         navigate("/bible-chapters", { state: { book: reader.selectedBook, chapter: reader.selectedChapter } }),
-      openBookOverview: () =>
-        navigate("/book-overview", { state: { book: reader.selectedBook } }),
       handleReadChapter: protect(handleReadChapter, "Audio narration requires an account."),
       selectTranslation: reader.selectTranslation,
       setTranslationOpen,
@@ -1057,10 +1090,8 @@ export function useBibleReaderPage() {
       },
       closeDrawer: () => setDrawerOpen(false),
       setVerseActionsOpen,
-      handleActionExplain: protect(handleActionExplain, "Sign in to see verse explanations."),
+      handleStudyAction,
       handleActionLab: protect(handleActionLab, "Sign in to start an Exegesis Lab study."),
-      openDevotional: protect(() => navigateFromVerse("/daily-devotions")),
-      openStrongs: protect(() => navigateFromVerse("/strongs-dictionary")),
       handleActionListen: protect(handleActionListen, "Audio narration requires an account."),
       handleActionHighlight: protect(handleActionHighlight, "Highlights require an account."),
       handleActionNote: protect(handleActionNote, "Notes require an account."),

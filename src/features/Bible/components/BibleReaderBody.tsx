@@ -44,6 +44,8 @@ export default function BibleReaderBody({
   onToggleVerse,
   onToggleHighlight,
   onToggleFavorite,
+  arrival,
+  onStudyAction,
   onExplainVerse,
   onOpenVerseActions,
   onRetryLoad,
@@ -112,6 +114,8 @@ export default function BibleReaderBody({
                 onToggleVerse={onToggleVerse}
                 onToggleHighlight={onToggleHighlight}
                 onToggleFavorite={onToggleFavorite}
+                arrival={arrival}
+                onStudyAction={onStudyAction}
                 onExplainVerse={onExplainVerse}
                 onOpenVerseActions={onOpenVerseActions}
                 chapterRefs={chapterRefs}

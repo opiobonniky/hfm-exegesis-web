@@ -6,7 +6,7 @@ interface SearchReaderActionOptions {
   chapters: ChapterData[];
   loading: boolean;
   versionId: string;
-  onAction: (action: "note" | "highlight", book: string, chapter: number, verse: number) => void;
+  onAction: (action: "note" | "highlight" | "explain" | "intro" | "more", book: string, chapter: number, verse: number) => void;
 }
 
 /** Search result actions open the reader's existing editors, never silently mutate data. */
@@ -14,7 +14,7 @@ export function useSearchReaderAction({ params, chapters, loading, versionId, on
   const consumed = useRef<string | null>(null);
   useEffect(() => {
     const action = params.get("action");
-    if (action !== "note" && action !== "highlight") { consumed.current = null; return; }
+    if (action !== "note" && action !== "highlight" && action !== "more" && action !== "explain" && action !== "intro") { consumed.current = null; return; }
     const signature = params.toString();
     if (consumed.current === signature || loading) return;
     const requestedVersion = params.get("translation");

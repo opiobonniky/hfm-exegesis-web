@@ -29,7 +29,7 @@ export default function SearchPage() {
             <>
               {!h.canSearch ? <SearchNoQuery minChars /> : <SearchResultsList
                 results={h.results} loading={h.loading} hasMore={h.hasMore} loadMore={h.loadMore}
-                handleSelect={h.handleSelect} handleStudy={h.handleStudy} handleSave={h.handleSave} handleAddNote={h.handleAddNote}
+                handleSelect={h.handleSelect} handleStudyAction={h.handleStudyAction} handleSave={h.handleSave} handleAddNote={h.handleAddNote}
                 versionLabel={h.versionLabel} sectionHeadings={h.sectionHeadings} />}
               {h.canSearch && !h.loading && h.results.length === 0 && h.searchedOnce && !h.searchError && <SearchNoResults query={h.query} />}
             </>

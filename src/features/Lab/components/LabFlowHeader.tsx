@@ -11,6 +11,7 @@ interface Props {
   completed: boolean;
   onBack: () => void;
   onSave: () => void;
+  onReadContext: () => void;
   onGoToStage: (stage: LabStage) => void;
 }
 
@@ -22,7 +23,7 @@ const STAGE_META: Record<string, { label: string; icon: string }> = {
   apply: { label: tt("Apply"), icon: "✅" },
 };
 
-export function LabFlowHeader({ passageRef, stage, saving, completed, onBack, onSave, onGoToStage }: Props) {
+export function LabFlowHeader({ passageRef, stage, saving, completed, onBack, onSave, onReadContext, onGoToStage }: Props) {
   const currentIdx = STAGE_ORDER.indexOf(stage as any);
 
   return (
@@ -48,6 +49,11 @@ export function LabFlowHeader({ passageRef, stage, saving, completed, onBack, on
           )}
         </div>
 
+        {stage !== "passage" && passageRef && (
+          <button type="button" onClick={onReadContext} className="mx-auto mb-2 block rounded-full bg-primary/10 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary/20">
+            {tt("Read in context")}
+          </button>
+        )}
         {/* Stage stepper */}
         {stage !== "passage" && !completed && (
           <div className="flex items-center gap-1 pb-3">

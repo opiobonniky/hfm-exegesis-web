@@ -1,5 +1,7 @@
 // Search result card — displays a bible verse search result with actions
-import { BookOpen, BookmarkCheck, BookMarked, StickyNote } from "lucide-react";
+import { BookOpen, BookmarkCheck, StickyNote } from "lucide-react";
+import { VerseStudyActions } from "./VerseStudyActions";
+import type { VerseStudyAction } from "../types";
 import { Button } from "@/components/ui/button";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayUiText } from '@/services/numberLocale/format';
@@ -12,7 +14,7 @@ interface SearchResultCardProps {
   /** Section heading the result's verse falls under (e.g. "The Seventh Day"). */
   sectionHeading?: string;
   onOpen: () => void;
-  onStudy: () => void;
+  onStudyAction: (action: VerseStudyAction) => void;
   onSave: () => void;
   onAddNote: () => void;
 }
@@ -33,7 +35,7 @@ function parseHighlight(html: string): { text: string; highlight: boolean }[] {
 }
 
 export default function SearchResultCard({
-  ref_, headline, verseText, translationAbbr, sectionHeading, onOpen, onStudy, onSave, onAddNote,
+  ref_, headline, verseText, translationAbbr, sectionHeading, onOpen, onStudyAction, onSave, onAddNote,
 }: SearchResultCardProps) {
   const parts = headline ? parseHighlight(headline) : null;
 
@@ -61,7 +63,7 @@ export default function SearchResultCard({
         <span className="notranslate block text-sm leading-relaxed text-foreground/80 font-serif" translate="no" dir="auto">
           {parts.map((p, i) =>
             p.highlight ? (
-              <span key={i} className="text-accent font-semibold bg-accent/10 px-0.5 rounded">{p.text}</span>
+              <span key={i} className="text-foreground font-semibold bg-neutral-500/20 px-0.5 rounded">{p.text}</span>
             ) : (
               <span key={i}>{p.text}</span>
             ),
@@ -71,12 +73,11 @@ export default function SearchResultCard({
         <span className="notranslate block text-sm leading-relaxed text-foreground/80 font-serif line-clamp-3" translate="no" dir="auto">{verseText}</span>
       )}
       </button>
-      {/* Actions */}
-      <div className="flex items-center gap-1 mt-3 pt-3 border-t border-border/20 opacity-75 group-hover:opacity-100 transition-opacity">
+      <VerseStudyActions onAction={onStudyAction} />
+      {/* Keep the existing reader shortcuts below the study actions. */}
+      <div className="flex items-center flex-wrap gap-1 opacity-75 group-hover:opacity-100 transition-opacity">
         <Button variant="ghost" size="sm" className="h-7 text-[11px] px-2.5 gap-1 hover:bg-accent/10 hover:text-accent" onClick={(e) => { e.stopPropagation(); onOpen(); }}>
           <BookOpen className="w-3 h-3" />{tt("Open")}</Button>
-        <Button variant="ghost" size="sm" className="h-7 text-[11px] px-2.5 gap-1 hover:bg-primary/10 hover:text-primary" onClick={(e) => { e.stopPropagation(); onStudy(); }}>
-          <BookMarked className="w-3 h-3" />{tt("Study")}</Button>
         <Button variant="ghost" size="sm" className="h-7 text-[11px] px-2.5 gap-1" onClick={onAddNote}>
           <StickyNote className="w-3 h-3" />{tt("Add Note")}</Button>
         <Button variant="ghost" size="sm" className="h-7 text-[11px] px-2.5 gap-1 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400" onClick={(e) => { e.stopPropagation(); onSave(); }}>

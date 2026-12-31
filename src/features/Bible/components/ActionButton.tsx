@@ -17,7 +17,7 @@ export function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className="group flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-2 text-start transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="group flex min-h-12 w-full items-center gap-3 rounded-xl px-1 py-1 text-start transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-[10px]", VERSE_ACTION_TONE_CLASSES[tone])}>
         <Icon className="size-[19px]" aria-hidden="true" />

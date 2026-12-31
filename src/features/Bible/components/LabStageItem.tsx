@@ -11,7 +11,7 @@ export function LabStageItem({
     <button
       type="button"
       onClick={onClick}
-      className="group flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-2 text-start transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex min-h-12 w-full items-center gap-3 rounded-xl px-1 py-1 text-start transition-colors hover:bg-muted/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[13px] font-extrabold text-primary">
         {String(index + 1).padStart(2, "0")}

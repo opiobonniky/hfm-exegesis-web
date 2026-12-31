@@ -1,6 +1,6 @@
 import { useActiveBible } from "@/services/activeBible";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { getRequestLanguage } from "@/services/api";
 import { useAuth } from "@/contexts/authContextStore";
@@ -63,7 +63,12 @@ export function useStrongsDictionaryPage() {
   const [mode, setMode] = useState<"browse" | "verse" | "favorites">("browse");
   const [langFilter, setLangFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [passage, setPassage] = useState<BrowsePassage>({ book: "" });
+  const { state } = useLocation();
+  const [passage, setPassage] = useState<BrowsePassage>(() => {
+    const chapter = Number(state?.chapter), verse = Number(state?.verse);
+    return typeof state?.book === "string" && Number.isInteger(chapter) && chapter > 0 && Number.isInteger(verse) && verse > 0
+      ? { book: state.book, chapter, verse } : { book: "" };
+  });
   const [browseWords, setBrowseWords] = useState<StrongsWord[]>([]);
   const [browseLoading, setBrowseLoading] = useState(false);
   const [browseFailed, setBrowseFailed] = useState(false);

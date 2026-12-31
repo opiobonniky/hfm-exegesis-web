@@ -5,7 +5,7 @@ import type { ChapterData } from "../types";
 
 const chapters: ChapterData[] = [{ book: "John", chapter: 1, testament: "New", verses: [{ verse: 1, text: "In the beginning" }] }];
 describe("Search result reader actions", () => {
-  it.each(["note", "highlight"])("opens %s only once, after the matching edition and verse are loaded", action => {
+  it.each(["note", "highlight", "more", "explain", "intro"])("opens %s only once, after the matching edition and verse are loaded", action => {
     const onAction = vi.fn();
     const params = new URLSearchParams(`action=${action}&book=John&chapter=1&verse=1&translation=KJV`);
     const { rerender } = renderHook(({ loading, versionId, data }) => useSearchReaderAction({ params, chapters: data, loading, versionId, onAction }), {

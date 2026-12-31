@@ -1,7 +1,7 @@
 // Bible reader header - navigation, font size, audio toggle, translation picker, search
 import { isOnlineBible } from "@/services/onlineBible";
 import {
-  ArrowLeft,
+  ChevronLeft,
   Volume2,
   VolumeX,
   Search,
@@ -35,7 +35,6 @@ export default function BibleReaderHeader({
   onBack,
   onSelectBook,
   onSelectChapter,
-  onBookOverview,
   onAudioToggle,
   onTranslationSelect,
   onTranslationOpenChange,
@@ -45,16 +44,16 @@ export default function BibleReaderHeader({
   const { lang } = useLanguage();
   return (
     <header className="z-30 shrink-0 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto grid w-full grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-x-1 gap-y-1 border-b border-border/50 px-2 py-1.5 lg:flex lg:min-h-16 lg:gap-2 lg:border-0 lg:px-5 lg:py-0">
+      <div className="mx-auto grid w-full grid-cols-[minmax(4.5rem,auto)_minmax(0,1fr)_2.75rem] items-center gap-x-1 gap-y-1 border-b border-border/50 px-2 py-1.5 lg:flex lg:min-h-16 lg:gap-2 lg:border-0 lg:px-5 lg:py-0">
         {/* Back */}
         <Button
           variant="ghost"
-          size="icon"
-          className="col-start-1 row-start-1 size-11 lg:h-9 lg:w-9"
+          className="col-start-1 row-start-1 h-10 max-w-28 gap-0.5 rounded-full bg-primary/10 px-2 text-xs font-bold lg:h-9"
           onClick={onBack}
           aria-label={backLabel}
         >
-          <ArrowLeft className={`h-4 w-4 ${isRtl ? "rotate-180" : ""}`} />
+          <ChevronLeft className="size-4 shrink-0 rtl:rotate-180" />
+          <span className="truncate">{backLabel}</span>
         </Button>
 
         {/* Book */}
@@ -88,17 +87,6 @@ export default function BibleReaderHeader({
         </button>
 
         <div className="hidden flex-1 lg:block" />
-
-        {/* Book Overview (desktop) */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onBookOverview}
-          className="hidden h-9 gap-1.5 px-3 text-xs lg:flex"
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>{tt("Overview")}</span>
-        </Button>
 
         {/* Font size (desktop) */}
         <FontSizeControls

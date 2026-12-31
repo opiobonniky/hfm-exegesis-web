@@ -1,7 +1,7 @@
 // Verse explanation drawer — right-side panel matching app's section layout
 import {
   BookOpen, Loader2, Lightbulb, GraduationCap, BookMarked,
-  Layers, Sparkles, ScrollText, ListChecks, RefreshCcw, ChevronRight,
+  Feather, Layers, Sparkles, ScrollText, ListChecks, RefreshCcw, ChevronRight,
 } from "lucide-react";
 import {
   Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle,
@@ -63,6 +63,7 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 export default function VerseExplanationDrawer({
+  introOnly,
   open,
   onClose,
   bookName,
@@ -86,6 +87,20 @@ export default function VerseExplanationDrawer({
   const book = explanation?.studyMetadata?.backgroundBook ?? explanation?.backgroundBook;
   const context = explanation?.studyMetadata?.backgroundContext ?? explanation?.backgroundContext;
   const introduction = explanation?.studyMetadata?.introduction || explanation?.verseIntroduction;
+  const background = (author || book || context) && (
+    <Section icon={Layers} label={tt("Background")}>
+      {([
+        [Feather, tt("Author"), author],
+        [BookOpen, tt("Book"), book],
+        [ScrollText, tt("Context"), context],
+      ] as const).map(([Icon, label, text]) => text && (
+        <div key={label} className="mt-4">
+          <h5 className="mb-1 flex items-center gap-2 text-sm font-bold"><Icon className="size-4 text-primary" />{label}</h5>
+          <p className="text-sm leading-relaxed text-foreground/80">{text}</p>
+        </div>
+      ))}
+    </Section>
+  );
   const crossRefs = parseJsonList(explanation?.crossReferences).filter(Boolean).map(reference =>
     typeof reference === "string" ? reference : [
       `${tt(reference.bookName)} ${displayDigits(explanationReferenceLabel(reference), lang)}`,
@@ -105,7 +120,7 @@ export default function VerseExplanationDrawer({
               <BookOpen className="w-4 h-4 text-primary" />
             </div>
             <div>
-              <SheetTitle className="text-sm font-bold text-foreground">{title}</SheetTitle>
+              <SheetTitle className="text-sm font-bold text-foreground">{introOnly ? tt("Intro") : title}</SheetTitle>
               <SheetDescription className="text-[11px] text-muted-foreground">{bookName} {displayDigits(`${chapter}:${verse}`, lang)}</SheetDescription>
             </div>
           </div>
@@ -117,6 +132,14 @@ export default function VerseExplanationDrawer({
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
               <p className="text-xs text-muted-foreground">{loadingLabel}</p>
             </div>
+          ) : introOnly ? (
+            <>
+              {introduction && <Section icon={ScrollText} label={tt("Verse Introduction")}>
+                <p className="text-sm leading-relaxed text-foreground/80">{introduction}</p>
+              </Section>}
+              {background}
+              {!introduction && !background && <p className="text-sm text-muted-foreground">{tt("No introduction available for this verse.")}</p>}
+            </>
           ) : !explanation ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <BookOpen className="w-8 h-8 text-muted-foreground/30 mb-3" />
@@ -151,13 +174,7 @@ export default function VerseExplanationDrawer({
                 </Section>
               )}
               {/* Background */}
-              {(author || book || context) && (
-                <Section icon={Layers} label={tt("Background")}>
-                  {author && <><SubLabel label={tt("Author")} /><p className="text-sm text-foreground/80">{author}</p></>}
-                  {book && <><SubLabel label={tt("Book")} /><p className="text-sm text-foreground/80">{book}</p></>}
-                  {context && <><SubLabel label={tt("Context")} /><p className="text-sm text-foreground/80">{context}</p></>}
-                </Section>
-              )}
+              {background}
               {/* Strong's Word Study */}
               {wordStudies.length > 0 && (
                 <Section icon={GraduationCap} label={tt("Word Study")}>

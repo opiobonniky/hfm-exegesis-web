@@ -1,6 +1,6 @@
 import {
-  BookOpen, Copy, Hash, Headphones, Highlighter, Lightbulb, NotebookPen,
-  Play, Search, Share2, Star, StickyNote, Sun,
+  BookOpen, Copy, Headphones, Highlighter, NotebookPen,
+  Play, Search, Share2, Star, StickyNote,
 } from "lucide-react";
 
 import {
@@ -24,10 +24,7 @@ export default function VerseActionSheet({
   target,
   isRtl,
   labels,
-  onExplain,
   onStartLab,
-  onDevotional,
-  onStrongs,
   onListen,
   onHighlight,
   onNote,
@@ -49,8 +46,8 @@ export default function VerseActionSheet({
         overlayClassName="bg-brand-dark/60 backdrop-blur-[1px]"
         className="flex !w-[78vw] max-w-[430px] flex-col gap-0 overflow-hidden rounded-ss-[28px] bg-background p-0 shadow-2xl sm:!w-[430px] [&>button]:right-4 [&>button]:top-5 [&>button]:rounded-full [&>button]:bg-white/10 [&>button]:p-2 [&>button]:text-white [&>button]:opacity-100 [&>button]:ring-offset-brand-primary-dark [&>button]:hover:bg-white/20 rtl:[&>button]:left-4 rtl:[&>button]:right-auto"
       >
-        <SheetHeader className="shrink-0 space-y-0 bg-brand-primary-dark px-5 pb-5 pt-8 pe-14 text-start text-white dark:bg-brand-dark">
-          <div className="mb-3 flex items-center gap-2.5">
+        <SheetHeader className="shrink-0 space-y-0 bg-brand-primary-dark px-5 pb-3 pt-5 pe-14 text-start text-white dark:bg-brand-dark">
+          <div className="mb-1 flex items-center gap-2.5">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
               <BookOpen className="size-[18px]" aria-hidden="true" />
             </span>
@@ -74,21 +71,18 @@ export default function VerseActionSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain bg-background px-[18px] pb-6 pt-4">
-          <div className="space-y-3">
-            <section className="rounded-2xl bg-brand-dark p-[18px] text-white" aria-labelledby="exegesis-lab-title">
-              <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/55">
-                {getReaderLabel(labels, "labProject", "Lab project")}
-              </p>
+        <div className="flex-1 overflow-y-auto overscroll-contain bg-background px-[18px] pb-6 pt-2">
+          <div className="space-y-1">
+            <section className="rounded-2xl border border-blue-500/15 bg-blue-500/10 px-3.5 py-2.5 text-foreground" aria-labelledby="exegesis-lab-title">
               <h2 id="exegesis-lab-title" className="text-[22px] font-black leading-tight">
                 {getReaderLabel(labels, "exegesisLab", "Exegesis Lab")}
               </h2>
-              <p className="mt-1.5 text-[13px] font-medium leading-[19px] text-white/70">
+              <p className="mt-1.5 text-[13px] font-medium leading-[19px] text-muted-foreground">
                 {getReaderLabel(labels, "exegesisLabDescription", "Take this verse through a guided journey from observation to practice.")}
               </p>
               <button
                 type="button"
-                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/15 px-4 text-[15px] font-bold transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-500/15 px-4 text-[15px] font-bold transition-colors hover:bg-blue-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   onOpenChange(false);
                   onStartLab("look");
@@ -115,30 +109,6 @@ export default function VerseActionSheet({
                   />
                 ),
               )}
-            </ActionSection>
-
-            <ActionSection title={getReaderLabel(labels, "studyTools", "Study tools")}>
-              <ActionButton
-                icon={Lightbulb}
-                title={getReaderLabel(labels, "explanation", "Explanation")}
-                description={getReaderLabel(labels, "explanationDescription", "Understand this verse in context.")}
-                tone="primary"
-                onClick={() => { onOpenChange(false); onExplain(); }}
-              />
-              <ActionButton
-                icon={Sun}
-                title={getReaderLabel(labels, "devotionalOnVerse", "Devotional on This Verse")}
-                description={getReaderLabel(labels, "devotionalDescription", "Read a devotional insight.")}
-                tone="info"
-                onClick={() => { onOpenChange(false); onDevotional(); }}
-              />
-              <ActionButton
-                icon={Hash}
-                title={getReaderLabel(labels, "strongsConcordance", "Strong's Concordance")}
-                description={getReaderLabel(labels, "strongsDescription", "Explore original language and references.")}
-                tone="primary"
-                onClick={() => { onOpenChange(false); onStrongs(); }}
-              />
             </ActionSection>
 
             <ActionSection title={getReaderLabel(labels, "listenHighlightSave", "Listen, highlight & save")}>

@@ -29,16 +29,19 @@ describe("Bible-only search interface", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear popular searches" }));
     expect(onClearPopular).toHaveBeenCalledTimes(1);
   });
-  it("exposes Open, Study, Add Note and Save without executing markup in a headline", () => {
+  it("exposes verse actions without executing markup in a headline", () => {
     const onOpen = vi.fn(), onStudy = vi.fn(), onSave = vi.fn(), onAddNote = vi.fn();
     render(<SearchResultCard ref_="John 3:16" verseText="Love" headline={'<mark>Love</mark> <img src=x onerror=alert(1)>'}
-      translationAbbr="BSB" onOpen={onOpen} onStudy={onStudy} onSave={onSave} onAddNote={onAddNote} />);
+      translationAbbr="BSB" onOpen={onOpen} onStudyAction={onStudy} onSave={onSave} onAddNote={onAddNote} />);
     expect(document.querySelector("img")).toBeNull();
     expect(screen.getByText("Love").closest('[translate="no"]')).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open John 3:16" }));
-    fireEvent.click(screen.getByRole("button", { name: "Study" }));
+    for (const label of ["Intro", "Explain", "Concordance", "Lab", "Journal", "More"]) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      expect(onStudy).toHaveBeenLastCalledWith(label.toLowerCase());
+    }
     fireEvent.click(screen.getByRole("button", { name: "Add Note" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    for (const callback of [onOpen, onStudy, onSave, onAddNote]) expect(callback).toHaveBeenCalledTimes(1);
+    for (const callback of [onOpen, onSave, onAddNote]) expect(callback).toHaveBeenCalledTimes(1);
   });
 });

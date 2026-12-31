@@ -5,13 +5,16 @@ import { reportChapterView } from "@/services/onlineBible";
 import { cn } from "@/lib/utils";
 import { StickyNote } from "lucide-react";
 import VerseToolbar from "./VerseToolbar";
-import type { ChapterData, ReaderHighlight } from "../types";
+import { VerseStudyActions } from "./VerseStudyActions";
+import type { ChapterData, ReaderHighlight, BibleReaderBodyProps } from "../types";
 import type { ChapterHeading } from "@/services/bibleApi";
 import { getVerseHighlightStyle } from "../constants";
 import { tt } from '@/components/languages/hardcodedTranslate';
 import { displayDigits } from '@/services/numberLocale/format';
 
 interface ChapterContentProps {
+  arrival?: BibleReaderBodyProps["arrival"];
+  onStudyAction?: BibleReaderBodyProps["onStudyAction"];
   chapters: ChapterData[];
   /** Section headings keyed by "Book-Chapter" (from useBibleReader). */
   headingsByChapter?: Record<string, ChapterHeading[]>;
@@ -43,6 +46,8 @@ interface ChapterContentProps {
 }
 
 export default function ChapterContent({
+  arrival,
+  onStudyAction,
   chapters,
   headingsByChapter = {},
   audioVerseKey = null,
@@ -105,6 +110,7 @@ export default function ChapterContent({
     <div className="mx-auto w-full max-w-5xl space-y-8 pb-12 sm:space-y-20 sm:pb-16">
       {chapters.map((ch) => {
         const chapterKey = `${ch.book}-${ch.chapter}`;
+        const range = arrival?.chapterKey === chapterKey ? arrival : null;
         const isReadingChapter = audioVerseKey?.startsWith(`${chapterKey}-`);
         return (
           <div
@@ -147,6 +153,9 @@ export default function ChapterContent({
                         const note = verseNotes[key];
                         const hc = getVerseHighlightStyle(highlight?.colorId);
                         const isNowReading = audioVerseKey === key;
+                        const active = isSelected || isNowReading || (range && verse.verse >= range.first && verse.verse <= range.last);
+                        const neighbor = !active && range?.labContext && (verse.verse === range.first - 1 || verse.verse === range.last + 1);
+                        const showActions = isSelected && selectedVerses.length === 1 && onStudyAction;
                         return (
                           <span
                             key={verse.verse}
@@ -180,15 +189,15 @@ export default function ChapterContent({
                               role="button"
                               tabIndex={0}
                               aria-pressed={isSelected}
+                              aria-current={isNowReading || range?.first === verse.verse ? "location" : undefined}
                               aria-label={`${ch.book} ${digits(ch.chapter)}:${digits(verse.verse)}. ${verse.text}`}
-                              style={hc ?? undefined}
+                              style={active || neighbor ? undefined : hc ?? undefined}
                               data-highlight={highlight ? "true" : undefined}
                               className={cn(
-                                "-mx-0.5 block cursor-pointer scroll-mt-28 whitespace-normal rounded-sm px-0.5 align-baseline transition-colors duration-200 sm:inline sm:scroll-mt-20",
-                                "hover:bg-primary/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                                isSelected &&
-                                  "bg-primary/10 ring-1 ring-primary/20",
-                                hc && "verse-highlight-fade",
+                                "-mx-0.5 block cursor-pointer scroll-mt-28 whitespace-normal px-0.5 align-baseline transition-colors duration-200 sm:inline sm:scroll-mt-20",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
+                                active ? "verse-active" : neighbor ? "verse-neighbor" : "rounded-sm hover:bg-primary/8",
+                                hc && !active && !neighbor && "verse-highlight-fade",
                               )}
                             >
                               <sup
@@ -212,7 +221,9 @@ export default function ChapterContent({
                                 {verse.text}
                               </span>
                             </span>
-                            {!toolbarHidden && (
+                            {!toolbarHidden && showActions ? (
+                              <VerseStudyActions onAction={action => onStudyAction(action, ch.book, ch.chapter, verse.verse)} />
+                            ) : !toolbarHidden && selectedVerses.length === 0 && (
                               <span
                                 className={cn(
                                   "pointer-events-none hidden -translate-y-1 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 sm:absolute sm:-top-11 sm:start-0 sm:inline",

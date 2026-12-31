@@ -28,7 +28,7 @@ function emptyRecordRef<T>(): MutableRefObject<Record<string, T>> {
   return { current: {} };
 }
 
-function renderChapterContent(toolbarHidden: boolean) {
+function renderChapterContent(toolbarHidden: boolean, overrides: Partial<React.ComponentProps<typeof ChapterContent>> = {}) {
   const props = {
     chapters,
     selectedVerses: [] as string[],
@@ -43,12 +43,22 @@ function renderChapterContent(toolbarHidden: boolean) {
     chapterRefs: emptyRecordRef<HTMLDivElement>(),
     verseRefs: emptyRecordRef<HTMLSpanElement | null>(),
   };
-  return render(<ChapterContent {...props} toolbarHidden={toolbarHidden} />);
+  return render(<ChapterContent {...props} toolbarHidden={toolbarHidden} {...overrides} />);
 }
 
 // ── Tests ──
 
 describe("ChapterContent verse toolbar visibility", () => {
+  it("marks the Lab passage and its immediate neighbors only within its chapter", () => {
+    const verses = [14, 15, 16, 17, 18, 19].map(verse => ({ verse, text: `Verse ${verse}` }));
+    const { container } = renderChapterContent(true, {
+      chapters: [3, 4].map(chapter => ({ ...chapters[0], chapter, verses })),
+      arrival: { chapterKey: "John-3", first: 16, last: 17, labContext: true },
+    });
+    const numbers = (selector: string) => Array.from(container.querySelectorAll(`${selector} sup`), el => el.textContent);
+    expect(numbers(".verse-active")).toEqual(["16", "17"]);
+    expect(numbers(".verse-neighbor")).toEqual(["15", "18"]);
+  });
   it('protects XML scripture from Google while leaving headings and controls translatable', () => {
     const { container } = renderChapterContent(true);
     const verses = container.querySelectorAll('[data-scripture-text]');

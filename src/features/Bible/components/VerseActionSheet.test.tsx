@@ -15,10 +15,7 @@ const renderSheet = () => {
       target={{ book: "John", chapter: 1, verse: 1, text: "In the beginning" }}
       isRtl={false}
       labels={{}}
-      onExplain={noop}
       onStartLab={onStartLab}
-      onDevotional={noop}
-      onStrongs={noop}
       onListen={noop}
       onHighlight={noop}
       onNote={noop}
@@ -37,13 +34,13 @@ describe("VerseActionSheet Lab steps", () => {
   it("renders the app-style Lab card, numbered steps, and described action rows", () => {
     renderSheet();
 
-    expect(screen.getByText("Lab project")).toBeInTheDocument();
+    expect(screen.getByText("Exegesis Lab")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Open Verse in Lab/i })).toBeInTheDocument();
     expect(screen.getByText("01")).toBeInTheDocument();
     expect(screen.getByText("05")).toBeInTheDocument();
     expect(screen.getByText("Hear this verse read aloud.")).toBeInTheDocument();
     expect(screen.getByText("Copy the verse text and reference.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Explanation/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Lab project|^Study tools$|^Explanation$|Devotional on This Verse|Concordance/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Compare Translations|Commentaries|Bible Trivia/ })).not.toBeInTheDocument();
   });
 

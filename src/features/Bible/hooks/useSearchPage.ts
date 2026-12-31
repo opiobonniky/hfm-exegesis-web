@@ -9,6 +9,7 @@ import { tt } from "@/components/languages/hardcodedTranslate";
 import { BIBLE_BOOKS } from "../constants";
 import { useSearchSectionHeadings } from "./useSearchSectionHeadings";
 import { useSearchTranslation } from "./useSearchTranslation";
+import type { VerseStudyAction } from "../types";
 import type { SearchResult } from "@/services/searchApi";
 
 export function useSearchPage() {
@@ -38,7 +39,7 @@ export function useSearchPage() {
     return () => clearTimeout(timer);
   }, [incoming]);
   const sectionHeadings = useSearchSectionHeadings(search.results, version.translation || "", lang);
-  const openPassage = useCallback((item: SearchResult, action?: "highlight" | "note") => {
+  const openPassage = useCallback((item: SearchResult, action?: "highlight" | "note" | "more" | "explain" | "intro") => {
     navigate(routes.bibleReader.path, {
       state: { book: item.book_name, chapter: item.chapter, verse: item.verse, translation: version.translation, action },
     });
@@ -51,6 +52,12 @@ export function useSearchPage() {
     const study = { book: item.book_name, chapter: String(item.chapter), verseStart: String(item.verse), verseEnd: String(item.verse), requestedStage: "look", translation: version.translation || "" };
     navigate(routes.labFlow.path, { state: study });
   }, [navigate, hasAccess, version.translation]);
+  const handleStudyAction = (item: SearchResult, action: VerseStudyAction) => {
+    if (action === "lab") return handleStudy(item);
+    if (action === "more" || action === "explain" || action === "intro") return openPassage(item, action);
+    const paths = { concordance: "/strongs-dictionary", journal: "/journal/new" };
+    navigate(paths[action], { state: { book: item.book_name, chapter: item.chapter, verse: item.verse, translation: version.translation } });
+  };
   const handleInputChange = useCallback((text: string) => { setSearchContext(null); setQuery(text); }, [setQuery]);
   const handleHistoryTap = useCallback((text: string) => { setSearchContext(null); searchImmediate(text); }, [searchImmediate]);
   return {
@@ -65,7 +72,7 @@ export function useSearchPage() {
     actions: {
       handleInputChange, handleHistoryTap, handleSuggestion: handleHistoryTap,
       handlePopularTap: (item: { query: string }) => handleHistoryTap(item.query),
-      handleSelect, handleSave, handleAddNote, handleStudy,
+      handleSelect, handleSave, handleAddNote, handleStudy, handleStudyAction,
       handleBack: () => window.history.state?.idx > 0 ? navigate(-1) : navigate(routes.bibleReader.path),
     },
   };

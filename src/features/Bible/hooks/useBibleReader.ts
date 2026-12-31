@@ -315,6 +315,7 @@ export function useBibleReader() {
       setSearchParams((current) => {
         const next = new URLSearchParams(current);
         next.delete("action");
+        next.delete("labContext");
         next.delete("verseEnd");
         next.set("book", book);
         next.set("chapter", String(nextChapter));
@@ -340,6 +341,8 @@ export function useBibleReader() {
           next.set("chapter", String(nextChapter));
           next.delete("verse");
           next.delete("verseEnd");
+          next.delete("action");
+          next.delete("labContext");
           return next;
         },
         { replace: true },

@@ -179,6 +179,7 @@ export interface VerseExplanationData {
 }
 
 export interface VerseExplanationDrawerProps {
+  introOnly?: boolean;
   open: boolean;
   onClose: () => void;
   bookName: string;
@@ -244,10 +245,7 @@ export interface VerseActionSheetProps {
   target: VerseActionTarget | null;
   isRtl: boolean;
   labels: Record<string, string>;
-  onExplain: () => void;
   onStartLab: (stage: LabStage) => void;
-  onDevotional: () => void;
-  onStrongs: () => void;
   onListen: () => void;
   onHighlight: () => void;
   onNote: () => void;
@@ -325,7 +323,6 @@ export interface BibleReaderHeaderProps {
   onBack: () => void;
   onSelectBook: () => void;
   onSelectChapter: () => void;
-  onBookOverview: () => void;
   onAudioToggle: () => void;
   onTranslationSelect: (id: string) => void;
   onTranslationOpenChange: (open: boolean) => void;
@@ -374,6 +371,8 @@ export interface BibleReaderBodyProps {
     colorId: number,
   ) => void;
   onToggleFavorite: (book: string, chapter: number, verse: number) => void;
+  arrival: VerseArrival | null;
+  onStudyAction: (action: VerseStudyAction, book: string, chapter: number, verse: number) => void;
   onExplainVerse: (book: string, chapter: number, verse: number) => void;
   onOpenVerseActions: (book: string, chapter: number, verse: number) => void;
   onRetryLoad: () => void;
@@ -405,3 +404,6 @@ export interface ApiBaseUrlIndicatorProps {
   apiBaseUrl: string;
   visible: boolean;
 }
+
+export type VerseStudyAction = "intro" | "explain" | "concordance" | "lab" | "journal" | "more";
+export type VerseArrival = { chapterKey: string; first: number; last: number; labContext: boolean };
